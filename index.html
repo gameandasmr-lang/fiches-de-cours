@@ -1007,13 +1007,83 @@ curl -I https://www.picard.fr HTTP/1.1 200 OK · Server: cloudflare <span class=
        "Non. Le voyant dit seulement si le lien physique passe. Le switch ne lit pas les adresses IP : avec une mauvaise IP, le voyant reste vert et c'est le ping qui échoue."]
     ],
     liens: "TryHackMe · Pre Security, module 3 « Operating Systems Basics » → Windows CLI Basics (faite le 13/11). Packet Tracer : packet-tracer/2026-11-14_mission-plus-internet.pkt et 2026-11-14_mission-2-plus-internet.pkt (14/11), 2026-11-15_mission-3-plus-internet.pkt (15/11 : port désactivé). Fiches liées : Le DNS ; Client-serveur, HTTP et HTML ; Le routeur et la passerelle par défaut."
-  }
+  },
+  {
+    id: "arp", module: "1 · Réseau", chapitre: "1.4", partie: "A", niveau: "M", titre: "L'ARP : trouver la MAC du prochain saut",
+    date: "26/11/2026",
+    regle: "Pour fabriquer une trame, un appareil a besoin de la MAC de son prochain saut : la destination si elle est dans son réseau, sinon sa passerelle. S'il ne l'a pas dans sa table ARP, il demande à tout le réseau local (diffusion) « qui a cette IP ? », et seul le propriétaire de l'IP répond, directement, avec sa MAC.",
+    probleme: "Un PC connaît l'IP de destination, mais pour remettre sa trame sur le câble il lui faut une adresse MAC : celle du prochain appareil de la chaîne. L'IP ne dit pas « quelle carte réseau ». Sans l'ARP, il saurait où va le paquet, mais pas à qui le remettre.",
+    analogie: "L'annonce au haut-parleur du magasin : « le propriétaire de la voiture grise est demandé à l'accueil ». Tout le monde l'entend (la diffusion), un seul se lève et vient se présenter (la réponse directe). L'accueil note son nom pour la prochaine fois (la table ARP).",
+    figures: [{
+      legende: "✏️ 26/11 · Ce que tu as vu dans Packet Tracer, en mode Simulation, avec PC-Voisin dont la table était vide. La demande part en diffusion, le switch la recopie partout, PC-Collegue la jette (la croix rouge), seule la box répond.",
+      svg: `<svg viewBox="0 0 720 340" role="img" aria-label="Demande ARP en diffusion : PC-Voisin demande qui a 192.168.1.254 ; le switch recopie la demande vers PC-Collegue, qui la jette, et vers la box, qui répond directement avec sa MAC. Chacun note l'autre dans sa table ARP.">
+  <defs><marker id="fl-arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+  <marker id="fl-arp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="40" width="150" height="62" rx="8"/>
+    <rect x="290" y="130" width="120" height="50" rx="8"/>
+    <rect x="530" y="40" width="170" height="62" rx="8" style="stroke:var(--accent)" stroke-width="2"/>
+    <rect x="530" y="210" width="170" height="62" rx="8"/>
+    <line x1="170" y1="80" x2="288" y2="145" marker-end="url(#fl-arp)"/>
+    <line x1="410" y1="145" x2="528" y2="85" marker-end="url(#fl-arp)"/>
+    <line x1="410" y1="168" x2="528" y2="230" marker-end="url(#fl-arp)"/>
+    <path d="M530,58 C400,10 260,10 172,56" stroke-dasharray="6 4" style="stroke:var(--accent)" stroke-width="2" marker-end="url(#fl-arp-a)"/>
+  </g>
+  <g fill="currentColor" text-anchor="middle" font-size="13">
+    <text x="95" y="66" font-weight="600">PC-Voisin</text><text x="95" y="85" font-size="11" opacity=".75">192.168.1.20</text>
+    <text x="350" y="160" font-weight="600">Switch</text>
+    <text x="615" y="66" font-weight="600" style="fill:var(--accent)">Box (passerelle)</text><text x="615" y="85" font-size="11" opacity=".75">192.168.1.254 · …9C01</text>
+    <text x="615" y="236" font-weight="600">PC-Collegue</text><text x="615" y="255" font-size="11" opacity=".75">192.168.1.10</text>
+    <text x="205" y="132" font-size="12">① « Qui a 192.168.1.254 ? »</text>
+    <text x="205" y="148" font-size="11" opacity=".75">diffusion : FFFF.FFFF.FFFF</text>
+    <text x="350" y="208" font-size="11" opacity=".8">② recopiée sur tous les ports</text>
+    <text x="350" y="22" font-size="12" font-weight="600" style="fill:var(--accent)">③ « C'est moi : 0001.6314.9C01 » (envoi direct)</text>
+    <text x="615" y="296" font-size="12">✗ jette : pas le propriétaire de l'IP</text>
+  </g>
+  <g fill="currentColor" font-size="12">
+    <text x="20" y="300" font-weight="600">④ Chacun note l'autre dans sa table ARP (arp -a) :</text>
+    <text x="20" y="320">PC-Voisin : 192.168.1.254 → 0001.6314.9C01 · la box : 192.168.1.20 → MAC de PC-Voisin (lue dans la demande)</text>
+  </g>
+</svg>`
+    }],
+    schema:
+`<span class="p">Demande ARP</span>   « qui a 192.168.1.254 ? »  → <span class="n">diffusion</span> (MAC dest. FFFF.FFFF.FFFF), tout le réseau local
+<span class="p">Réponse ARP</span>   « c'est moi, voici ma MAC » → <span class="n">envoi direct</span> à celui qui a demandé
+<span class="p">Table ARP</span>     IP → MAC des voisins, gardée quelques minutes : pas de nouvelle demande tant qu'elle est là
+<span class="p">Hors réseau</span>   vers 8.8.8.8 : le masque dit « pas chez moi » → on demande la MAC de la <span class="n">passerelle</span>, jamais celle de 8.8.8.8
+<span class="p">Le routeur</span>    arrête la diffusion : un réseau = un domaine de diffusion`,
+    exemple:
+`<span class="p">Packet Tracer · lab mission 2</span> (26/11, tables ARP vidées par Claude)
+PC-Collegue → Web-Picard   Sent 4, Received 3   <span class="n">← le 1er perdu : la box faisait sa demande ARP</span>
+PC-Voisin (table vide) → demande ARP en diffusion, croix rouge sur PC-Collegue
+C:\\> arp -a
+  192.168.1.254         0001.6314.9c01        dynamic`,
+    exempleNote: "Un PC garde son ping en attente pendant sa demande ARP ; un routeur Cisco, lui, jette le paquet pendant la sienne : c'est pour ça que le tout premier ping se perd parfois, et pas les suivants.",
+    pieges: [
+      ["✏️ 26/11 · « La demande ARP porte sur l'IP de destination. »", "Sur l'IP du PROCHAIN SAUT : la destination seulement si elle est dans mon réseau, sinon ma passerelle."],
+      ["✏️ 26/11 · « PC-Collegue la rejette car il n'est pas le destinataire. »", "Il ÉTAIT destinataire : la demande est en diffusion, tout le monde la reçoit. Il la jette parce qu'il n'est pas le PROPRIÉTAIRE de l'IP demandée."],
+      ["✏️ 26/11 · « Web-Picard répond par le port de la box. »", "Pas de port dans l'ARP. Web-Picard a lu l'IP et la MAC de l'EXPÉDITEUR dans la demande de la box, et les a notées : pas besoin de redemander."],
+      ["✏️ 26/11 · « On voit la table ARP avec ipconfig /all. »", "arp -a = les MAC des voisins (la table ARP). ipconfig /all = ma propre MAC (« Adresse physique »)."],
+      ["✏️ 26/11 · La MAC côté maison de la box sur la trame qui arrive d'Internet.", "Un routeur a une MAC par interface. Une trame ne porte que les MAC du câble sur lequel elle voyage : entre l'opérateur et la box, c'est l'interface côté Internet."],
+      ["✏️ 26/11 · Dans Packet Tracer, la MAC du PC en destination « au retour du serveur ».", "C'était l'onglet Outbound à la box : la trame déjà refaite vers le PC. Inbound = comme elle arrive, Outbound = comme elle repart."]
+    ],
+    enplus: "<p><b>Pourquoi deux adresses ?</b> L'ARP est décrit en 1982 dans la RFC 826, écrite par David Plummer. À l'époque, Ethernet (des MAC gravées en usine) et IP (des adresses logiques, choisies par l'administrateur) existaient déjà séparément : il fallait un pont entre les deux, sans configurer chaque machine à la main. L'ARP est ce pont. Revers de la médaille, il fait confiance à n'importe quelle réponse : c'est l'usurpation ARP (homme du milieu), que l'on verra avec la sécurité de l'étape 2.</p>",
+    questions: [
+      ["Quel problème l'ARP résout-il ? Qu'est-ce qu'un PC connaît déjà, et que lui manque-t-il ?",
+       "Il connaît l'IP de destination ; il lui manque la MAC du prochain saut, sans laquelle il ne peut pas fabriquer la trame. L'ARP la trouve : « qui a cette IP ? » en diffusion, réponse directe du propriétaire."],
+      ["Mise en situation : ton PC (192.168.1.10/24, passerelle 192.168.1.254) veut pinguer 8.8.8.8, table ARP vide. Sa demande ARP porte sur quelle IP ?",
+       "192.168.1.254, la passerelle : le masque montre que 8.8.8.8 n'est pas dans son réseau, donc la trame part vers la passerelle. Il ne demande jamais la MAC de 8.8.8.8."],
+      ["Piège : un PC reçoit une demande ARP qui ne le concerne pas. En est-il destinataire ? Que fait-il ?",
+       "Oui, il est destinataire (diffusion, tout le monde la reçoit). Il la jette parce qu'il n'est pas le propriétaire de l'IP demandée."]
+    ],
+    liens: "Packet Tracer : packet-tracer/2026-11-14_mission-2-plus-internet.pkt, mode Simulation (filtres ARP et ICMP seulement). TryHackMe · Pre Security, module 5 → Packets & Frames (à venir). Fiches liées : L'adresse IP et le masque ; Le routeur et la passerelle par défaut."
+  },
 ];
 // « À savoir par cœur » (demande d'Arnaud, 12/11/2026) : un intercalaire à part, avec un sous-dossier par module.
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "18/11/2026",
+    module: "1 · Réseau", maj: "26/11/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1101,6 +1171,28 @@ const PAR_COEUR = [
         ["4 · Opérateur et Internet", "Les routeurs du fournisseur d'accès et d'Internet acheminent jusqu'au serveur de YouTube"],
         ["5 · Le retour", "Le serveur répond à l'adresse publique de la box ; le routeur lit le port dans sa table NAT et remet l'adresse privée du téléphone en destination"],
         ["En Ethernet", "Le câble entre par le switch (les prises de la box) au lieu de la borne ; ensuite, même sortie : routeur, modem"] ] },
+      { titre: "L'ARP", fiche: "arp", lignes: [
+        ["Demande ARP", "« Qui a cette IP ? », en diffusion à tout le réseau local (MAC de destination FFFF.FFFF.FFFF)"],
+        ["Réponse ARP", "« C'est moi, voici ma MAC », envoyée directement à celui qui a demandé"],
+        ["Hors de mon réseau", "On demande la MAC de la passerelle, jamais celle de la destination"],
+        ["arp -a", "Affiche la table ARP : les MAC des voisins (Windows et Linux)"],
+        ["ipconfig /all", "Affiche MA propre MAC (« Adresse physique »)"],
+        ["Une trame…", "…ne porte que les MAC du câble sur lequel elle voyage : un routeur a une MAC par interface"] ] },
+      { titre: "Se repérer sous Linux", lignes: [
+        ["/", "La racine : un chemin qui commence par / part de tout en haut (chemin absolu)"],
+        ["Sans / au début", "Chemin relatif : part du dossier où je suis (cd Documents)"],
+        ["~", "Mon dossier personnel (/home/arnaud) ; cd ~ ou cd tout seul = retour à la maison"],
+        [".", "Le dossier où je suis"],
+        ["pwd", "Le chemin complet, toujours depuis la racine"],
+        ["Majuscules", "Linux les distingue : Documents ≠ documents"],
+        ["/etc", "Les fichiers de configuration du système (ex. /etc/hosts, sans extension)"],
+        ["df -h / free -h", "L'espace des disques / la mémoire vive"] ] },
+      { titre: "Le cloud : la question qui tranche", lignes: [
+        ["Qui gère le système d'exploitation ?", "La seule question à se poser"],
+        ["SaaS", "Le client utilise un logiciel fini (Gmail, Microsoft 365)"],
+        ["PaaS", "Le client dépose son propre code, sans toucher à l'OS (plateforme identique pour tous)"],
+        ["IaaS", "Le client loue une VM et gère son OS (droits admin) : on peut y lancer un setup.exe"],
+        ["Infogérance", "Un prestataire administre la machine du client à sa place : un service humain, pas un type de cloud"] ] },
       { titre: "Qui fait quoi", fiche: "routeur", lignes: [
         ["Le PC", "Décide : compare avec son masque, écrit l'IP finale et la MAC de la passerelle (trouvée par ARP)"],
         ["Le switch", "Livre : lit seulement la MAC, transmet à la bonne prise"],
@@ -1175,7 +1267,7 @@ const revId = r => r.id;
 
 // Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026)
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.4", partie: "A", titre: "DHCP et ARP", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.4", partie: "A", titre: "Le DHCP (complète l'ARP)", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.5", partie: "A", titre: "Les sous-réseaux à la main", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.6", partie: "A", titre: "Les modèles OSI et TCP/IP", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.7", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
