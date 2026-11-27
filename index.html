@@ -1078,12 +1078,93 @@ C:\\> arp -a
     ],
     liens: "Packet Tracer : packet-tracer/2026-11-14_mission-2-plus-internet.pkt, mode Simulation (filtres ARP et ICMP seulement). TryHackMe · Pre Security, module 5 → Packets & Frames (à venir). Fiches liées : L'adresse IP et le masque ; Le routeur et la passerelle par défaut."
   },
+  {
+    id: "dhcp", module: "1 · Réseau", chapitre: "1.4", partie: "A", niveau: "M", titre: "Le DHCP : recevoir ses réglages tout seul",
+    date: "27/11/2026",
+    regle: "Le DHCP règle automatiquement les machines qui arrivent sur un réseau : un serveur leur prête les 4 réglages (IP, masque, passerelle, DNS), pris dans une plage prévue à l'avance, pour une durée limitée (le bail). Le PC, qui n'a encore aucune adresse, crie sa demande à tout le réseau ; les 4 messages s'appellent DORA : Discover, Offer, Request, Acknowledge.",
+    probleme: "Sans DHCP, un technicien tape les 4 réglages à la main sur chaque machine. Ta réponse du 27/11 : une seule faute de frappe casse quelque chose (le masque fausse la comparaison des parties réseau, la passerelle empêche de sortir, la case DNS empêche de trouver les noms). ✏️ En plus : deux PC reçoivent la même IP par erreur (doublon) ; le jour où le DNS change, il faut repasser sur les 200 PC ; et les portables et visiteurs qui vont et viennent doivent être configurés, puis leur adresse récupérée.",
+    analogie: "L'accueil d'un hôtel. Tu arrives : on te donne une chambre (ton IP) et le plan de l'hôtel avec la sortie et le standard (la passerelle et le DNS). La chambre est à toi pour la durée du séjour (le bail) ; tu peux prolonger, et quand tu pars, elle est redonnée à quelqu'un d'autre.",
+    figures: [{
+      legende: "✏️ 27/11 · Ce que tu as vu dans Packet Tracer (mission C), dans l'ordre exact. Le DORA, ce sont les 4 messages DHCP ; les deux ARP sont des vérifications de doublon : le serveur avant de proposer, le PC après avoir reçu.",
+      svg: `<svg viewBox="0 0 720 430" role="img" aria-label="Le DORA entre PC0 et le serveur DHCP : Discover en diffusion depuis 0.0.0.0, ARP du serveur qui vérifie que 192.168.1.100 est libre, Offer, Request en diffusion, Acknowledge avec le bail de 24 heures, puis ARP du PC qui vérifie son adresse.">
+  <defs><marker id="fl-dh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+  <marker id="fl-dh-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="14" width="170" height="50" rx="8"/>
+    <rect x="530" y="14" width="170" height="50" rx="8" style="stroke:var(--accent)" stroke-width="2"/>
+    <line x1="105" y1="64" x2="105" y2="410" stroke-dasharray="4 4" opacity=".5"/>
+    <line x1="615" y1="64" x2="615" y2="410" stroke-dasharray="4 4" opacity=".5"/>
+    <line x1="107" y1="105" x2="611" y2="105" marker-end="url(#fl-dh)"/>
+    <line x1="613" y1="165" x2="613" y2="165"/>
+    <line x1="613" y1="215" x2="109" y2="215" style="stroke:var(--accent)" stroke-width="2" marker-end="url(#fl-dh-a)"/>
+    <line x1="107" y1="275" x2="611" y2="275" marker-end="url(#fl-dh)"/>
+    <line x1="613" y1="335" x2="109" y2="335" style="stroke:var(--accent)" stroke-width="2" marker-end="url(#fl-dh-a)"/>
+  </g>
+  <g fill="currentColor" text-anchor="middle" font-size="13">
+    <text x="105" y="36" font-weight="600">PC0 (client DHCP)</text><text x="105" y="54" font-size="11" opacity=".75">pas encore d'IP</text>
+    <text x="615" y="36" font-weight="600" style="fill:var(--accent)">Serveur DHCP</text><text x="615" y="54" font-size="11" opacity=".75">IP fixe 192.168.1.2</text>
+    <text x="360" y="96" font-weight="600">D · Discover : « Y a-t-il un serveur DHCP ? »</text>
+    <text x="360" y="124" font-size="11" opacity=".8">diffusion · source 0.0.0.0 (pas d'adresse) → 255.255.255.255 (tout le monde)</text>
+    <text x="440" y="160" font-size="12">ARP du serveur : « qui a 192.168.1.100 ? » · personne → libre</text>
+    <text x="360" y="206" font-weight="600" style="fill:var(--accent)">O · Offer : « Je te propose 192.168.1.100 »</text>
+    <text x="360" y="234" font-size="11" opacity=".8">diffusion dans Packet Tracer · contient l'IP du serveur</text>
+    <text x="360" y="266" font-weight="600">R · Request : « Je prends la .100 de ce serveur-là »</text>
+    <text x="360" y="294" font-size="11" opacity=".8">diffusion : les autres serveurs apprennent que leur offre est refusée</text>
+    <text x="360" y="326" font-weight="600" style="fill:var(--accent)">A · Acknowledge : « C'est noté, pour 24 h »</text>
+    <text x="360" y="354" font-size="11" opacity=".8">les 4 réglages : IP, masque, passerelle, DNS · le bail</text>
+    <text x="280" y="396" font-size="12">ARP du PC : « qui a 192.168.1.100 ? » · personne → il la garde</text>
+  </g>
+</svg>`
+    }],
+    schema:
+`<span class="p">D Discover</span>      PC → tout le monde    <span class="n">0.0.0.0 → 255.255.255.255</span>   « un serveur DHCP ? »
+<span class="p">O Offer</span>         serveur → PC          « je te propose la .100 »
+<span class="p">R Request</span>       PC → tout le monde    « je prends celle de CE serveur » (les autres reprennent leur offre)
+<span class="p">A Acknowledge</span>   serveur → PC          « c'est noté » + les 4 réglages + le bail
+<span class="p">Doublon ?</span>       ARP « qui a la .100 ? » : le serveur avant l'Offer, le PC après l'Ack
+<span class="p">Bail</span>            renouvelé seul à mi-parcours (R + A, en direct) · s'il expire, l'adresse redevient libre
+<span class="p">Personne ?</span>      pas de réponse → le PC se donne <span class="n">169.254.x.x /16</span> (APIPA) : il ne parle qu'à son câble`,
+    exemple:
+`<span class="p">Packet Tracer · mission C</span> (27/11, Server-PT 192.168.1.2, plage à partir de .100)
+PC0 en DHCP              → 192.168.1.100 /24, bail de 24 h (86 400 000 ms)
+C:\\> ipconfig /release   → un seul message (Release), le PC repasse à 0.0.0.0
+C:\\> ipconfig /renew     → le DORA complet, de nouveau depuis 0.0.0.0
+Serveur DHCP sur Off, PC1 en DHCP :
+8 Discover sans réponse, un ARP, puis
+C:\\> ipconfig
+   Autoconfiguration IPv4 Address : 169.254.135.153
+   Subnet Mask . . . . . . . . . : 255.255.0.0
+C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
+    exempleNote: "La fenêtre IP Configuration de PC1 affichait encore 0.0.0.0 : c'est la commande ipconfig qui disait la vérité. En dépannage, on se fie à la commande.",
+    pieges: [
+      ["✏️ 27/11 · « C'est le DHCP qui envoie un message à tout le monde à chaque démarrage. »", "C'est le PC, le CLIENT DHCP, qui crie le Discover. Le SERVEUR DHCP répond."],
+      ["✏️ 27/11 (prédiction) · « L'IP source du Discover est celle du PC. »", "Le PC n'en a pas encore : source 0.0.0.0 (« pas d'adresse »), destination 255.255.255.255 (« tout le monde »). Pas l'inverse : 0.0.0.0 en destination voudrait dire « à personne »."],
+      ["✏️ 27/11 · « Le PC fait une diffusion ARP pour trouver le serveur DHCP. »", "Une demande ARP cherche la MAC d'une IP qu'on CONNAÎT déjà. Le PC ne connaît pas l'IP du serveur : le DHCP a sa propre diffusion, le Discover."],
+      ["✏️ 27/11 (prédiction) · « Le PC recevra .3, l'adresse après celle du serveur. »", "Le serveur pioche dans SA PLAGE (Start IP Address) : .100. L'IP du serveur n'y est pour rien."],
+      ["✏️ 27/11 · « Le Request demande si quelqu'un a déjà la chambre 100. »", "Le Request annonce le CHOIX du PC à tous les serveurs. La vérification « quelqu'un a déjà cette IP ? », c'est l'ARP de doublon, après l'Ack (si oui : Decline, et le DORA recommence depuis le Discover)."],
+      ["✏️ 27/11 (prédiction) · « Sans serveur DHCP, le PC reste en 0.0.0.0. »", "Il se donne une adresse 169.254.x.x /16 (APIPA). Réflexe de dépannage : 169.254 = le DHCP n'a pas répondu."],
+      ["✏️ 27/11 · « 169.254.135.153 ressemble à une adresse publique. »", "Plage réservée, « lien local » : ni publique, ni une des 3 plages privées. Aucun routeur ne la transmet."],
+      ["✏️ 27/11 · « Le ping échoue car les masques ne sont pas les mêmes. »", "Le PC n'utilise que SON masque, appliqué aux deux adresses : 169.254 ≠ 192.168, donc passerelle ; il n'en a pas, donc rien ne part. Il ne connaît jamais le masque de l'autre (il n'est écrit dans aucun paquet)."],
+      ["✏️ 27/11 · « La connexion de l'hôtel accordée 24 h, c'est le DHCP. »", "C'est le portail captif (la page qui demande ton numéro de chambre) : il autorise l'accès à Internet. Le DHCP, lui, t'a donné ton adresse en silence."],
+      ["✏️ 27/11 · Le serveur DHCP en IP « automatique ».", "Un serveur DHCP (et les serveurs, les imprimantes) ont une IP FIXE, réglée à la main : il ne peut pas se demander une adresse à lui-même."]
+    ],
+    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre 1.5, les sous-réseaux.</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>Côté sécurité (prochaine séance).</b> Le DHCP fait confiance au premier qui répond. Un faux serveur DHCP branché sur le réseau peut donner sa propre adresse comme passerelle ou comme DNS, et voir passer tout le trafic des victimes.</p>",
+    questions: [
+      ["Quel problème le DHCP résout-il, et que donne-t-il exactement à un PC ?",
+       "Il évite de régler chaque machine à la main (fautes de frappe, doublons, changements, machines qui vont et viennent). Il prête les 4 réglages (IP, masque, passerelle, DNS) pour la durée d'un bail."],
+      ["Mise en situation : un collègue n'a plus Internet. ipconfig affiche 169.254.20.7, masque 255.255.0.0. Où cherches-tu la panne ?",
+       "Du côté du DHCP : son PC n'a reçu aucune réponse (câble, Wi-Fi, serveur DHCP ou box en panne). Inutile de tester le DNS : il n'a même pas d'adresse dans le bon réseau."],
+      ["Piège : pourquoi le Discover part-il de 0.0.0.0 vers 255.255.255.255, et pas l'inverse ?",
+       "Le PC n'a pas encore d'adresse : il écrit 0.0.0.0 (« pas d'adresse ») en source. Il ne connaît pas l'IP du serveur : il écrit 255.255.255.255 (« tout le monde ») en destination."]
+    ],
+    liens: "Packet Tracer : packet-tracer/2026-11-27_mission-C-dhcp.pkt, mode Simulation (filtres DHCP et ARP seulement). Fiches liées : L'ARP ; L'adresse IP et le masque ; Le routeur et la passerelle par défaut. À venir : le faux serveur DHCP et l'usurpation ARP (le lien sécurité de l'étape 2)."
+  },
 ];
 // « À savoir par cœur » (demande d'Arnaud, 12/11/2026) : un intercalaire à part, avec un sous-dossier par module.
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "26/11/2026",
+    module: "1 · Réseau", maj: "27/11/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1154,6 +1235,10 @@ const PAR_COEUR = [
         ["Moindre privilège", "Chacun n'a que les droits nécessaires à son travail (least privilege)"],
         ["Un programme…", "…tourne avec les droits de celui qui l'ouvre : en admin, il peut tout changer (le DNS compris)"],
         ["UAC", "La fenêtre qui demande l'accord, ou un mot de passe admin, avant une modification du système"],
+        ["Comptes Windows", "Invité (temporaire, le minimum) · Standard (le travail de tous les jours) · Administrateur (tout : installer, configurer, gérer les comptes)"],
+        ["Noyau / espace utilisateur", "Le noyau (kernel space) a tous les droits sur le matériel ; les applis (user space) lui demandent par un appel système : « l'appli demande, le noyau fait »"],
+        ["PC lent ?", "Gestionnaire des tâches (Ctrl + Maj + Échap), onglet Processus, trié par processeur ou mémoire"],
+        ["Profils du pare-feu", "Domaine (l'entreprise) · Privé (la maison) · Public (café, gare, hôtel : le plus strict)"],
         ["Résolveurs publics", "8.8.8.8 et 8.8.4.4 (Google), 1.1.1.1 (Cloudflare), 9.9.9.9 (Quad9)"] ] },
       { titre: "La chaîne du DNS", fiche: "dns", lignes: [
         ["1 · PC → box", "La box regarde dans sa mémoire (le cache)"],
@@ -1178,6 +1263,16 @@ const PAR_COEUR = [
         ["arp -a", "Affiche la table ARP : les MAC des voisins (Windows et Linux)"],
         ["ipconfig /all", "Affiche MA propre MAC (« Adresse physique »)"],
         ["Une trame…", "…ne porte que les MAC du câble sur lequel elle voyage : un routeur a une MAC par interface"] ] },
+      { titre: "Le DHCP", fiche: "dhcp", lignes: [
+        ["DORA", "Discover, Offer, Request, Acknowledge : le PC crie, le serveur propose, le PC choisit, le serveur confirme"],
+        ["Discover", "Source 0.0.0.0 (pas d'adresse) → destination 255.255.255.255 (tout le monde)"],
+        ["Ce qu'il donne", "Les 4 réglages : IP, masque, passerelle, DNS, pour la durée d'un bail"],
+        ["Plage", "Le serveur pioche dans sa plage (Start IP Address), pas « après sa propre adresse »"],
+        ["169.254.x.x /16", "APIPA : le PC s'est donné une adresse tout seul = le DHCP n'a pas répondu"],
+        ["ipconfig /release", "Rend l'adresse : un seul message (Release), le PC passe à 0.0.0.0"],
+        ["ipconfig /renew", "Redemande une adresse : le DORA complet"],
+        ["IP fixe", "Pour les serveurs (le serveur DHCP lui-même) et les imprimantes"],
+        ["/24 · /16 · /8", "255.255.255.0 · 255.255.0.0 · 255.0.0.0 : 3, 2 ou 1 nombre(s) pour la partie réseau"] ] },
       { titre: "Se repérer sous Linux", lignes: [
         ["/", "La racine : un chemin qui commence par / part de tout en haut (chemin absolu)"],
         ["Sans / au début", "Chemin relatif : part du dossier où je suis (cd Documents)"],
@@ -1204,6 +1299,9 @@ const PAR_COEUR = [
         ["Ping (ICMP)", "La machine est joignable ; ça ne dit rien du service (port 443)"] ] }
     ],
     pieges: [
+      ["✏️ 27/11 · « cd /Documents échoue car Linux ne comprend pas le slash. »", "Un / au DÉBUT veut dire « pars de la racine » : /Documents n'existe pas. cd Documents (relatif), cd ~/Documents ou cd /home/arnaud/Documents (absolus)."],
+      ["✏️ 27/11 · « VM louée où j'installe moi-même le serveur web = PaaS, l'hébergeur fait les mises à jour. »", "IaaS : si tu peux installer un serveur web, tu as la main sur l'OS, donc c'est toi qui le mets à jour (responsabilité partagée)."],
+      ["✏️ 27/11 · « Le PC compare les masques des deux machines. »", "Il n'a que le SIEN (le masque de l'autre n'est écrit dans aucun paquet) : il l'applique aux deux IP."],
       ["✏️ « Au-dessus de 170, c'est privé. »", "Règle inventée. Seules les trois plages. 172.40.1.1 est publique, 10.4.2.1 est privée."],
       ["✏️ « Port 53 = SSH. »", "53 = DNS, 22 = SSH. Fausse certitude du Mémo le 11/11, corrigée le soir même."],
       ["✏️ « Je reçois une confirmation de connexion du type 200. »", "Le 200 répond au GET. La connexion au port 443 n'a pas de code 200."],
@@ -1267,7 +1365,6 @@ const revId = r => r.id;
 
 // Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026)
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.4", partie: "A", titre: "Le DHCP (complète l'ARP)", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.5", partie: "A", titre: "Les sous-réseaux à la main", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.6", partie: "A", titre: "Les modèles OSI et TCP/IP", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.7", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
