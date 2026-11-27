@@ -215,7 +215,7 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 // Une fiche = un objet. Pour ajouter une leçon : ajouter un objet ici et republier.
 const FICHES = [
   {
-    id: "dns", module: "1 · Réseau", chapitre: "1.8", partie: "A", niveau: "M", titre: "Le DNS : du nom à l'adresse",
+    id: "dns", module: "1 · Réseau", chapitre: "1.9", partie: "A", niveau: "M", titre: "Le DNS : du nom à l'adresse",
     date: "07/11/2026",
     regle: "Le DNS traduit un nom de domaine en adresse IP. Une question (« quelle est l'adresse de picard.fr ? »), une réponse : l'IP de la cible. Il ne s'occupe pas des ports.",
     figures: [{
@@ -441,7 +441,7 @@ Passerelle par défaut. . . .: fe80::2266:…%13  <span class="n">← ma box, en
     liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → What is Networking?, Intro to LAN. Fiche liée : Le DNS."
   },
   {
-    id: "http", module: "1 · Réseau", chapitre: "1.9", partie: "A", niveau: "M", titre: "Client-serveur, HTTP et HTML",
+    id: "http", module: "1 · Réseau", chapitre: "1.10", partie: "A", niveau: "M", titre: "Client-serveur, HTTP et HTML",
     date: "08/11/2026",
     regle: "HTTP, ce sont les règles de la communication pour les échanges sur le web : comment le client demande (GET /page) et comment le serveur répond (200 OK + le contenu). Le HTML est le document renvoyé : il décrit la page, le navigateur l'affiche. Ce qui s'exécute, c'est le JavaScript.",
     figures: [{
@@ -859,7 +859,7 @@ Passerelle partout :   PC0 → PC3   Reply TTL=127 (3/4)  <span class="n">← 1e
     liens: "Packet Tracer · mission B (mission-B.pkt, faite le 10/11). TryHackMe · Pre Security, module 5 « Network Fundamentals » → What is Networking?, Intro to LAN. Fiches liées : La box, le switch, le routeur ; L'adresse IP."
   },
   {
-    id: "depanner", module: "1 · Réseau", chapitre: "1.10", partie: "A", niveau: "M", titre: "Dépanner en 4 étages (ipconfig, ping, nslookup, curl)",
+    id: "depanner", module: "1 · Réseau", chapitre: "1.11", partie: "A", niveau: "M", titre: "Dépanner en 4 étages (ipconfig, ping, nslookup, curl)",
     date: "13/11/2026, complétée les 14 et 15/11",
     regle: "Chaque étage a besoin de celui d'en dessous : le DNS a besoin du réseau, le site a besoin du DNS. On part donc du bas : ma machine (ipconfig) → le réseau, avec une IP (ping) → les noms (nslookup) → le service (curl, le navigateur). Le premier étage qui échoue, c'est la panne : les échecs au-dessus ne sont que des ricochets.",
     figures: [{
@@ -1079,7 +1079,7 @@ C:\\> arp -a
     liens: "Packet Tracer : packet-tracer/2026-11-14_mission-2-plus-internet.pkt, mode Simulation (filtres ARP et ICMP seulement). TryHackMe · Pre Security, module 5 → Packets & Frames (à venir). Fiches liées : L'adresse IP et le masque ; Le routeur et la passerelle par défaut."
   },
   {
-    id: "dhcp", module: "1 · Réseau", chapitre: "1.4", partie: "A", niveau: "M", titre: "Le DHCP : recevoir ses réglages tout seul",
+    id: "dhcp", module: "1 · Réseau", chapitre: "1.5", partie: "A", niveau: "M", titre: "Le DHCP : recevoir ses réglages tout seul",
     date: "27/11/2026",
     regle: "Le DHCP règle automatiquement les machines qui arrivent sur un réseau : un serveur leur prête les 4 réglages (IP, masque, passerelle, DNS), pris dans une plage prévue à l'avance, pour une durée limitée (le bail). Le PC, qui n'a encore aucune adresse, crie sa demande à tout le réseau ; les 4 messages s'appellent DORA : Discover, Offer, Request, Acknowledge.",
     probleme: "Sans DHCP, un technicien tape les 4 réglages à la main sur chaque machine. Ta réponse du 27/11 : une seule faute de frappe casse quelque chose (le masque fausse la comparaison des parties réseau, la passerelle empêche de sortir, la case DNS empêche de trouver les noms). ✏️ En plus : deux PC reçoivent la même IP par erreur (doublon) ; le jour où le DNS change, il faut repasser sur les 200 PC ; et les portables et visiteurs qui vont et viennent doivent être configurés, puis leur adresse récupérée.",
@@ -1148,7 +1148,7 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
       ["✏️ 27/11 · « La connexion de l'hôtel accordée 24 h, c'est le DHCP. »", "C'est le portail captif (la page qui demande ton numéro de chambre) : il autorise l'accès à Internet. Le DHCP, lui, t'a donné ton adresse en silence."],
       ["✏️ 27/11 · Le serveur DHCP en IP « automatique ».", "Un serveur DHCP (et les serveurs, les imprimantes) ont une IP FIXE, réglée à la main : il ne peut pas se demander une adresse à lui-même."]
     ],
-    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre 1.5, les sous-réseaux.</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>Côté sécurité (prochaine séance).</b> Le DHCP fait confiance au premier qui répond. Un faux serveur DHCP branché sur le réseau peut donner sa propre adresse comme passerelle ou comme DNS, et voir passer tout le trafic des victimes.</p>",
+    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre 1.6, les sous-réseaux.</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>Côté sécurité (prochaine séance).</b> Le DHCP fait confiance au premier qui répond. Un faux serveur DHCP branché sur le réseau peut donner sa propre adresse comme passerelle ou comme DNS, et voir passer tout le trafic des victimes.</p>",
     questions: [
       ["Quel problème le DHCP résout-il, et que donne-t-il exactement à un PC ?",
        "Il évite de régler chaque machine à la main (fautes de frappe, doublons, changements, machines qui vont et viennent). Il prête les 4 réglages (IP, masque, passerelle, DNS) pour la durée d'un bail."],
@@ -1365,14 +1365,14 @@ const revId = r => r.id;
 
 // Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026)
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.5", partie: "A", titre: "Les sous-réseaux à la main", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.6", partie: "A", titre: "Les modèles OSI et TCP/IP", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.7", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.11", partie: "B", titre: "VLAN et routage entre VLAN", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.12", partie: "B", titre: "Plan d'adressage et routage statique", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "ACL et pare-feu (pfSense)", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.14", partie: "B", titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.15", partie: "B", titre: "Redondance : OSPF, STP, HSRP", niveau: "C" }
+  { module: "1 · Réseau", chapitre: "1.6", partie: "A", titre: "Les sous-réseaux à la main", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.7", partie: "A", titre: "Les modèles OSI et TCP/IP", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.8", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.12", partie: "B", titre: "VLAN et routage entre VLAN", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "Plan d'adressage et routage statique", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.14", partie: "B", titre: "ACL et pare-feu (pfSense)", niveau: "C" },
+  { module: "1 · Réseau", chapitre: "1.15", partie: "B", titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
+  { module: "1 · Réseau", chapitre: "1.16", partie: "B", titre: "Redondance : OSPF, STP, HSRP", niveau: "C" }
 ];
 
 // Sous-parties d'un module : une lettre → un intitulé (clé "numéro du module" + lettre)
