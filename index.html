@@ -1115,6 +1115,46 @@ C:\\> arp -a
     <text x="280" y="396" font-size="12">ARP du PC : « qui a 192.168.1.100 ? » · personne → il la garde</text>
   </g>
 </svg>`
+    }, {
+      legende: "✏️ 28/11 · ipconfig te dit à quel étage chercher (règle née de la mission D). Et dans tous les cas, la première question : est-ce lui seul, ou tout le monde ? (le PC témoin).",
+      svg: `<svg viewBox="0 0 720 300" role="img" aria-label="Trois lectures d'ipconfig : aucune adresse ou média déconnecté, la panne est physique ; 169.254 masque 255.255.0.0, le Discover part mais personne ne répond, étage DHCP ; une adresse normale dans la plage, chercher plus haut, passerelle puis DNS.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="20" width="680" height="76" rx="8"/>
+    <rect x="20" y="112" width="680" height="76" rx="8" style="stroke:var(--accent)" stroke-width="2"/>
+    <rect x="20" y="204" width="680" height="76" rx="8"/>
+  </g>
+  <g fill="currentColor" font-size="13">
+    <text x="40" y="50" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace">0.0.0.0 · « Média déconnecté »</text>
+    <text x="40" y="76">Le lien est coupé : le Discover ne part même pas.</text>
+    <text x="520" y="50" font-weight="600">PHYSIQUE</text><text x="520" y="76" font-size="12">câble, port, Wi-Fi</text>
+    <text x="40" y="142" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" style="fill:var(--accent)">169.254.x.x · 255.255.0.0</text>
+    <text x="40" y="168">Le Discover part, mais personne ne répond (APIPA).</text>
+    <text x="520" y="142" font-weight="600" style="fill:var(--accent)">DHCP</text><text x="520" y="168" font-size="12">PC témoin, puis le serveur</text>
+    <text x="40" y="234" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace">192.168.1.104 · 255.255.255.0</text>
+    <text x="40" y="260">Le DHCP a marché : le problème est plus haut.</text>
+    <text x="520" y="234" font-weight="600">PLUS HAUT</text><text x="520" y="260" font-size="12">ping passerelle, puis DNS</text>
+  </g>
+</svg>`
+    }, {
+      legende: "✏️ 28/11 · L'empoisonnement ARP lu dans arp -a. Le pirate (192.168.1.66) GARDE sa vraie MAC et VOLE l'IP de la passerelle dans la table de la victime : les trames « pour la box » partent chez lui.",
+      svg: `<svg viewBox="0 0 720 250" role="img" aria-label="Table ARP empoisonnée : 192.168.1.1, la passerelle, est associée à la MAC 3c-52-…-17-04, qui est aussi celle de 192.168.1.66, la machine du pirate. La vraie MAC de la box n'apparaît plus.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="20" width="460" height="150" rx="8"/>
+    <line x1="20" y1="60" x2="480" y2="60" opacity=".5"/>
+    <rect x="30" y="72" width="440" height="36" rx="6" style="stroke:var(--accent)" stroke-width="2"/>
+  </g>
+  <g fill="currentColor" font-size="13" font-family="IBM Plex Mono, Consolas, monospace">
+    <text x="40" y="46" font-weight="600">C:\> arp -a</text>
+    <text x="40" y="96" style="fill:var(--accent)">192.168.1.1    3c-52-…-17-04</text>
+    <text x="40" y="142">192.168.1.66   3c-52-…-17-04</text>
+  </g>
+  <g fill="currentColor" font-size="12">
+    <text x="500" y="84" font-weight="600" style="fill:var(--accent)">la passerelle…</text><text x="500" y="102">avec la MAC du pirate : le mensonge</text>
+    <text x="500" y="136" font-weight="600">le pirate</text><text x="500" y="154">avec sa vraie MAC</text>
+    <text x="20" y="200" font-size="13">Une MAC = une carte réseau. Deux IP pour une MAC : alerte.</text>
+    <text x="20" y="224" font-size="13">Ne jamais vérifier avec l'outil trompé : regarder la box elle-même, ou arp -a sur le PC témoin.</text>
+  </g>
+</svg>`
     }],
     schema:
 `<span class="p">D Discover</span>      PC → tout le monde    <span class="n">0.0.0.0 → 255.255.255.255</span>   « un serveur DHCP ? »
@@ -1123,7 +1163,9 @@ C:\\> arp -a
 <span class="p">A Acknowledge</span>   serveur → PC          « c'est noté » + les 4 réglages + le bail
 <span class="p">Doublon ?</span>       ARP « qui a la .100 ? » : le serveur avant l'Offer, le PC après l'Ack
 <span class="p">Bail</span>            renouvelé seul à mi-parcours (R + A, en direct) · s'il expire, l'adresse redevient libre
-<span class="p">Personne ?</span>      pas de réponse → le PC se donne <span class="n">169.254.x.x /16</span> (APIPA) : il ne parle qu'à son câble`,
+<span class="p">Personne ?</span>      pas de réponse → le PC se donne <span class="n">169.254.x.x /16</span> (APIPA) : il ne parle qu'à son câble
+<span class="p">Ports</span>           ✏️ 28/11 · UDP : serveur <span class="n">67</span>, client <span class="n">68</span> (pas de poignée de main TCP possible sans adresse)
+<span class="p">IP fixes</span>        ✏️ 28/11 · ceux qu'on vient chercher : serveurs, imprimantes, passerelle → statique, ou réservation (MAC → IP)`,
     exemple:
 `<span class="p">Packet Tracer · mission C</span> (27/11, Server-PT 192.168.1.2, plage à partir de .100)
 PC0 en DHCP              → 192.168.1.100 /24, bail de 24 h (86 400 000 ms)
@@ -1146,25 +1188,108 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
       ["✏️ 27/11 · « 169.254.135.153 ressemble à une adresse publique. »", "Plage réservée, « lien local » : ni publique, ni une des 3 plages privées. Aucun routeur ne la transmet."],
       ["✏️ 27/11 · « Le ping échoue car les masques ne sont pas les mêmes. »", "Le PC n'utilise que SON masque, appliqué aux deux adresses : 169.254 ≠ 192.168, donc passerelle ; il n'en a pas, donc rien ne part. Il ne connaît jamais le masque de l'autre (il n'est écrit dans aucun paquet)."],
       ["✏️ 27/11 · « La connexion de l'hôtel accordée 24 h, c'est le DHCP. »", "C'est le portail captif (la page qui demande ton numéro de chambre) : il autorise l'accès à Internet. Le DHCP, lui, t'a donné ton adresse en silence."],
-      ["✏️ 27/11 · Le serveur DHCP en IP « automatique ».", "Un serveur DHCP (et les serveurs, les imprimantes) ont une IP FIXE, réglée à la main : il ne peut pas se demander une adresse à lui-même."]
+      ["✏️ 27/11 · Le serveur DHCP en IP « automatique ».", "Un serveur DHCP (et les serveurs, les imprimantes) ont une IP FIXE, réglée à la main : il ne peut pas se demander une adresse à lui-même."],
+      ["✏️ 28/11 · « Le Discover va à 255.255.255.255 parce que le PC ne connaît aucune adresse. »", "Juste, mais il manque le mot exact : c'est une DIFFUSION (broadcast). Tout le réseau local la reçoit, seul le serveur DHCP répond, et aucun routeur ne la fait passer."],
+      ["✏️ 28/11 · 169.254 : « je vérifie d'abord le serveur DHCP ». (deux fois dans la séance)", "D'abord le PC TÉMOIN : les autres ont une adresse normale → le serveur va bien, le problème est entre CE PC et le réseau ; tous en 169.254 → on va voir le serveur. Le mot exact : APIPA."],
+      ["✏️ 28/11 · « Les PC des salariés doivent avoir une IP fixe pour communiquer entre eux. »", "Les clients communiquent très bien avec des adresses qui changent (l'ARP et le DNS suivent). Ont une IP fixe ceux qu'on VIENT CHERCHER : serveurs, imprimantes, passerelle. Le restaurant ne change pas d'adresse, les clients changent de table."],
+      ["✏️ 28/11 · « 67 est le port d'écoute, 68 le port de diffusion. »", "Un port dit À QUEL PROGRAMME est destiné le message (le numéro d'appartement). La diffusion, c'est l'ADRESSE IP (255.255.255.255). 67 = le programme serveur DHCP, 68 = le programme client DHCP."],
+      ["✏️ 28/11 · « Le résolveur DNS écoute sur le port 80. »", "53 pour le DNS ; 80 pour le web (http), 443 en https. Ce sont deux voyages : d'abord le DNS (53) pour avoir l'IP, ensuite le serveur web (80 ou 443)."],
+      ["✏️ 28/11 · Empoisonnement ARP : « le pirate usurpe la MAC de la passerelle ».", "Il GARDE SA MAC et VOLE L'IP : il fait croire que l'IP de la passerelle est à lui. Changer sa MAC pour copier celle d'un autre, c'est une autre attaque (l'usurpation de MAC)."],
+      ["✏️ 28/11 · « Pour retrouver la vraie MAC de la box, je tape arp -a sur ce PC. »", "Sa table est empoisonnée : elle redonne le mensonge. On ne vérifie jamais avec l'outil trompé : la box elle-même (étiquette, administration), ou arp -a sur le PC témoin."],
+      ["✏️ 28/11 · Mission D : réparé avant de constater.", "Toujours noter l'état AVANT de toucher (ipconfig) : sans le « avant », pas de preuve que la réparation a changé quelque chose. Et la réparation est prouvée quand le symptôme de départ a disparu (ping de la passerelle) : on s'arrête là."],
+      ["✏️ 28/11 · « Lien coupé → le PC prend une adresse 169.254. »", "Lien coupé : AUCUNE adresse (0.0.0.0, « Média déconnecté »), le Discover ne part pas. 169.254 = le lien marche, mais personne ne répond."]
     ],
-    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre 1.6, les sous-réseaux.</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>Côté sécurité (prochaine séance).</b> Le DHCP fait confiance au premier qui répond. Un faux serveur DHCP branché sur le réseau peut donner sa propre adresse comme passerelle ou comme DNS, et voir passer tout le trafic des victimes.</p>",
+    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre 1.6, les sous-réseaux.</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>✏️ 28/11 · Côté sécurité : le faux serveur DHCP.</b> Le DHCP fait confiance au premier qui répond. Un pirate branche son portable sur une prise libre et y lance son serveur DHCP : les deux serveurs reçoivent le Discover, le PC prend la PREMIÈRE Offer arrivée. Le pirate y met <b>sa machine comme passerelle</b> (tout le trafic passe par lui : l'attaque de l'<b>homme du milieu</b>) ou <b>son propre DNS</b> (picard.fr mène à une copie du site qui vole les mots de passe : hameçonnage par détournement DNS). Signes : lenteur (le détour par le portable), alerte de certificat dans le navigateur (on ne clique jamais sur « Continuer »), et surtout la ligne <b>« Serveur DHCP »</b> d'ipconfig /all, qui donne l'adresse du serveur qui a fourni le bail. Défense : le <b>DHCP snooping</b> du switch (seul le port de confiance, déclaré à la main par l'administrateur, peut envoyer des Offer) et les prises libres désactivées.</p><p><b>✏️ 28/11 · L'empoisonnement ARP.</b> Le PC croit toute réponse ARP. Le pirate répond, et répète sans qu'on lui demande : « 192.168.1.1, c'est ma MAC ». Il empoisonne aussi la box (« l'IP du PC, c'est ma MAC ») et fait suivre le trafic : il est au milieu dans les deux sens, sans coupure visible. Il ne prend pas l'IP de la passerelle sur sa machine : conflit d'adresse IP, il serait repéré, et il a besoin de sa propre IP pour relayer. Détection : une même MAC pour deux IP dans arp -a ; arping sous Linux montre deux MAC pour une IP. Défense : l'<b>inspection ARP dynamique</b> du switch, qui s'appuie sur la table de liaisons du DHCP snooping (telle MAC a reçu telle IP sur tel port). Une protection mal configurée ne protège pas.</p><p><b>✏️ 28/11 · Le certificat (niveau Comprendre, détails en cryptographie).</b> C'est la carte d'identité du site, signée par une autorité de certification (pour picard.fr : Sectigo, certificat « OV », qui vérifie aussi que l'entreprise Picard Surgelés existe). Le système garde la liste des autorités de confiance, le navigateur vérifie la signature, le nom et la date. Recopier le certificat ne sert à rien : il faut aussi la clé privée du vrai serveur, qui ne voyage jamais. Limite : un PC déjà compromis (faux navigateur, fausse autorité installée) n'est plus protégé.</p>",
     questions: [
       ["Quel problème le DHCP résout-il, et que donne-t-il exactement à un PC ?",
        "Il évite de régler chaque machine à la main (fautes de frappe, doublons, changements, machines qui vont et viennent). Il prête les 4 réglages (IP, masque, passerelle, DNS) pour la durée d'un bail."],
       ["Mise en situation : un collègue n'a plus Internet. ipconfig affiche 169.254.20.7, masque 255.255.0.0. Où cherches-tu la panne ?",
        "Du côté du DHCP : son PC n'a reçu aucune réponse (câble, Wi-Fi, serveur DHCP ou box en panne). Inutile de tester le DNS : il n'a même pas d'adresse dans le bon réseau."],
       ["Piège : pourquoi le Discover part-il de 0.0.0.0 vers 255.255.255.255, et pas l'inverse ?",
-       "Le PC n'a pas encore d'adresse : il écrit 0.0.0.0 (« pas d'adresse ») en source. Il ne connaît pas l'IP du serveur : il écrit 255.255.255.255 (« tout le monde ») en destination."]
+       "Le PC n'a pas encore d'adresse : il écrit 0.0.0.0 (« pas d'adresse ») en source. Il ne connaît pas l'IP du serveur : il écrit 255.255.255.255 (« tout le monde ») en destination."],
+      ["Trois collègues : A a 192.168.1.104 /24, B lit « Média déconnecté », C a 169.254.12.3 /16. Quel étage, et que vérifies-tu d'abord ?",
+       "A : plus haut, ping de la passerelle. B : physique, branchements et ports. C : DHCP, d'abord le PC témoin (lui seul ou tout le monde ?), puis le serveur."],
+      ["Pourquoi le DHCP utilise-t-il UDP, et quels ports ?",
+       "Le Discover est une diffusion et le PC n'a pas d'adresse : impossible de faire une poignée de main TCP, conversation à deux. UDP envoie sans connexion. Serveur 67, client 68."],
+      ["arp -a montre la même MAC pour 192.168.1.1 et 192.168.1.66. Que conclus-tu, et comment vérifier ?",
+       "Empoisonnement ARP : la machine .66 a mis sa MAC en face de l'IP de la passerelle, elle est l'homme du milieu. Vérifier la vraie MAC sur la box ou sur le PC témoin, jamais avec la table trompée."]
     ],
-    liens: "Packet Tracer : packet-tracer/2026-11-27_mission-C-dhcp.pkt, mode Simulation (filtres DHCP et ARP seulement). Fiches liées : L'ARP ; L'adresse IP et le masque ; Le routeur et la passerelle par défaut. À venir : le faux serveur DHCP et l'usurpation ARP (le lien sécurité de l'étape 2)."
+    liens: "Packet Tracer : packet-tracer/2026-11-27_mission-C-dhcp.pkt, mode Simulation (filtres DHCP et ARP seulement). Fiches liées : L'ARP ; L'adresse IP et le masque ; Le routeur et la passerelle par défaut. Mission D (28/11, dépannage d'un port éteint) : packet-tracer/2026-11-28_mission-D-pc-en-169-254.pkt."
+  },
+  {
+    id: "windows-bases", module: "3 · Windows", chapitre: "3.1", partie: "A", niveau: "M", titre: "Le système d'exploitation et les bases de Windows",
+    date: "28/11/2026",
+    regle: "Le système d'exploitation (OS) gère le matériel, les applications et toutes les ressources. Son cœur, le noyau, vit dans l'espace noyau, avec tous les droits sur le matériel ; les applications vivent dans l'espace utilisateur, avec des droits limités. Une application qui plante tombe seule, le système tient. Sous Windows, on règle le système dans Paramètres (et l'ancien Panneau de configuration), on surveille ce qui tourne dans le Gestionnaire des tâches, et on se protège avec Sécurité Windows et son pare-feu.",
+    probleme: "Sans cette séparation, la moindre application mal écrite (ou malveillante) pourrait toucher directement au matériel et faire tomber tout l'ordinateur. Et sans comptes aux droits différents, n'importe quel utilisateur pourrait tout modifier : c'est le principe du moindre privilège.",
+    analogie: "Le restaurant. Les clients (les applications) sont dans la salle (l'espace utilisateur) : ils commandent au serveur, mais n'entrent jamais en cuisine (l'espace noyau), où l'on touche au feu et aux couteaux (le matériel). Si un client renverse son assiette, sa table est en désordre, mais la cuisine continue de tourner pour les autres.",
+    figures: [{
+      legende: "Les deux espaces. Une application demande au noyau d'agir pour elle (lire un fichier, envoyer sur le réseau) : c'est un appel système. Elle ne touche jamais le matériel elle-même.",
+      svg: `<svg viewBox="0 0 720 330" role="img" aria-label="Trois étages : en haut l'espace utilisateur avec le navigateur, Word et un jeu, droits limités ; au milieu l'espace noyau avec le noyau, tous les droits ; en bas le matériel, processeur, mémoire, disque, carte réseau. Une application qui plante reste dans son étage.">
+  <defs><marker id="fl-os" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="20" width="680" height="96" rx="10"/>
+    <rect x="40" y="50" width="150" height="46" rx="6"/><rect x="215" y="50" width="150" height="46" rx="6"/>
+    <rect x="390" y="50" width="150" height="46" rx="6" stroke-dasharray="5 4" style="stroke:var(--accent)" stroke-width="2"/>
+    <rect x="20" y="146" width="680" height="76" rx="10" style="stroke:var(--accent)" stroke-width="2"/>
+    <rect x="20" y="252" width="680" height="60" rx="10"/>
+    <line x1="115" y1="98" x2="115" y2="144" marker-end="url(#fl-os)"/>
+    <line x1="290" y1="98" x2="290" y2="144" marker-end="url(#fl-os)"/>
+    <line x1="360" y1="224" x2="360" y2="250" marker-end="url(#fl-os)"/>
+  </g>
+  <g fill="currentColor" font-size="13" text-anchor="middle">
+    <text x="625" y="44" font-weight="600">ESPACE UTILISATEUR</text><text x="625" y="62" font-size="11" opacity=".75">droits limités</text>
+    <text x="115" y="78">Navigateur</text><text x="290" y="78">Word</text>
+    <text x="465" y="72" style="fill:var(--accent)">Jeu ✗ planté</text><text x="465" y="88" font-size="11" style="fill:var(--accent)">tombe seul</text>
+    <text x="200" y="134" font-size="11">appels système</text>
+    <text x="360" y="178" font-weight="600" style="fill:var(--accent)">ESPACE NOYAU · le noyau (kernel)</text>
+    <text x="360" y="200" font-size="12">tous les droits : gère le matériel, la mémoire, les processus</text>
+    <text x="360" y="287">MATÉRIEL : processeur · mémoire · disque · carte réseau</text>
+  </g>
+</svg>`
+    }],
+    schema:
+`<span class="p">OS</span>                 le logiciel qui gère matériel, applications et ressources
+<span class="p">Espace noyau</span>       le cœur (kernel), tous les droits, accès direct au matériel
+<span class="p">Espace utilisateur</span> les applications, droits limités : un plantage reste chez elles
+<span class="p">GUI / CLI</span>          interface graphique (clics) / en ligne de commande (texte)
+<span class="p">Comptes Windows</span>    Invité (le minimum) · Standard (tous les jours) · Administrateur (tous les droits ; sous Linux : root)
+<span class="p">PC lent ?</span>          <span class="n">Gestionnaire des tâches</span> → Processus (qui consomme), Performances, Utilisateurs, Détails (PID), Services
+<span class="p">Régler</span>             Paramètres (moderne) · Panneau de configuration (l'ancien, encore utile)
+<span class="p">Mettre à jour</span>      Windows Update (système et sécurité) · chaque appli a son propre mécanisme
+<span class="p">Se protéger</span>        Sécurité Windows : virus et menaces · pare-feu et réseau · applis et navigateur · sécurité de l'appareil
+<span class="p">Pare-feu</span>           profil Domaine (réseau de l'entreprise) · Privé (maison, lab) · <span class="n">Public</span> (Wi-Fi public : le plus strict)`,
+    exemple:
+`<span class="p">TryHackMe · Windows Basics</span> (premier jour chez « TryHatMe », Windows Server 2019)
+Installer      un .exe ou .msi d'un éditeur de confiance (le Microsoft Store n'existe pas sur Windows Server)
+Désinstaller   Paramètres → Applications, ou Panneau de configuration → Désinstaller un programme
+Surveiller     Gestionnaire des tâches → Utilisateurs : quel compte est connecté
+Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisée d'un dossier
+               → détecte le fichier de test EICAR (inoffensif, fait exprès pour tester les antivirus)`,
+    exempleNote: "Le fichier EICAR est un faux virus reconnu par tous les antivirus : il sert à vérifier qu'une protection marche, sans aucun danger.",
+    pieges: [
+      ["✏️ 27/11 · Une appli plante sans tout faire tomber : « desktop » et « hardware ».", "Espace UTILISATEUR (là où tournent les applications) et espace NOYAU (le cœur, tous les droits). Le bureau et le matériel n'ont rien à voir avec la séparation."],
+      ["✏️ 28/11 · « L'application tourne dans une zone isolée du noyau » sans le nom.", "Le mot exact : l'espace utilisateur (user space). Et le système ne « tourne pas sur » le noyau : le noyau EST le cœur du système."],
+      ["✏️ 27/11 · Les 3 comptes : « super administrateur ».", "Invité, Standard, Administrateur. Le « super » utilisateur, c'est root, sous Linux."],
+      ["✏️ 27/11 · PC lent : « je regarde le pare-feu ».", "Le Gestionnaire des tâches, onglet Processus : il montre qui consomme le processeur et la mémoire. Le pare-feu filtre le réseau, il ne dit rien de la lenteur."],
+      ["✏️ 27/11 · Profil Public : juste, mais sans le pourquoi.", "Sur un Wi-Fi public, on ne connaît pas les autres appareils : c'est le profil le plus strict, qui bloque les connexions entrantes. Privé = réseau de confiance (maison, lab). Domaine = le réseau de l'entreprise."]
+    ],
+    enplus: "<p><b>Le moindre privilège.</b> On travaille tous les jours avec un compte Standard et on ne prend les droits d'administrateur que pour la tâche qui le demande (la fenêtre de l'UAC, « Voulez-vous autoriser cette application à apporter des modifications ? »). Un logiciel malveillant lancé depuis un compte Standard ne peut pas modifier le système : il reste dans les droits de ce compte.</p><p><b>Pourquoi c'est la base du métier.</b> Le module 3 de ta formation (Windows Server, Active Directory) repose sur ces notions : comptes et groupes, services, pare-feu avec ses règles entrantes et sortantes. C'est le module le plus testé à l'admission AIS.</p>",
+    questions: [
+      ["Le jeu de ton collègue plante, mais son navigateur continue de marcher. Pourquoi ?",
+       "Les applications tournent dans l'espace utilisateur, avec des droits limités et séparées du noyau. Un plantage reste dans l'application ; le noyau, dans l'espace noyau, n'est pas touché."],
+      ["Un PC de Picard est très lent. Quel outil ouvres-tu en premier, et où regardes-tu ?",
+       "Le Gestionnaire des tâches, onglet Processus : quelle application consomme le processeur ou la mémoire (Performances pour les graphiques)."],
+      ["Tu te connectes au Wi-Fi d'une gare. Quel profil de pare-feu Windows doit s'appliquer, et pourquoi ?",
+       "Public : réseau inconnu, non fiable, donc le profil le plus strict, qui bloque les connexions entrantes."]
+    ],
+    liens: "TryHackMe · Pre Security, module 3 « Operating Systems Basics » → Operating Systems: Introduction et Windows Basics (faites le 27/11). Suite : Windows CLI Basics et Operating System Security (déjà faites), puis le module 3 de la formation (Windows Server, Active Directory)."
   },
 ];
 // « À savoir par cœur » (demande d'Arnaud, 12/11/2026) : un intercalaire à part, avec un sous-dossier par module.
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "27/11/2026",
+    module: "1 · Réseau", maj: "28/11/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1195,8 +1320,18 @@ const PAR_COEUR = [
         ["22", "SSH : se connecter au terminal d'une autre machine, en chiffré (Tatu Ylönen, 1995 : il a pris le 22, juste avant Telnet qu'il remplace)"],
         ["23", "Telnet : l'ancêtre de SSH, tout en clair, mots de passe compris"],
         ["53", "DNS : traduire un nom de domaine en adresse IP"],
+        ["67 / 68", "DHCP, en UDP : 67 côté serveur, 68 côté client (le serveur est là le premier, il a le premier numéro)"],
         ["80", "HTTP : le Web, en clair"],
         ["443", "HTTPS : le Web, chiffré"] ] },
+      { titre: "Lire ipconfig : l'étage de la panne", fiche: "dhcp", lignes: [
+        ["0.0.0.0 / « Média déconnecté »", "Physique : le lien est coupé, le Discover ne part même pas"],
+        ["169.254.x.x /16 (APIPA)", "DHCP : le Discover part, personne ne répond → PC témoin d'abord"],
+        ["Adresse normale de la plage", "Plus haut : ping de la passerelle, puis le DNS"] ] },
+      { titre: "Le binaire", fiche: "ip", lignes: [
+        ["Colonnes d'un octet", "128 · 64 · 32 · 16 · 8 · 4 · 2 · 1 (de droite à gauche : chaque colonne double)"],
+        ["Méthode", "Additionner les colonnes où il y a un 1 : 10110 = 16 + 4 + 2 = 22"],
+        ["10⁰ = 2⁰ = 1", "La colonne des unités : à chaque marche qu'on descend, on divise (10 ÷ 10 = 1)"],
+        ["Hexadécimal", "1 chiffre (0 à 9, puis A=10 … F=15) = 4 bits ; un octet = 2 chiffres (FF = 255)"] ] },
       { titre: "Les codes HTTP", fiche: "http", lignes: [
         ["200", "La demande a réussi : voici la page"],
         ["301 (3xx)", "Redirection : c'est ailleurs, à l'adresse de la ligne location: (ex. http://picard.fr → https://www.picard.fr)"],
@@ -1319,7 +1454,36 @@ const PAR_COEUR = [
       ["✏️ « 192.169.1.1 est privée, comme 192.168. » (E1)", "La plage privée, c'est 192.168 uniquement. 192.169 est publique."],
       ["✏️ « ping 8.8.8.8 échoue : on ne sait pas encore si c'est le DNS. » (E1)", "Si : ce n'est jamais le DNS. On vise une IP, aucun nom n'est traduit. Passerelle OK + 8.8.8.8 KO = l'étage de la route."],
       ["✏️ « Le PC met la MAC du switch » / « l'IP de destination devient la passerelle ». (rattrapage E1)", "MAC de destination = la machine visée (même réseau) ou le routeur (autre réseau), jamais le switch. L'IP de destination reste le serveur final tout le trajet."],
-      ["✏️ « Les câbles sont verts, c'est réparé. » (E1)", "On prouve une réparation en refaisant le test qui échouait (ex. le ping vers l'autre réseau), avec son résultat."]
+      ["✏️ « Les câbles sont verts, c'est réparé. » (E1)", "On prouve une réparation en refaisant le test qui échouait (ex. le ping vers l'autre réseau), avec son résultat."],
+      ["✏️ « Le résolveur DNS attend sur le port 80. » (28/11)", "53. Taper une adresse = deux voyages : d'abord le DNS (53), puis le serveur web (80 en http, 443 en https, jamais les deux)."],
+      ["✏️ 169.254 : « je vérifie le serveur DHCP ». (28/11, deux fois)", "D'abord le PC témoin : lui seul, ou tout le monde ?"]
+    ]
+  },
+  {
+    module: "3 · Windows", maj: "28/11/2026",
+    themes: [
+      { titre: "Les deux espaces", fiche: "windows-bases", lignes: [
+        ["Espace noyau", "Le cœur du système (kernel) : tous les droits, accès direct au matériel"],
+        ["Espace utilisateur", "Les applications : droits limités, un plantage reste chez elles"] ] },
+      { titre: "Les comptes Windows", fiche: "windows-bases", lignes: [
+        ["Invité", "Le minimum de droits, pour un passage"],
+        ["Standard", "Le compte de tous les jours (moindre privilège)"],
+        ["Administrateur", "Tous les droits ; son équivalent sous Linux : root"] ] },
+      { titre: "Le Gestionnaire des tâches (5 onglets)", fiche: "windows-bases", lignes: [
+        ["Processus", "Qui tourne et qui consomme : le premier réflexe pour un PC lent"],
+        ["Performances", "Graphiques du processeur, de la mémoire, du réseau"],
+        ["Utilisateurs", "Les comptes connectés"],
+        ["Détails", "Vue technique, avec le numéro de chaque processus (PID)"],
+        ["Services", "Les services Windows, démarrés ou arrêtés"] ] },
+      { titre: "Les profils du pare-feu", fiche: "windows-bases", lignes: [
+        ["Domaine", "Le réseau de l'entreprise"],
+        ["Privé", "Un réseau de confiance : maison, lab"],
+        ["Public", "Un réseau inconnu (Wi-Fi de gare) : le plus strict"] ] }
+    ],
+    pieges: [
+      ["✏️ « Desktop » et « hardware » pour les deux espaces. (27/11)", "Espace utilisateur et espace noyau."],
+      ["✏️ « Super administrateur ». (27/11)", "Invité, Standard, Administrateur (root sous Linux)."],
+      ["✏️ PC lent → « le pare-feu ». (27/11)", "Gestionnaire des tâches, onglet Processus."]
     ]
   }
 ];
@@ -1372,13 +1536,25 @@ const A_VENIR = [
   { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "Plan d'adressage et routage statique", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.14", partie: "B", titre: "ACL et pare-feu (pfSense)", niveau: "C" },
   { module: "1 · Réseau", chapitre: "1.15", partie: "B", titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.16", partie: "B", titre: "Redondance : OSPF, STP, HSRP", niveau: "C" }
+  { module: "1 · Réseau", chapitre: "1.16", partie: "B", titre: "Redondance : OSPF, STP, HSRP", niveau: "C" },
+  { module: "3 · Windows", chapitre: "3.2", partie: "A", titre: "Comptes, groupes, UAC et services", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.3", partie: "A", titre: "Le pare-feu Windows : règles entrantes et sortantes", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.4", partie: "A", titre: "Dépanner un poste Windows avec méthode", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.5", partie: "A", titre: "Les commandes PowerShell de base", niveau: "C" },
+  { module: "3 · Windows", chapitre: "3.6", partie: "B", titre: "Active Directory : domaine, utilisateurs, groupes, OU", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.7", partie: "B", titre: "Joindre un poste au domaine", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.8", partie: "B", titre: "Les GPO", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.9", partie: "B", titre: "DNS et DHCP sous Windows Server", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.10", partie: "B", titre: "Partages réseau et droits NTFS", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.11", partie: "B", titre: "L'Observateur d'événements (ID 4625)", niveau: "M" }
 ];
 
 // Sous-parties d'un module : une lettre → un intitulé (clé "numéro du module" + lettre)
 const PARTIES = {
   "1A": "A. Les fondations",
-  "1B": "B. Le réseau d'entreprise"
+  "1B": "B. Le réseau d'entreprise",
+  "3A": "A. Le poste Windows",
+  "3B": "B. Windows Server et Active Directory"
 };
 // Tri par numéro de chapitre : 1.2 avant 1.10 (comparaison nombre par nombre, pas en texte)
 const ordreChapitre = (a, b) => {
