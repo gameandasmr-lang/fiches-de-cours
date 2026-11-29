@@ -215,7 +215,7 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 // Une fiche = un objet. Pour ajouter une leçon : ajouter un objet ici et republier.
 const FICHES = [
   {
-    id: "dns", module: "1 · Réseau", chapitre: "1.9", partie: "A", niveau: "M", titre: "Le DNS : du nom à l'adresse",
+    id: "dns", module: "1 · Réseau", chapitre: "1.10", partie: "A", niveau: "M", titre: "Le DNS : du nom à l'adresse",
     date: "07/11/2026",
     regle: "Le DNS traduit un nom de domaine en adresse IP. Une question (« quelle est l'adresse de picard.fr ? »), une réponse : l'IP de la cible. Il ne s'occupe pas des ports.",
     figures: [{
@@ -441,7 +441,7 @@ Passerelle par défaut. . . .: fe80::2266:…%13  <span class="n">← ma box, en
     liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → What is Networking?, Intro to LAN. Fiche liée : Le DNS."
   },
   {
-    id: "http", module: "1 · Réseau", chapitre: "1.10", partie: "A", niveau: "M", titre: "Client-serveur, HTTP et HTML",
+    id: "http", module: "1 · Réseau", chapitre: "1.11", partie: "A", niveau: "M", titre: "Client-serveur, HTTP et HTML",
     date: "08/11/2026",
     regle: "HTTP, ce sont les règles de la communication pour les échanges sur le web : comment le client demande (GET /page) et comment le serveur répond (200 OK + le contenu). Le HTML est le document renvoyé : il décrit la page, le navigateur l'affiche. Ce qui s'exécute, c'est le JavaScript.",
     figures: [{
@@ -859,7 +859,7 @@ Passerelle partout :   PC0 → PC3   Reply TTL=127 (3/4)  <span class="n">← 1e
     liens: "Packet Tracer · mission B (mission-B.pkt, faite le 10/11). TryHackMe · Pre Security, module 5 « Network Fundamentals » → What is Networking?, Intro to LAN. Fiches liées : La box, le switch, le routeur ; L'adresse IP."
   },
   {
-    id: "depanner", module: "1 · Réseau", chapitre: "1.11", partie: "A", niveau: "M", titre: "Dépanner en 4 étages (ipconfig, ping, nslookup, curl)",
+    id: "depanner", module: "1 · Réseau", chapitre: "1.12", partie: "A", niveau: "M", titre: "Dépanner en 4 étages (ipconfig, ping, nslookup, curl)",
     date: "13/11/2026, complétée les 14 et 15/11",
     regle: "Chaque étage a besoin de celui d'en dessous : le DNS a besoin du réseau, le site a besoin du DNS. On part donc du bas : ma machine (ipconfig) → le réseau, avec une IP (ping) → les noms (nslookup) → le service (curl, le navigateur). Le premier étage qui échoue, c'est la panne : les échecs au-dessus ne sont que des ricochets.",
     figures: [{
@@ -1209,7 +1209,7 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
       ["✏️ 28/11 · Mission D : réparé avant de constater.", "Toujours noter l'état AVANT de toucher (ipconfig) : sans le « avant », pas de preuve que la réparation a changé quelque chose. Et la réparation est prouvée quand le symptôme de départ a disparu (ping de la passerelle) : on s'arrête là."],
       ["✏️ 28/11 · « Lien coupé → le PC prend une adresse 169.254. »", "Lien coupé : AUCUNE adresse (0.0.0.0, « Média déconnecté »), le Discover ne part pas. 169.254 = le lien marche, mais personne ne répond."]
     ],
-    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre 1.6, les sous-réseaux.</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>✏️ 28/11 · Côté sécurité : le faux serveur DHCP.</b> Le DHCP fait confiance au premier qui répond. Un pirate branche son portable sur une prise libre et y lance son serveur DHCP : les deux serveurs reçoivent le Discover, le PC prend la PREMIÈRE Offer arrivée. Le pirate y met <b>sa machine comme passerelle</b> (tout le trafic passe par lui : l'attaque de l'<b>homme du milieu</b>) ou <b>son propre DNS</b> (picard.fr mène à une copie du site qui vole les mots de passe : hameçonnage par détournement DNS). Signes : lenteur (le détour par le portable), alerte de certificat dans le navigateur (on ne clique jamais sur « Continuer »), et surtout la ligne <b>« Serveur DHCP »</b> d'ipconfig /all, qui donne l'adresse du serveur qui a fourni le bail. Défense : le <b>DHCP snooping</b> du switch (seul le port de confiance, déclaré à la main par l'administrateur, peut envoyer des Offer) et les prises libres désactivées.</p><p><b>✏️ 28/11 · L'empoisonnement ARP.</b> Le PC croit toute réponse ARP. Le pirate répond, et répète sans qu'on lui demande : « 192.168.1.1, c'est ma MAC ». Il empoisonne aussi la box (« l'IP du PC, c'est ma MAC ») et fait suivre le trafic : il est au milieu dans les deux sens, sans coupure visible. Il ne prend pas l'IP de la passerelle sur sa machine : conflit d'adresse IP, il serait repéré, et il a besoin de sa propre IP pour relayer. Détection : une même MAC pour deux IP dans arp -a ; arping sous Linux montre deux MAC pour une IP. Défense : l'<b>inspection ARP dynamique</b> du switch, qui s'appuie sur la table de liaisons du DHCP snooping (telle MAC a reçu telle IP sur tel port). Une protection mal configurée ne protège pas.</p><p><b>✏️ 28/11 · Le certificat (niveau Comprendre, détails en cryptographie).</b> C'est la carte d'identité du site, signée par une autorité de certification (pour picard.fr : Sectigo, certificat « OV », qui vérifie aussi que l'entreprise Picard Surgelés existe). Le système garde la liste des autorités de confiance, le navigateur vérifie la signature, le nom et la date. Recopier le certificat ne sert à rien : il faut aussi la clé privée du vrai serveur, qui ne voyage jamais. Limite : un PC déjà compromis (faux navigateur, fausse autorité installée) n'est plus protégé.</p>",
+    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre 1.7, les sous-réseaux (le binaire, au 1.6, en est la base).</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>✏️ 28/11 · Côté sécurité : le faux serveur DHCP.</b> Le DHCP fait confiance au premier qui répond. Un pirate branche son portable sur une prise libre et y lance son serveur DHCP : les deux serveurs reçoivent le Discover, le PC prend la PREMIÈRE Offer arrivée. Le pirate y met <b>sa machine comme passerelle</b> (tout le trafic passe par lui : l'attaque de l'<b>homme du milieu</b>) ou <b>son propre DNS</b> (picard.fr mène à une copie du site qui vole les mots de passe : hameçonnage par détournement DNS). Signes : lenteur (le détour par le portable), alerte de certificat dans le navigateur (on ne clique jamais sur « Continuer »), et surtout la ligne <b>« Serveur DHCP »</b> d'ipconfig /all, qui donne l'adresse du serveur qui a fourni le bail. Défense : le <b>DHCP snooping</b> du switch (seul le port de confiance, déclaré à la main par l'administrateur, peut envoyer des Offer) et les prises libres désactivées.</p><p><b>✏️ 28/11 · L'empoisonnement ARP.</b> Le PC croit toute réponse ARP. Le pirate répond, et répète sans qu'on lui demande : « 192.168.1.1, c'est ma MAC ». Il empoisonne aussi la box (« l'IP du PC, c'est ma MAC ») et fait suivre le trafic : il est au milieu dans les deux sens, sans coupure visible. Il ne prend pas l'IP de la passerelle sur sa machine : conflit d'adresse IP, il serait repéré, et il a besoin de sa propre IP pour relayer. Détection : une même MAC pour deux IP dans arp -a ; arping sous Linux montre deux MAC pour une IP. Défense : l'<b>inspection ARP dynamique</b> du switch, qui s'appuie sur la table de liaisons du DHCP snooping (telle MAC a reçu telle IP sur tel port). Une protection mal configurée ne protège pas.</p><p><b>✏️ 28/11 · Le certificat (niveau Comprendre, détails en cryptographie).</b> C'est la carte d'identité du site, signée par une autorité de certification (pour picard.fr : Sectigo, certificat « OV », qui vérifie aussi que l'entreprise Picard Surgelés existe). Le système garde la liste des autorités de confiance, le navigateur vérifie la signature, le nom et la date. Recopier le certificat ne sert à rien : il faut aussi la clé privée du vrai serveur, qui ne voyage jamais. Limite : un PC déjà compromis (faux navigateur, fausse autorité installée) n'est plus protégé.</p>",
     questions: [
       ["Quel problème le DHCP résout-il, et que donne-t-il exactement à un PC ?",
        "Il évite de régler chaque machine à la main (fautes de frappe, doublons, changements, machines qui vont et viennent). Il prête les 4 réglages (IP, masque, passerelle, DNS) pour la durée d'un bail."],
@@ -1225,6 +1225,143 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
        "Empoisonnement ARP : la machine .66 a mis sa MAC en face de l'IP de la passerelle, elle est l'homme du milieu. Vérifier la vraie MAC sur la box ou sur le PC témoin, jamais avec la table trompée."]
     ],
     liens: "Packet Tracer : packet-tracer/2026-11-27_mission-C-dhcp.pkt, mode Simulation (filtres DHCP et ARP seulement). Fiches liées : L'ARP ; L'adresse IP et le masque ; Le routeur et la passerelle par défaut. Mission D (28/11, dépannage d'un port éteint) : packet-tracer/2026-11-28_mission-D-pc-en-169-254.pkt."
+  },
+  {
+    id: "binaire", module: "1 · Réseau", chapitre: "1.6", partie: "A", niveau: "M", titre: "Le binaire et l'octet",
+    date: "29/11/2026",
+    regle: "C'est la même retenue qu'en décimal : quand une colonne dépasse son dernier chiffre, elle revient à 0 et ajoute 1 à la colonne de gauche. En binaire, il n'y a que deux chiffres (0 et 1) : chaque colonne vaut donc le double de celle de droite (1, 2, 4, 8… les puissances de 2). Un octet = 8 bits, de 0 à 255, soit 256 valeurs.",
+    probleme: "Un ordinateur est fait de milliards de transistors, de minuscules interrupteurs : passant (1) ou bloqué (0). Deux états se distinguent sans erreur possible ; dix niveaux de tension se confondraient au moindre parasite. Il faut donc écrire tous les nombres (et toutes les lettres) avec seulement 0 et 1. C'est aussi la clé des adresses IP : chaque nombre d'une IPv4 est un octet, et le masque /24 se lit en bits.",
+    analogie: "Deux images, pour deux gestes. Pour compter : le compteur kilométrique, dont la roue de droite fait avancer celle de gauche d'un cran en repassant à 0 (en binaire, les roues n'ont que 0 et 1). Pour lire un octet : des pièces de 128, 64, 32, 16, 8, 4, 2 et 1 € ; un 1 = je prends la pièce, un 0 = je la laisse ; le nombre, c'est la somme.",
+    figures: [{
+      legende: "Lire un octet en 3 gestes : (1) écrire les pièces au-dessus des bits, en partant de la droite avec 1 et en doublant ; (2) garder les pièces qui ont un 1 en dessous ; (3) additionner. Sans la ligne des pièces alignée, on saute ou on décale une colonne.",
+      svg: `<svg viewBox="0 0 720 240" role="img" aria-label="Lire l'octet 11000000 : au-dessus des 8 bits, les pièces 128, 64, 32, 16, 8, 4, 2, 1 écrites en partant de la droite avec 1. On garde les pièces qui ont un 1 en dessous : 128 et 64. Total : 192.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="40" y="70" width="64" height="50" rx="6" style="stroke:var(--accent)" stroke-width="2.5"/>
+    <rect x="120" y="70" width="64" height="50" rx="6" style="stroke:var(--accent)" stroke-width="2.5"/>
+    <rect x="200" y="70" width="64" height="50" rx="6"/>
+    <rect x="280" y="70" width="64" height="50" rx="6"/>
+    <rect x="360" y="70" width="64" height="50" rx="6"/>
+    <rect x="440" y="70" width="64" height="50" rx="6"/>
+    <rect x="520" y="70" width="64" height="50" rx="6"/>
+    <rect x="600" y="70" width="64" height="50" rx="6"/>
+  </g>
+  <g fill="currentColor" font-size="15" text-anchor="middle">
+    <text x="10" y="52" text-anchor="start" font-size="11" opacity=".7">pièces</text>
+    <text x="10" y="100" text-anchor="start" font-size="11" opacity=".7">bits</text>
+    <text x="10" y="158" text-anchor="start" font-size="11" opacity=".7">je prends</text>
+    <text x="72" y="52">128</text><text x="72" y="104" font-size="22" font-family="IBM Plex Mono, Consolas, monospace">1</text><text x="72" y="158" style="fill:var(--accent)" font-weight="600">128</text>
+    <text x="152" y="52">64</text><text x="152" y="104" font-size="22" font-family="IBM Plex Mono, Consolas, monospace">1</text><text x="152" y="158" style="fill:var(--accent)" font-weight="600">64</text>
+    <text x="232" y="52">32</text><text x="232" y="104" font-size="22" font-family="IBM Plex Mono, Consolas, monospace">0</text><text x="232" y="158" opacity=".55">–</text>
+    <text x="312" y="52">16</text><text x="312" y="104" font-size="22" font-family="IBM Plex Mono, Consolas, monospace">0</text><text x="312" y="158" opacity=".55">–</text>
+    <text x="392" y="52">8</text><text x="392" y="104" font-size="22" font-family="IBM Plex Mono, Consolas, monospace">0</text><text x="392" y="158" opacity=".55">–</text>
+    <text x="472" y="52">4</text><text x="472" y="104" font-size="22" font-family="IBM Plex Mono, Consolas, monospace">0</text><text x="472" y="158" opacity=".55">–</text>
+    <text x="552" y="52">2</text><text x="552" y="104" font-size="22" font-family="IBM Plex Mono, Consolas, monospace">0</text><text x="552" y="158" opacity=".55">–</text>
+    <text x="632" y="52">1</text><text x="632" y="104" font-size="22" font-family="IBM Plex Mono, Consolas, monospace">0</text><text x="632" y="158" opacity=".55">–</text>
+    <text x="360" y="205" font-size="17">128 + 64 = <tspan font-weight="700" style="fill:var(--accent)">192</tspan>   (le 192 de 192.168.1.10)</text>
+    <text x="680" y="230" text-anchor="end" font-size="11" opacity=".7">← on double vers la gauche, en partant de 1 à droite</text>
+  </g>
+</svg>`
+    }],
+    schema:
+`<span class="p">Compter</span>     0, 1, 10, 11, 100, 101, 110, 111 … (la même retenue qu'en décimal)
+<span class="p">Colonnes</span>    128 · 64 · 32 · 16 · 8 · 4 · 2 · 1   (chacune = le double de celle de droite)
+<span class="p">Octet</span>       8 bits · de 0 à 255 · <span class="n">256 valeurs</span> (le 0 compte)
+<span class="p">IPv4</span>        4 octets = 32 bits → aucun nombre au-dessus de 255
+<span class="p">Masque /24</span>  11111111.11111111.11111111.00000000 → 24 bits à 1 = 255.255.255.0
+<span class="p">Vérifier</span>    echo $((2#11000000))  → 192   (terminal Linux : 2# = « en base 2 »)`,
+    exemple:
+`<span class="p">Séance du 29/11 : trois adresses décodées à la main</span>
+11000000.10101000.00000001.00001010  →  192.168.1.10    (adresse privée, plage 192.168)
+11111111.11111111.11111111.00000000  →  255.255.255.0   (le masque /24 : 24 bits à 1)
+00001010.00000000.00000000.11111110  →  10.0.0.254      (adresse privée, plage 10)`,
+    exempleNote: "Et dans la salle Data Encoding : le premier octet du fichier « TryHackMe », 01010100, vaut 84, et 84 = T dans la table ASCII.",
+    pieges: [
+      ["✏️ 28/11 et 29/11 · 10110 lu 14 ; colonne du 8 sautée ; 11000000 lu 128 + 256 = 384.", "Colonne sautée ou décalée. Un octet n'a que 8 pièces, la plus grande vaut 128. Remède : toujours écrire la ligne des pièces, alignée au-dessus des bits."],
+      ["✏️ 29/11 · « Une retenue différente de la normale. »", "Non : c'est la même retenue qu'en décimal, avec seulement 2 chiffres."],
+      ["✏️ 29/11 · « Le carré » ou « un multiple de 2 ».", "Le double : les puissances de 2 (1, 2, 4, 8…). Les carrés sauteraient le 8 ; les multiples de 2 contiennent 6 et 10, qui ne sont pas des colonnes."],
+      ["✏️ 29/11 · « L'octet, c'est la valeur de chaque colonne. »", "L'octet est le paquet de 8 bits. Les 1, 2, 4… sont les valeurs des places dans ce paquet."],
+      ["✏️ 29/11 · « Ça ressemble au masque /24. »", "Ça EST le /24, et la preuve, ce sont les 24 bits à 1. Une réponse floue compte comme fausse."],
+      ["✏️ 29/11 (Mémo) · FF lu 18.", "C'est de l'hexadécimal : F = 15, FF = 255 (un octet plein). On le voit à la prochaine séance."]
+    ],
+    enplus: "<p><b>Les lettres aussi sont des nombres : l'encodage.</b> Pour stocker du texte, tout le monde s'accorde sur un nombre par caractère. L'<b>ASCII</b> (1963, <i>American Standard Code for Information Interchange</i>) code 128 caractères anglais sur 7 bits : A = 65, T = 84. Les autres langues ont d'abord eu des variantes régionales (ISO-8859-1, dite Latin-1, pour le français), d'où des fichiers illisibles quand on se trompait de table. <b>Unicode</b> a réglé ça : un numéro unique pour chaque caractère de toutes les langues, et les emoji (U+0041 = A). Ce numéro est ensuite rangé en octets par <b>UTF-8</b> (1 à 4 octets, et 1 seul octet identique à l'ASCII pour les lettres anglaises : c'est la compatibilité ascendante), UTF-16 (2 ou 4) ou UTF-32 (toujours 4).</p><p><b>Le « Ã© » à la place du « é ».</b> En UTF-8, é prend 2 octets. Un logiciel qui lit le fichier en Latin-1 lit un caractère par octet : il affiche Ã puis ©. Les lettres anglaises, elles, s'affichent bien, car elles sont codées pareil dans les deux. Le signe à retenir : un caractère accentué qui devient deux caractères bizarres = de l'UTF-8 lu comme du Latin-1.</p><p><b>Niveaux.</b> Maîtriser : lire et écrire un octet binaire ↔ décimal, savoir que l'hexa est un raccourci du binaire (1 chiffre = 4 bits). Comprendre : l'encodage, reconnaître du base64 ou de l'hexa dans un journal. Déléguer à un outil : décoder (CyberChef, base64 -d), la table ASCII.</p>",
+    questions: [
+      ["Explique à un collègue pourquoi un ordinateur compte en 0 et 1.",
+       "Il est fait de transistors, des interrupteurs passants ou bloqués. Deux états se distinguent sans erreur ; on écrit donc tout avec 0 et 1, avec la même retenue qu'en décimal."],
+      ["Que vient-il juste après 1011 en binaire ? Dis ce que fait chaque colonne.",
+       "1100. La droite dépasse 1 : retour à 0, retenue ; la suivante aussi (1 → 0, retenue) ; la 3ᵉ passe de 0 à 1."],
+      ["Convertis 10101000 et dis où tu as déjà vu ce nombre.",
+       "128 + 32 + 8 = 168 : le 168 de 192.168, la plage privée des box."],
+      ["Piège : un octet peut-il valoir 256 ?",
+       "Non : de 0 à 255. Il a bien 256 valeurs, parce que le 0 en est une."]
+    ],
+    liens: "TryHackMe · Pre Security, module 4 « Software Basics » → Data Representation (28/11) et Data Encoding (29/11). Fiches liées : 1.2 (les 4 octets d'une IPv4, le masque), 1.7 (les sous-réseaux, qui se calculent en bits)."
+  },
+  {
+    id: "linux-se-reperer", module: "2 · Linux", chapitre: "2.1", partie: "A", niveau: "M", titre: "Se repérer sous Linux",
+    date: "29/11/2026",
+    regle: "Un chemin absolu part toujours de la racine : il commence par /, et il marche d'où que l'on soit. Un chemin relatif part de là où l'on se trouve : il ne commence jamais par /. Linux distingue les majuscules : Documents et documents sont deux dossiers différents.",
+    probleme: "Sur un serveur, on travaille souvent sans fenêtre ni souris, dans un terminal. Il faut donc pouvoir dire en texte où l'on est et où l'on va dans l'arborescence des dossiers, sans se tromper d'endroit : une commande lancée dans le mauvais dossier peut viser les mauvais fichiers.",
+    analogie: "Un chemin absolu, c'est une adresse postale complète (pays, ville, rue) : elle marche de partout. Un chemin relatif, c'est « la deuxième porte à gauche » : ça ne marche que si l'on sait où tu te trouves.",
+    figures: [{
+      legende: "L'arborescence : tout part de la racine /. Ton dossier personnel, ~, c'est /home/arnaud. Celui de root est à part, dans /root. Les journaux sont dans /var/log.",
+      svg: `<svg viewBox="0 0 720 300" role="img" aria-label="L'arborescence Linux : la racine / contient etc, root, var avec log, et home avec arnaud, qui est le dossier personnel ~ et contient Documents puis travail. Depuis /home/arnaud, cd Documents/travail est un chemin relatif, cd /home/arnaud/Documents/travail un chemin absolu, cd .. monte vers /home.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M60 50 V250 M60 90 H100 M60 140 H100 M60 190 H100 M60 250 H100"/>
+    <path d="M200 190 V215 H240"/>
+    <path d="M150 250 V280"/>
+    <path d="M150 265 H0" stroke-width="0"/>
+  </g>
+  <g fill="currentColor" font-size="15" font-family="IBM Plex Mono, Consolas, monospace">
+    <text x="45" y="40" font-weight="700" style="fill:var(--accent)">/</text><text x="80" y="40" font-family="inherit" font-size="12" opacity=".75">la racine : le départ de tout chemin absolu</text>
+    <text x="108" y="95">etc/</text><text x="200" y="95" font-size="12" opacity=".75">les réglages du système</text>
+    <text x="108" y="145">root/</text><text x="200" y="145" font-size="12" opacity=".75">le dossier personnel de root (pas dans /home)</text>
+    <text x="108" y="195">var/</text><text x="248" y="220">log/</text><text x="310" y="220" font-size="12" opacity=".75">les journaux : là où l'on enquête</text>
+    <text x="108" y="255">home/</text><text x="170" y="290">arnaud/</text><text x="250" y="290" font-weight="700" style="fill:var(--accent)">= ~</text><text x="300" y="290">→ Documents/ → travail/</text>
+  </g>
+  <g fill="currentColor" font-size="12">
+    <text x="470" y="60">Depuis /home/arnaud :</text>
+    <text x="470" y="82" font-family="IBM Plex Mono, Consolas, monospace">cd Documents/travail</text><text x="470" y="98" opacity=".7">relatif : pas de / au début</text>
+    <text x="470" y="122" font-family="IBM Plex Mono, Consolas, monospace" style="fill:var(--accent)">cd /home/arnaud/Doc…</text><text x="470" y="138" opacity=".7">absolu : commence par /</text>
+    <text x="470" y="162" font-family="IBM Plex Mono, Consolas, monospace">cd ..</text><text x="470" y="178" opacity=".7">monte au dossier parent (/home)</text>
+  </g>
+</svg>`
+    }],
+    schema:
+`<span class="p">/</span>            la racine de tout le système
+<span class="p">~</span>            mon dossier personnel (home directory) : /home/arnaud
+<span class="p">..</span>           le dossier parent, un niveau au-dessus
+<span class="p">root</span>         le compte superutilisateur (l'administrateur de Linux)
+<span class="p">/root</span>        le dossier personnel de root (<span class="n">pas</span> /home/root)
+<span class="p">/var/log</span>     les journaux du système (/var = les données qui changent)
+<span class="p">pwd</span>          affiche le chemin absolu du dossier où je suis
+<span class="p">Absolu</span>       commence par /  ·  <span class="p">Relatif</span>  ne commence jamais par /`,
+    exemple:
+`<span class="p">Mission du 29/11, dans son propre terminal (Bazzite)</span>
+cd ~ ; pwd              →  /home/arnaud              (a minuscule : le nom du compte)
+cd Documents ; pwd      →  /home/arnaud/Documents    (chemin relatif)
+cd .. ; pwd             →  /home/arnaud              (le dossier parent)
+cd /etc ; cd Documents  →  Aucun fichier ou dossier de ce nom   (le relatif dépend d'où l'on est)
+cd /root                →  Permission non accordée   (seul root y entre : le moindre privilège)`,
+    exempleNote: "La première invite affichait /var/home/arnaud : sur Bazzite, /home est un lien symbolique vers /var/home, car la partie système est en lecture seule. Sur une Ubuntu classique, /home est un vrai dossier.",
+    pieges: [
+      ["✏️ 29/11 · /document/travail donné comme chemin relatif.", "Il commence par / : c'est un chemin absolu. Le relatif, depuis /home/arnaud, c'est Documents/travail."],
+      ["✏️ 27/11 et 29/11 · cd document.", "Il faut le D majuscule et le s : cd Documents. Et /home/arnaud, tout en minuscules."],
+      ["✏️ 29/11 · « Un chemin absolu contient un slash. »", "Il COMMENCE par un slash. Les chemins relatifs en contiennent aussi, entre les dossiers."],
+      ["✏️ 29/11 · « ~ = ma session. »", "Une session, c'est le fait d'être connecté. ~ = mon dossier personnel."],
+      ["✏️ 29/11 · « cd .. = revenir en arrière. »", "Ça monte au dossier parent. Revenir au dernier dossier visité, c'est cd -."],
+      ["✏️ 29/11 · « Root agit directement sur le noyau. »", "Root est un utilisateur, le plus puissant, mais il travaille dans l'espace utilisateur. Le noyau fait le lien entre les programmes et le matériel (voir la fiche 3.1)."],
+      ["✏️ 29/11 · var/log.", "Sans / au début, c'est un chemin relatif (il chercherait ~/var/log). Les journaux : /var/log."]
+    ],
+    enplus: "<p><b>Root, ce n'est pas le noyau.</b> Le <b>noyau</b> (kernel) est le cœur du système : il fait le lien entre les programmes et le matériel, et tout le monde travaille au-dessus de lui. <b>Root</b> est un <b>compte</b> : il a tous les droits sur les fichiers, les réglages et les programmes, mais il vit dans l'espace utilisateur, comme toi. La séparation des deux espaces est la même sous Windows et sous Linux : voir la fiche 3.1, « Les deux espaces ».</p><p><b>Le moindre privilège.</b> Si ton compte est infecté, le programme malveillant n'a que tes droits : il ne peut pas entrer dans /root ni modifier le système. Pour une tâche d'administration, on demande les droits ponctuellement avec <b>sudo</b>, au lieu de travailler en root.</p>",
+    questions: [
+      ["Tu es dans /home/arnaud/Documents. Écris un chemin relatif puis un chemin absolu pour aller dans /home/arnaud.",
+       "Relatif : cd .. (le dossier parent). Absolu : cd /home/arnaud (ou cd ~)."],
+      ["Un collègue tape cd Documents et obtient « Aucun fichier ou dossier de ce nom ». Deux causes possibles ?",
+       "Il n'est pas dans le bon dossier (le chemin relatif part d'où il est : pwd pour vérifier), ou il s'est trompé de majuscule (documents)."],
+      ["Où se trouve le dossier personnel de root, et pourquoi ton compte n'y entre pas ?",
+       "Dans /root, pas dans /home. Seul root y a droit : c'est le moindre privilège, un compte infecté n'a que ses propres droits."]
+    ],
+    liens: "TryHackMe · Pre Security, module 3 → Linux CLI Basics (26/11). Fiche liée : 3.1 (le système d'exploitation, le noyau et l'espace utilisateur). Suite du module 2 : gérer les fichiers, les droits, sudo."
   },
   {
     id: "windows-bases", module: "3 · Windows", chapitre: "3.1", partie: "A", niveau: "M", titre: "Le système d'exploitation et les bases de Windows",
@@ -1341,7 +1478,18 @@ const PAR_COEUR = [
         ["Colonnes d'un octet", "128 · 64 · 32 · 16 · 8 · 4 · 2 · 1 (de droite à gauche : chaque colonne double)"],
         ["Méthode", "Additionner les colonnes où il y a un 1 : 10110 = 16 + 4 + 2 = 22"],
         ["10⁰ = 2⁰ = 1", "La colonne des unités : à chaque marche qu'on descend, on divise (10 ÷ 10 = 1)"],
-        ["Hexadécimal", "1 chiffre (0 à 9, puis A=10 … F=15) = 4 bits ; un octet = 2 chiffres (FF = 255)"] ] },
+        ["Hexadécimal", "1 chiffre (0 à 9, puis A=10 … F=15) = 4 bits ; un octet = 2 chiffres (FF = 255)"],
+        ["Les 3 gestes", "Pièces au-dessus des bits (droite = 1) → garder celles qui ont un 1 → additionner"],
+        ["Repères", "11000000 = 192 · 10101000 = 168 · 11111111 = 255 · /24 = 24 bits à 1"],
+        ["Octet", "8 bits, de 0 à 255, soit 256 valeurs : aucun nombre d'IPv4 au-dessus de 255"] ] },
+      { titre: "Au passage d'un routeur (sans NAT)", fiche: "arp", lignes: [
+        ["MAC source", "L'interface du routeur qui envoie : change à chaque saut"],
+        ["MAC destination", "Le prochain saut : change à chaque saut"],
+        ["IP source et IP destination", "Ne changent pas, du début à la fin (seul le NAT touche l'IP source)"] ] },
+      { titre: "Encodage", fiche: "binaire", lignes: [
+        ["ASCII", "128 caractères anglais, 7 bits (A = 65, T = 84)"],
+        ["Unicode", "Un numéro unique par caractère (U+0041 = A)"],
+        ["UTF-8", "1 à 4 octets ; « Ã© » = de l'UTF-8 lu comme du Latin-1"] ] },
       { titre: "Les codes HTTP", fiche: "http", lignes: [
         ["200", "La demande a réussi : voici la page"],
         ["301 (3xx)", "Redirection : c'est ailleurs, à l'adresse de la ligne location: (ex. http://picard.fr → https://www.picard.fr)"],
@@ -1470,6 +1618,28 @@ const PAR_COEUR = [
     ]
   },
   {
+    module: "2 · Linux", maj: "29/11/2026",
+    themes: [
+      { titre: "Se repérer", fiche: "linux-se-reperer", lignes: [
+        ["/", "La racine de tout le système"],
+        ["~", "Mon dossier personnel : /home/arnaud"],
+        ["..", "Le dossier parent (un niveau au-dessus)"],
+        ["Chemin absolu", "Commence par / (marche de partout)"],
+        ["Chemin relatif", "Ne commence jamais par / (part d'où je suis)"],
+        ["pwd", "Où suis-je ? (le chemin absolu)"] ] },
+      { titre: "Les dossiers à connaître", fiche: "linux-se-reperer", lignes: [
+        ["root", "Le compte superutilisateur"],
+        ["/root", "Le dossier personnel de root (pas dans /home)"],
+        ["/etc", "Les réglages du système"],
+        ["/var/log", "Les journaux : là où l'on enquête"] ] }
+    ],
+    pieges: [
+      ["✏️ /document/travail « relatif ». (29/11)", "Il commence par / : absolu."],
+      ["✏️ « ~ = ma session ». (29/11)", "~ = mon dossier personnel."],
+      ["✏️ « Root agit sur le noyau ». (29/11)", "Root est un utilisateur ; le noyau fait le lien avec le matériel."]
+    ]
+  },
+  {
     module: "3 · Windows", maj: "28/11/2026",
     themes: [
       { titre: "Les deux espaces", fiche: "windows-bases", lignes: [
@@ -1539,14 +1709,24 @@ const revId = r => r.id;
 
 // Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026)
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.6", partie: "A", titre: "Les sous-réseaux à la main", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.7", partie: "A", titre: "Les modèles OSI et TCP/IP", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.8", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.12", partie: "B", titre: "VLAN et routage entre VLAN", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "Plan d'adressage et routage statique", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.14", partie: "B", titre: "ACL et pare-feu (pfSense)", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.15", partie: "B", titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.16", partie: "B", titre: "Redondance : OSPF, STP, HSRP", niveau: "C" },
+  { module: "1 · Réseau", chapitre: "1.7", partie: "A", titre: "Les sous-réseaux à la main", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.8", partie: "A", titre: "Les modèles OSI et TCP/IP", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.9", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "VLAN et routage entre VLAN", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.14", partie: "B", titre: "Plan d'adressage et routage statique", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.15", partie: "B", titre: "ACL et pare-feu (pfSense)", niveau: "C" },
+  { module: "1 · Réseau", chapitre: "1.16", partie: "B", titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
+  { module: "1 · Réseau", chapitre: "1.17", partie: "B", titre: "Redondance : OSPF, STP, HSRP", niveau: "C" },
+  { module: "2 · Linux", chapitre: "2.2", partie: "A", titre: "Gérer les fichiers : cp, mv, rm, mkdir, cat, less", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.3", partie: "A", titre: "Les droits : rwx, chmod, chown, root et sudo", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.4", partie: "A", titre: "Utilisateurs et groupes", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.5", partie: "A", titre: "Chercher dans les fichiers et les journaux : grep, find, tail -f", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.6", partie: "B", titre: "Les services : systemctl", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.7", partie: "B", titre: "SSH : se connecter, le principe des clés", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.8", partie: "B", titre: "Installer des paquets (apt)", niveau: "C" },
+  { module: "2 · Linux", chapitre: "2.9", partie: "B", titre: "Planifier une tâche (cron)", niveau: "C" },
+  { module: "2 · Linux", chapitre: "2.10", partie: "B", titre: "Installer et sécuriser un service sur un serveur Linux", niveau: "C" },
+  { module: "2 · Linux", chapitre: "2.11", partie: "B", titre: "Lire et vérifier un script Bash", niveau: "IA" },
   { module: "3 · Windows", chapitre: "3.2", partie: "A", titre: "Comptes, groupes, UAC et services", niveau: "M" },
   { module: "3 · Windows", chapitre: "3.3", partie: "A", titre: "Le pare-feu Windows : règles entrantes et sortantes", niveau: "M" },
   { module: "3 · Windows", chapitre: "3.4", partie: "A", titre: "Dépanner un poste Windows avec méthode", niveau: "M" },
@@ -1563,6 +1743,8 @@ const A_VENIR = [
 const PARTIES = {
   "1A": "A. Les fondations",
   "1B": "B. Le réseau d'entreprise",
+  "2A": "A. Se repérer et manipuler",
+  "2B": "B. Le serveur Linux",
   "3A": "A. Le poste Windows",
   "3B": "B. Windows Server et Active Directory"
 };
