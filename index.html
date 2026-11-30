@@ -1297,6 +1297,73 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
     liens: "TryHackMe · Pre Security, module 4 « Software Basics » → Data Representation (28/11) et Data Encoding (29/11). Fiches liées : 1.2 (les 4 octets d'une IPv4, le masque), 1.7 (les sous-réseaux, qui se calculent en bits)."
   },
   {
+    id: "sous-reseaux", module: "1 · Réseau", chapitre: "1.7", partie: "A", niveau: "M", titre: "Les sous-réseaux à la main",
+    date: "30/11/2026 (1ʳᵉ partie : /24 et /25 ; le /26 et la mission Packet Tracer suivent)",
+    regle: "Le masque pose le trait entre la partie réseau (ses bits à 1) et la partie machine (ses bits à 0). /N = N bits à 1 au total, en partant de la gauche. Dans un réseau, la partie machine tout à 0 est l'adresse du réseau (son nom), tout à 1 l'adresse de diffusion ; les machines prennent tout ce qui est entre les deux. Avec n bits de machine : 2ⁿ valeurs, donc 2ⁿ − 2 machines.",
+    probleme: "Avant d'envoyer quoi que ce soit, le PC doit décider : « ce destinataire est-il dans mon réseau (je livre moi-même) ou ailleurs (je confie à la passerelle) ? ». Il compare les bits de la partie réseau des deux adresses : identiques = même réseau. Et une entreprise veut séparer ses services (Vente, Stock, Wi-Fi des clients) : on découpe un réseau en plus petits, les sous-réseaux, en allongeant le masque.",
+    analogie: "Deux images. L'adresse postale : « 12 rue des Lilas » = la rue (le réseau, commune aux voisins) + le numéro (la machine) ; le masque dit où s'arrête la rue. Le parking : 256 places numérotées de 0 à 255 ; un /25 en fait deux parkings de 128 places (0 → 127 et 128 → 255). Dans chaque parking, la première place est le nom du parking (réseau), la dernière sert aux annonces à tous (diffusion).",
+    figures: [{
+      legende: "Le /25 coupe le parking 192.168.1.0/24 en deux. Dans chaque moitié : la première place = le réseau, la dernière = la diffusion, les machines entre les deux. La dernière machine est donc une place AVANT la diffusion.",
+      svg: `<svg viewBox="0 0 720 250" role="img" aria-label="Le réseau 192.168.1.0/24 découpé en deux /25. Vente : .0 réseau, .1 à .126 machines, .127 diffusion. Stock : .128 réseau, .129 à .254 machines, .255 diffusion.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="30" y="80" width="330" height="60" rx="6" style="stroke:var(--accent)" stroke-width="2.5"/>
+    <rect x="360" y="80" width="330" height="60" rx="6" stroke-width="2.5"/>
+    <line x1="80" y1="80" x2="80" y2="140"/><line x1="310" y1="80" x2="310" y2="140"/>
+    <line x1="410" y1="80" x2="410" y2="140"/><line x1="640" y1="80" x2="640" y2="140"/>
+  </g>
+  <g fill="currentColor" font-size="14" text-anchor="middle">
+    <text x="360" y="30" font-size="16" font-weight="600">192.168.1.0/24 → deux /25 (masque 255.255.255.128)</text>
+    <text x="195" y="68" font-weight="600" style="fill:var(--accent)">Vente : 192.168.1.0/25</text>
+    <text x="525" y="68" font-weight="600">Stock : 192.168.1.128/25</text>
+    <text x="55" y="115" font-family="IBM Plex Mono, Consolas, monospace">.0</text>
+    <text x="195" y="115" font-family="IBM Plex Mono, Consolas, monospace">.1 → .126</text>
+    <text x="335" y="115" font-family="IBM Plex Mono, Consolas, monospace">.127</text>
+    <text x="385" y="115" font-family="IBM Plex Mono, Consolas, monospace">.128</text>
+    <text x="525" y="115" font-family="IBM Plex Mono, Consolas, monospace">.129 → .254</text>
+    <text x="665" y="115" font-family="IBM Plex Mono, Consolas, monospace">.255</text>
+    <text x="55" y="165" font-size="11">réseau</text><text x="195" y="165" font-size="11">126 machines</text><text x="335" y="165" font-size="11">diffusion</text>
+    <text x="385" y="165" font-size="11">réseau</text><text x="525" y="165" font-size="11">126 machines</text><text x="665" y="165" font-size="11">diffusion</text>
+    <text x="360" y="210" font-size="14">7 bits de machine → 2⁷ = 128 valeurs → 128 − 2 = <tspan font-weight="700" style="fill:var(--accent)">126 machines</tspan> par réseau</text>
+    <text x="360" y="235" font-size="12" opacity=".75">Passerelle : une adresse de machine, souvent la 1ʳᵉ (.1) ou la dernière (.126), par convention</text>
+  </g>
+</svg>`
+    }],
+    schema:
+`<span class="p">Adresse</span>     192.168.1.10   → 11000000.10101000.00000001.00001010
+<span class="p">Masque /24</span>  255.255.255.0  → 11111111.11111111.11111111.00000000
+              <span class="n">sous les 1 : le réseau (192.168.1) · sous les 0 : la machine (.10)</span>
+<span class="p">Masque /25</span>  11111111.11111111.11111111.<b>1</b>0000000 → 255.255.255.<b>128</b>  (le 25ᵉ bit déborde)
+<span class="p">Réseau</span>      partie machine tout à 0   · <span class="p">Diffusion</span> partie machine tout à 1
+<span class="p">Machines</span>    n bits à 0 → 2ⁿ − 2   (/24 : 254 · /25 : 126)`,
+    exemple:
+`<span class="p">Séance du 30/11 : 192.168.1.0/24 coupé pour la Vente et le Stock</span>
+            Réseau   1ʳᵉ machine   Dernière machine   Diffusion
+Vente /25   .0       .1            .126               .127
+Stock /25   .128     .129          .254               .255`,
+    exempleNote: "Vérification croisée : de .1 à .126, on compte bien 126 machines, le même nombre que la règle 2⁷ − 2. Deux méthodes, un seul résultat : c'est la preuve.",
+    pieges: [
+      ["✏️ 30/11 · « /25 = 25 ÷ 3 = 8,33 bits à 1 par octet. »", "Le /25 compte les 1 AU TOTAL sur les 32 bits, de gauche à droite. /25 = /24 + un bit à 1 qui déborde dans le 4ᵉ octet."],
+      ["✏️ 30/11 · 10000000 lu 124.", "Un seul 1, sous la pièce de 128 : 128. Toujours écrire la ligne des pièces (fiche 1.6)."],
+      ["✏️ 30/11 · « 128 − 2 = 126 machines » calculé à partir du masque (puis « 124 − 2 = 122 »).", "Valeur du masque ≠ nombre de machines. Le nombre de machines vient des bits à 0 (2ⁿ − 2). Avec un /25, les deux tombent sur 128 par hasard ; avec un /26, ce ne sera plus le cas."],
+      ["✏️ 30/11 · Dernière machine de Vente = .127, de Stock = .255.", "La dernière place est prise par la diffusion. La dernière machine est une place avant : .126 et .254."],
+      ["✏️ 30/11 · « Le .0 marque un manque de configuration. »", "C'est 0.0.0.0 (le PC sans adresse, au DHCP). Dans un réseau, le .0 est l'adresse du réseau : son nom (192.168.1.0/24)."],
+      ["✏️ 30/11 · « .127 ne peut pas être la passerelle, car c'est une machine du 2ᵉ réseau. »", ".127 est la diffusion de Vente ; le 2ᵉ réseau commence à .128. Une diffusion n'est jamais donnée à une machine."],
+      ["✏️ 30/11 · « La passerelle prend toujours la 1ʳᵉ ou la dernière adresse. »", "Souvent, par convention, pas toujours : n'importe quelle adresse de machine convient."]
+    ],
+    enplus: "<p><b>Pourquoi découper (salle Intro to LAN, tâche 2) ?</b> Efficacité, contrôle, et surtout <b>sécurité</b>. L'exemple du café : un réseau pour les caisses, un pour les clients. Les attaques du LAN vues le 28/11 (empoisonnement ARP, faux serveur DHCP) passent par la <b>diffusion</b>, et <b>une diffusion ne traverse jamais un routeur</b>. Découper le réseau, c'est enfermer un attaquant dans le sien : le client malveillant n'entend ni les demandes ARP ni les Discover des caisses.</p><p><b>Les « trois adresses » de la salle ≠ les nôtres.</b> La salle présente réseau / machine (<i>host</i>) / passerelle (<i>default gateway</i>). Nous : réseau / machines / diffusion. La passerelle EST une machine, avec un rôle spécial ; la diffusion n'est pas une machine. (Une ligne du tableau de la salle dit qu'un appareil « a l'adresse réseau 192.168.1.1 » : c'est maladroit, .1 est une adresse de machine.)</p><p><b>Vocabulaire anglais.</b> <i>Subnetting</i> = découper en sous-réseaux ; <i>subnet mask</i> = masque ; <i>network address</i> = adresse du réseau ; <i>host address</i> = adresse de machine ; <i>broadcast address</i> = adresse de diffusion.</p><p><b>À venir dans cette fiche</b> : le /26 (quatre réseaux de 64), la mission Packet Tracer « deux /25 reliés par un routeur ».</p>",
+    questions: [
+      ["Ton PC (192.168.1.10/24) veut parler à 192.168.1.77. Que fait-il, et comment le sait-il ?",
+       "Il compare les bits de la partie réseau (les 24 bits sous les 1 du masque) : identiques, donc même réseau. Il livre lui-même (ARP pour la MAC de .77), sans passerelle."],
+      ["Que veut dire /25, et quel est le masque en décimal ?",
+       "25 bits à 1 au total, de gauche à droite : 3 octets pleins + 1 bit dans le 4ᵉ. 10000000 = 128 : 255.255.255.128."],
+      ["Combien de machines dans un /25, et pourquoi ?",
+       "7 bits à 0 : 2⁷ = 128 valeurs, moins le réseau et la diffusion : 126."],
+      ["Donne le réseau, la 1ʳᵉ et la dernière machine, et la diffusion de 192.168.1.128/25.",
+       ".128 réseau, .129 1ʳᵉ machine, .254 dernière machine, .255 diffusion."]
+    ],
+    liens: "TryHackMe · Pre Security → Intro to LAN, tâche 2 « A Primer on Subnetting » (30/11). Fiches liées : 1.6 (le binaire, la base du calcul), 1.2 (l'adresse IP et le masque), 1.3 (le routeur et la passerelle), 1.4 et 1.5 (ARP, DHCP : la diffusion)."
+  },
+  {
     id: "linux-se-reperer", module: "2 · Linux", chapitre: "2.1", partie: "A", niveau: "M", titre: "Se repérer sous Linux",
     date: "29/11/2026",
     regle: "Un chemin absolu part toujours de la racine : il commence par /, et il marche d'où que l'on soit. Un chemin relatif part de là où l'on se trouve : il ne commence jamais par /. Linux distingue les majuscules : Documents et documents sont deux dossiers différents.",
@@ -1481,6 +1548,13 @@ const PAR_COEUR = [
         ["Les 3 gestes", "Pièces au-dessus des bits (droite = 1) → garder celles qui ont un 1 → additionner"],
         ["Repères", "11000000 = 192 · 10101000 = 168 · 11111111 = 255 · /24 = 24 bits à 1"],
         ["Octet", "8 bits, de 0 à 255, soit 256 valeurs : aucun nombre d'IPv4 au-dessus de 255"] ] },
+      { titre: "Les sous-réseaux", fiche: "sous-reseaux", lignes: [
+        ["/N", "N bits à 1 au total, de gauche à droite (/25 = /24 + 1 bit dans le 4ᵉ octet)"],
+        ["Masques", "/24 = 255.255.255.0 · /25 = 255.255.255.128 · /26 = 255.255.255.192"],
+        ["Réseau / diffusion", "Partie machine tout à 0 = réseau (son nom) · tout à 1 = diffusion"],
+        ["Nombre de machines", "n bits à 0 → 2ⁿ − 2 (/24 : 254 · /25 : 126 · /26 : 62)"],
+        ["Deux /25 dans 192.168.1.0/24", ".0 → .127 (machines .1 à .126) · .128 → .255 (machines .129 à .254)"],
+        ["Piège", "Valeur du masque ≠ nombre de machines ; la dernière place est la diffusion"] ] },
       { titre: "Au passage d'un routeur (sans NAT)", fiche: "arp", lignes: [
         ["MAC source", "L'interface du routeur qui envoie : change à chaque saut"],
         ["MAC destination", "Le prochain saut : change à chaque saut"],
@@ -1702,13 +1776,46 @@ const REVISIONS = [
       ["Pourquoi le serveur de YouTube ne connaît-il jamais la MAC de ton téléphone ?", "Une MAC ne sert que sur le réseau local, d'une étape à la suivante ; YouTube répond à l'adresse IP publique de la box."]
     ],
     liens: ["box", "routeur", "ip", "depanner"]
+  },
+  {
+    id: "revision-E2", examen: "E2", titre: "La MAC, l'ARP, le DHCP et la sécurité du LAN", quand: "jeudi 3/12/2026, en ouverture de séance", remise: "30/11/2026",
+    mot: "Cet examen porte sur ce qui se passe À L'INTÉRIEUR d'un réseau : comment une machine trouve la MAC d'une autre, comment elle obtient son adresse, et comment un pirate abuse de la confiance de ces deux mécanismes. Mais il est cumulatif : il y aura aussi des questions sur tout ce qu'on a vu depuis le début, y compris les plus anciennes. Ton point fort du moment, c'est le QUOI. Ce qui fera ta note, c'est le POURQUOI : termine chaque réponse par « parce que… ».",
+    essentiels: [
+      ["IP et MAC, saut par saut", "L'IP désigne le destinataire final et ne change pas en chemin (sauf au NAT, à la frontière privé/public). La MAC désigne la prochaine étape sur le câble : elle est réécrite à chaque routeur. Tous les routeurs routent ; seul celui de la frontière fait en plus du NAT."],
+      ["La diffusion et l'ARP", "Une diffusion (MAC FFFF.FFFF.FFFF, IP 255.255.255.255) est reçue par tout le réseau et s'arrête au routeur. L'ARP demande en diffusion « qui a cette IP ? » ; seul le propriétaire répond, directement. arp -a montre la table : IP → MAC."],
+      ["Le DHCP", "DORA dans l'ordre : Discover (0.0.0.0 → 255.255.255.255, en diffusion), Offer, Request, Ack. UDP 67 côté serveur, 68 côté client, parce que la poignée de main TCP est impossible sans adresse. L'adresse est prêtée (bail). Pas de réponse → 169.254.x.x (APIPA)."],
+      ["Lire ipconfig : l'étage", "Aucune adresse / média déconnecté = physique. 169.254 = DHCP. Adresse normale = plus haut (passerelle, DNS…). Avant de réparer : le PC témoin (lui seul ou tout le monde ?). Après : la preuve."],
+      ["IP fixes", "Celles qu'on vient chercher à une adresse connue (serveur, imprimante, box, serveur DHCP). En statique, ou par réservation DHCP (telle MAC → telle IP)."],
+      ["La sécurité du LAN", "Faux serveur DHCP : le premier qui répond gagne ; il donne sa passerelle ou son DNS (homme du milieu). Preuve : la ligne « Serveur DHCP » d'ipconfig /all. Empoisonnement ARP : l'IP de la passerelle associée à la MAC du pirate (même MAC pour deux IP dans arp -a). Défenses : DHCP snooping, inspection ARP dynamique, réseaux séparés."]
+    ],
+    pieges: [
+      ["« L'IP source devient l'IP publique dès le premier routeur. »", "Non : seul le routeur de la frontière fait du NAT. Les autres routent, et ne changent que les MAC."],
+      ["« 169.254 → je vérifie le serveur DHCP. »", "D'abord le PC témoin : il dit si la panne est commune ou propre au poste."],
+      ["« Le DNS passe en TCP. »", "UDP 53 : une question et une réponse tiennent chacune dans un petit message ; si elle se perd, on redemande."],
+      ["« IP fixe = les appareils dont on se sert tous les jours. »", "Le critère : les autres viennent les chercher à une adresse connue."],
+      ["« Je vérifie l'empoisonnement avec arp -a sur le PC visé. »", "Sa table est justement trompée : on vérifie sur la box ou sur le PC témoin."],
+      ["« root, c'est le noyau » / « root est un dossier ».", "root = un compte (le super-administrateur) ; /root = son dossier ; le noyau = le programme au cœur du système."]
+    ],
+    jourJ: [
+      "Pour chaque trame demandée : écris d'abord le trajet (qui parle à qui sur ce câble), puis les quatre adresses (MAC source, MAC destination, IP source, IP destination).",
+      "Une panne ? Constat (ipconfig), PC témoin, hypothèse écrite AVANT de toucher, réparation, preuve.",
+      "Dans Packet Tracer en mode Simulation : garde seulement les filtres utiles (ARP, DHCP, ICMP).",
+      "Une question en anglais : 2 à 3 phrases simples, le mot exact compte plus que la grammaire.",
+      "Garde cinq minutes pour relire en cherchant le « parce que » manquant."
+    ],
+    autotest: [
+      ["Un PC vient d'allumer et n'a jamais parlé à personne. Il pingue sa passerelle. Que se passe-t-il AVANT le premier ping, et pourquoi ?", "Une demande ARP en diffusion « qui a l'IP de la passerelle ? » : il lui faut sa MAC pour écrire la trame. La passerelle répond directement ; le PC note IP → MAC dans sa table."],
+      ["Pourquoi un serveur DHCP ne peut-il pas lui-même recevoir son adresse par DHCP ?", "Les clients doivent le trouver, et il est celui qui distribue : la poule et l'œuf. Il a une IP fixe."],
+      ["Deux réseaux séparés par un routeur : un pirate dans l'un peut-il empoisonner l'ARP des machines de l'autre ? Pourquoi ?", "Non : l'ARP passe par la diffusion, et une diffusion ne traverse pas le routeur."],
+      ["Explain in English, in two sentences, what DHCP does.", "DHCP automatically gives a device its IP address, mask, gateway and DNS server. The address is leased for a limited time."]
+    ],
+    liens: ["arp", "dhcp", "routeur", "depanner"]
   }
 ];
 const revId = r => r.id;
 
 // Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026)
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.7", partie: "A", titre: "Les sous-réseaux à la main", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.8", partie: "A", titre: "Les modèles OSI et TCP/IP", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.9", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "VLAN et routage entre VLAN", niveau: "M" },
