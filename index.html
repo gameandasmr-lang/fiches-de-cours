@@ -1298,7 +1298,7 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
   },
   {
     id: "sous-reseaux", module: "1 · Réseau", chapitre: "1.7", partie: "A", niveau: "M", titre: "Les sous-réseaux à la main",
-    date: "30/11/2026 (1ʳᵉ partie : /24 et /25 ; le /26 et la mission Packet Tracer suivent)",
+    date: "30/11/2026 (/24 et /25) · 01/12/2026 (/26, règle graduée, mission D bis)",
     regle: "Le masque pose le trait entre la partie réseau (ses bits à 1) et la partie machine (ses bits à 0). /N = N bits à 1 au total, en partant de la gauche. Dans un réseau, la partie machine tout à 0 est l'adresse du réseau (son nom), tout à 1 l'adresse de diffusion ; les machines prennent tout ce qui est entre les deux. Avec n bits de machine : 2ⁿ valeurs, donc 2ⁿ − 2 machines.",
     probleme: "Avant d'envoyer quoi que ce soit, le PC doit décider : « ce destinataire est-il dans mon réseau (je livre moi-même) ou ailleurs (je confie à la passerelle) ? ». Il compare les bits de la partie réseau des deux adresses : identiques = même réseau. Et une entreprise veut séparer ses services (Vente, Stock, Wi-Fi des clients) : on découpe un réseau en plus petits, les sous-réseaux, en allongeant le masque.",
     analogie: "Deux images. L'adresse postale : « 12 rue des Lilas » = la rue (le réseau, commune aux voisins) + le numéro (la machine) ; le masque dit où s'arrête la rue. Le parking : 256 places numérotées de 0 à 255 ; un /25 en fait deux parkings de 128 places (0 → 127 et 128 → 255). Dans chaque parking, la première place est le nom du parking (réseau), la dernière sert aux annonces à tous (diffusion).",
@@ -1327,6 +1327,27 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
     <text x="360" y="235" font-size="12" opacity=".75">Passerelle : une adresse de machine, souvent la 1ʳᵉ (.1) ou la dernière (.126), par convention</text>
   </g>
 </svg>`
+    }, {
+      legende: "✏️ 01/12 · La règle graduée du /26. Taille d'un réseau = 256 − 192 = 64. Chaque trait est une adresse de réseau ; la diffusion est l'adresse juste avant le trait suivant. Mission D bis : la Vente dans le 1ᵉʳ réseau, le Stock dans le 2ᵉ.",
+      svg: `<svg viewBox="0 0 720 230" role="img" aria-label="Le bloc 192.168.10.0/24 coupé en quatre /26 de 64 adresses : réseaux .0, .64, .128, .192 ; diffusions .63, .127, .191, .255. Vente dans le premier, Stock dans le deuxième.">
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="40" y1="100" x2="680" y2="100"/>
+    <line x1="40" y1="80" x2="40" y2="120" style="stroke:var(--accent)" stroke-width="3"/><line x1="200" y1="80" x2="200" y2="120" style="stroke:var(--accent)" stroke-width="3"/>
+    <line x1="360" y1="80" x2="360" y2="120" style="stroke:var(--accent)" stroke-width="3"/><line x1="520" y1="80" x2="520" y2="120" style="stroke:var(--accent)" stroke-width="3"/>
+    <line x1="680" y1="80" x2="680" y2="120" stroke-dasharray="4 4"/>
+  </g>
+  <g fill="currentColor" font-size="14" text-anchor="middle">
+    <text x="360" y="30" font-size="16" font-weight="600">192.168.10.0/24 → quatre /26 (masque 255.255.255.192, 64 adresses chacun)</text>
+    <text x="40" y="70" font-weight="600" style="fill:var(--accent)">.0</text><text x="200" y="70" font-weight="600" style="fill:var(--accent)">.64</text>
+    <text x="360" y="70" font-weight="600" style="fill:var(--accent)">.128</text><text x="520" y="70" font-weight="600" style="fill:var(--accent)">.192</text><text x="680" y="70" opacity=".6">(256)</text>
+    <text x="120" y="145" font-family="IBM Plex Mono, Consolas, monospace">.1 → .62</text><text x="280" y="145" font-family="IBM Plex Mono, Consolas, monospace">.65 → .126</text>
+    <text x="440" y="145" font-family="IBM Plex Mono, Consolas, monospace">.129 → .190</text><text x="600" y="145" font-family="IBM Plex Mono, Consolas, monospace">.193 → .254</text>
+    <text x="120" y="168" font-size="12">diffusion .63</text><text x="280" y="168" font-size="12">diffusion .127</text>
+    <text x="440" y="168" font-size="12">diffusion .191</text><text x="600" y="168" font-size="12">diffusion .255</text>
+    <text x="120" y="195" font-size="12" font-weight="600">Vente</text><text x="280" y="195" font-size="12" font-weight="600">Stock</text>
+    <text x="360" y="222" font-size="13">6 bits à 0 → 2⁶ = 64 adresses → <tspan font-weight="700" style="fill:var(--accent)">62 machines</tspan> par réseau · 2 bits « empruntés » → 2² = 4 réseaux</text>
+  </g>
+</svg>`
     }],
     schema:
 `<span class="p">Adresse</span>     192.168.1.10   → 11000000.10101000.00000001.00001010
@@ -1339,7 +1360,19 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
 `<span class="p">Séance du 30/11 : 192.168.1.0/24 coupé pour la Vente et le Stock</span>
             Réseau   1ʳᵉ machine   Dernière machine   Diffusion
 Vente /25   .0       .1            .126               .127
-Stock /25   .128     .129          .254               .255`,
+Stock /25   .128     .129          .254               .255
+
+<span class="p">Séance du 01/12 : 172.16.5.0/24 coupé en /26 (exercice 1, 16/16)</span>
+            Réseau   1ʳᵉ machine   Dernière machine   Diffusion
+1           .0       .1            .62                .63
+2           .64      .65           .126               .127
+3           .128     .129          .190               .191
+4           .192     .193          .254               .255
+
+<span class="p">Mission D bis (Packet Tracer, 01/12)</span>  PC-Stock1 192.168.10.70 avec /24 au lieu de /26
+  → il pose SON masque : 192.168.10 = 192.168.10 → « .10 est chez moi » → ARP en diffusion
+  → la diffusion s'arrête au routeur, personne n'a .10 sur le switch du Stock → pas de MAC, pas de ping
+  Réparation : le masque seul (255.255.255.192). PC témoin : PC-Stock2, même réseau, bon masque.`,
     exempleNote: "Vérification croisée : de .1 à .126, on compte bien 126 machines, le même nombre que la règle 2⁷ − 2. Deux méthodes, un seul résultat : c'est la preuve.",
     pieges: [
       ["✏️ 30/11 · « /25 = 25 ÷ 3 = 8,33 bits à 1 par octet. »", "Le /25 compte les 1 AU TOTAL sur les 32 bits, de gauche à droite. /25 = /24 + un bit à 1 qui déborde dans le 4ᵉ octet."],
@@ -1348,7 +1381,15 @@ Stock /25   .128     .129          .254               .255`,
       ["✏️ 30/11 · Dernière machine de Vente = .127, de Stock = .255.", "La dernière place est prise par la diffusion. La dernière machine est une place avant : .126 et .254."],
       ["✏️ 30/11 · « Le .0 marque un manque de configuration. »", "C'est 0.0.0.0 (le PC sans adresse, au DHCP). Dans un réseau, le .0 est l'adresse du réseau : son nom (192.168.1.0/24)."],
       ["✏️ 30/11 · « .127 ne peut pas être la passerelle, car c'est une machine du 2ᵉ réseau. »", ".127 est la diffusion de Vente ; le 2ᵉ réseau commence à .128. Une diffusion n'est jamais donnée à une machine."],
-      ["✏️ 30/11 · « La passerelle prend toujours la 1ʳᵉ ou la dernière adresse. »", "Souvent, par convention, pas toujours : n'importe quelle adresse de machine convient."]
+      ["✏️ 30/11 · « La passerelle prend toujours la 1ʳᵉ ou la dernière adresse. »", "Souvent, par convention, pas toujours : n'importe quelle adresse de machine convient."],
+      ["✏️ 01/12 · 11000000 lu 63, puis « 3 réseaux de 85 ».", "Les pièces se lisent depuis la gauche : 128 + 64 = 192. Taille = 256 − 192 = 64 ; 256 ÷ 64 = 4 réseaux. Vérification : 4 × 64 = 256 (le bloc entier), jamais « = le masque »."],
+      ["✏️ 01/12 · « Le PC compare avec les parties réseau des masques des autres PC. »", "Un PC ne connaît que SON masque. Il le pose sur sa propre adresse et sur la destination, puis compare."],
+      ["✏️ 01/12 · « Avec le mauvais masque, il se croyait sur un réseau différent et tentait l'extérieur. »", "L'inverse : avec /24, il croyait .10 CHEZ LUI, donc il n'a jamais utilisé la passerelle (ARP en diffusion, sans réponse)."],
+      ["✏️ 01/12 · « Un masque au mauvais format. »", "Même format (quatre nombres) : c'est une mauvaise VALEUR (255.255.255.0 au lieu de .192)."],
+      ["✏️ 01/12 · « .71 est dans le premier réseau du /26. »", "Le 1ᵉʳ va de .0 à .63 ; .71 est dans le 2ᵉ (.64 → .127)."],
+      ["✏️ 01/12 · Réparation : IP changée en plus du masque.", "On corrige seulement ce qui est cassé : une IP peut être connue ailleurs (pare-feu, DNS, imprimante)."],
+      ["✏️ 01/12 · « Pour isoler le Stock, on le met en .98 et .99. »", "C'est toujours le réseau du Stock, et changer d'adresse n'isole rien. Un routeur relie, il n'isole pas : on FILTRE à R1 (ACL, pare-feu, chapitre 1.15)."],
+      ["✏️ 01/12 · 192.168.3.200/26 → « 10.0.0.192 ».", "Calcul juste, mais début recopié de la ligne d'avant : relis toujours les trois premiers nombres. À l'examen, c'est faux."]
     ],
     enplus: "<p><b>Pourquoi découper (salle Intro to LAN, tâche 2) ?</b> Efficacité, contrôle, et surtout <b>sécurité</b>. L'exemple du café : un réseau pour les caisses, un pour les clients. Les attaques du LAN vues le 28/11 (empoisonnement ARP, faux serveur DHCP) passent par la <b>diffusion</b>, et <b>une diffusion ne traverse jamais un routeur</b>. Découper le réseau, c'est enfermer un attaquant dans le sien : le client malveillant n'entend ni les demandes ARP ni les Discover des caisses.</p><p><b>Les « trois adresses » de la salle ≠ les nôtres.</b> La salle présente réseau / machine (<i>host</i>) / passerelle (<i>default gateway</i>). Nous : réseau / machines / diffusion. La passerelle EST une machine, avec un rôle spécial ; la diffusion n'est pas une machine. (Une ligne du tableau de la salle dit qu'un appareil « a l'adresse réseau 192.168.1.1 » : c'est maladroit, .1 est une adresse de machine.)</p><p><b>Vocabulaire anglais.</b> <i>Subnetting</i> = découper en sous-réseaux ; <i>subnet mask</i> = masque ; <i>network address</i> = adresse du réseau ; <i>host address</i> = adresse de machine ; <i>broadcast address</i> = adresse de diffusion.</p><p><b>À venir dans cette fiche</b> : le /26 (quatre réseaux de 64), la mission Packet Tracer « deux /25 reliés par un routeur ».</p>",
     questions: [
@@ -1359,7 +1400,13 @@ Stock /25   .128     .129          .254               .255`,
       ["Combien de machines dans un /25, et pourquoi ?",
        "7 bits à 0 : 2⁷ = 128 valeurs, moins le réseau et la diffusion : 126."],
       ["Donne le réseau, la 1ʳᵉ et la dernière machine, et la diffusion de 192.168.1.128/25.",
-       ".128 réseau, .129 1ʳᵉ machine, .254 dernière machine, .255 diffusion."]
+       ".128 réseau, .129 1ʳᵉ machine, .254 dernière machine, .255 diffusion."],
+      ["✏️ Dans quel réseau est 10.0.0.100/26, et quelle est sa diffusion ?",
+       "Règle graduée du /26 : .0, .64, .128, .192. .100 est entre .64 et .128 : réseau 10.0.0.64, diffusion 10.0.0.127."],
+      ["✏️ Piège : peut-on donner 192.168.1.63/26 à une machine ?",
+       "Non : c'est la diffusion du réseau .0 (juste avant le trait .64)."],
+      ["✏️ Mise en situation : un PC du Stock (/26) a reçu /24 par erreur. Le Stock et le PC témoin marchent, la Vente ne répond pas. Pourquoi ?",
+       "Avec /24, il croit la Vente chez lui : ARP en diffusion au lieu de la passerelle. La diffusion s'arrête au routeur, personne ne répond."]
     ],
     liens: "TryHackMe · Pre Security → Intro to LAN, tâche 2 « A Primer on Subnetting » (30/11). Fiches liées : 1.6 (le binaire, la base du calcul), 1.2 (l'adresse IP et le masque), 1.3 (le routeur et la passerelle), 1.4 et 1.5 (ARP, DHCP : la diffusion)."
   },
@@ -1502,7 +1549,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "28/11/2026",
+    module: "1 · Réseau", maj: "01/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1554,6 +1601,9 @@ const PAR_COEUR = [
         ["Réseau / diffusion", "Partie machine tout à 0 = réseau (son nom) · tout à 1 = diffusion"],
         ["Nombre de machines", "n bits à 0 → 2ⁿ − 2 (/24 : 254 · /25 : 126 · /26 : 62)"],
         ["Deux /25 dans 192.168.1.0/24", ".0 → .127 (machines .1 à .126) · .128 → .255 (machines .129 à .254)"],
+        ["Règle graduée", "Taille d'un réseau = 256 − dernier nombre du masque (/25 → 128 · /26 → 64)"],
+        ["Quatre /26 dans un /24", "Réseaux .0 · .64 · .128 · .192 — diffusions .63 · .127 · .191 · .255"],
+        ["Direct ou passerelle", "Le PC pose SON masque sur sa propre adresse et sur la destination (jamais celui des autres)"],
         ["Piège", "Valeur du masque ≠ nombre de machines ; la dernière place est la diffusion"] ] },
       { titre: "Au passage d'un routeur (sans NAT)", fiche: "arp", lignes: [
         ["MAC source", "L'interface du routeur qui envoie : change à chaque saut"],
