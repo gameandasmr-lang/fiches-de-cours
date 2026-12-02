@@ -1758,7 +1758,9 @@ const PAR_COEUR = [
       ["✏️ « Le PC met la MAC du switch » / « l'IP de destination devient la passerelle ». (rattrapage E1)", "MAC de destination = la machine visée (même réseau) ou le routeur (autre réseau), jamais le switch. L'IP de destination reste le serveur final tout le trajet."],
       ["✏️ « Les câbles sont verts, c'est réparé. » (E1)", "On prouve une réparation en refaisant le test qui échouait (ex. le ping vers l'autre réseau), avec son résultat."],
       ["✏️ « Le résolveur DNS attend sur le port 80. » (28/11)", "53. Taper une adresse = deux voyages : d'abord le DNS (53), puis le serveur web (80 en http, 443 en https, jamais les deux)."],
-      ["✏️ 169.254 : « je vérifie le serveur DHCP ». (28/11, deux fois)", "D'abord le PC témoin : lui seul, ou tout le monde ?"]
+      ["✏️ 169.254 : « je vérifie le serveur DHCP ». (28/11, deux fois)", "D'abord le PC témoin : lui seul, ou tout le monde ?"],
+      ["✏️ « DHCP = UDP 67, parce qu'une poignée de main serait trop longue. » (02/12)", "UDP 67 (serveur) / 68 (client), parce que le client n'a pas encore d'IP et doit crier en diffusion, ce que TCP ne sait pas faire. Le « trop long », c'est la raison du DNS."],
+      ["✏️ « Après R1, la MAC source est celle de R1 côté réseau. » (02/12)", "Dire QUEL côté : R1 a une MAC dans chaque réseau. Après R1 = son interface côté réseau de destination ; avant R1 = son interface côté PC (la passerelle)."]
     ]
   },
   {
@@ -1784,7 +1786,7 @@ const PAR_COEUR = [
     ]
   },
   {
-    module: "3 · Windows", maj: "28/11/2026",
+    module: "3 · Windows", maj: "02/12/2026",
     themes: [
       { titre: "Les deux espaces", fiche: "windows-bases", lignes: [
         ["Espace noyau", "Le cœur du système (kernel) : tous les droits, accès direct au matériel"],
@@ -1806,6 +1808,8 @@ const PAR_COEUR = [
     ],
     pieges: [
       ["✏️ « Desktop » et « hardware » pour les deux espaces. (27/11)", "Espace utilisateur et espace noyau."],
+      ["✏️ « Le noyau fait l'intermédiaire entre les logiciels et le système. » (02/12)", "Entre les logiciels et le MATÉRIEL (processeur, mémoire, disque, réseau) : le noyau fait partie du système, il en est le cœur."],
+      ["✏️ « L'UAC sert à prévenir que le système va être modifié. » (02/12)", "Elle empêche qu'un programme lancé par moi (peut-être piégé) prenne tous les droits à mon insu, même si je suis administrateur."],
       ["✏️ « Super administrateur ». (27/11)", "Invité, Standard, Administrateur (root sous Linux)."],
       ["✏️ PC lent → « le pare-feu ». (27/11)", "Gestionnaire des tâches, onglet Processus."]
     ]
