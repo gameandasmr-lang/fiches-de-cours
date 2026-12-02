@@ -1549,7 +1549,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "01/12/2026",
+    module: "1 · Réseau", maj: "02/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1609,6 +1609,22 @@ const PAR_COEUR = [
         ["MAC source", "L'interface du routeur qui envoie : change à chaque saut"],
         ["MAC destination", "Le prochain saut : change à chaque saut"],
         ["IP source et IP destination", "Ne changent pas, du début à la fin (seul le NAT touche l'IP source)"] ] },
+      { titre: "Le switch et sa table MAC", fiche: "arp", lignes: [
+        ["Ce qu'elle contient", "MAC ↔ port, et rien d'autre : jamais d'IP (le switch ne lit que la trame)"],
+        ["1 · Apprendre", "Par la SOURCE : MAC de l'expéditeur ↔ port d'entrée"],
+        ["2 · Livrer", "Par la DESTINATION : si elle est connue, sur son port seulement"],
+        ["3 · Inonder", "Destination inconnue (ou trame de diffusion, MAC « que des F ») → tous les ports SAUF celui d'entrée (toujours nommer les ports)"],
+        ["Oubli", "Une ligne s'efface après 300 s sans trame de cette MAC (Cisco) ; aussi si on débranche le port ou éteint le switch"],
+        ["Cisco", "show mac address-table (lire) · clear mac address-table dynamic (tout oublier) · Tab complète une commande"],
+        ["Table ARP d'un PC", "Seulement ceux à qui CE PC a dû envoyer un paquet IP (le DHCP n'utilise pas l'ARP)"] ] },
+      { titre: "Qui utilise quoi (transport)", fiche: "dhcp", lignes: [
+        ["Masque → /n", "Chaque 255 = 8 bits : 255.0.0.0 = /8 · 255.255.0.0 = /16 · 255.255.255.0 = /24"],
+        ["ICMP", "Le ping : ni port, ni poignée de main"],
+        ["UDP", "DNS (53), DHCP (67 serveur / 68 client) : une question, une réponse ; perdue → on redemande"],
+        ["TCP", "HTTP (80), HTTPS (443), SSH (22) : SYN → SYN-ACK → ACK, puis accusés de réception"],
+        ["Le SYN", "N'existe QUE dans le TCP : un ping ou une question DNS n'en envoient aucun"],
+        ["IP fixe", "Le routeur (la passerelle), les serveurs, l'imprimante : statique, ou réservation DHCP (la plus pratique)"],
+        ["Bail DHCP", "Renouvelé à la moitié (8 h → 4 h) : Request + ACK, avec le même serveur"] ] },
       { titre: "Encodage", fiche: "binaire", lignes: [
         ["ASCII", "128 caractères anglais, 7 bits (A = 65, T = 84)"],
         ["Unicode", "Un numéro unique par caractère (U+0041 = A)"],
@@ -1715,6 +1731,11 @@ const PAR_COEUR = [
         ["Ping (ICMP)", "La machine est joignable ; ça ne dit rien du service (port 443)"] ] }
     ],
     pieges: [
+      ["✏️ 02/12 · « Le switch note la MAC et l'IP de l'expéditeur et du destinataire. »", "Seulement la MAC de l'EXPÉDITEUR et son port. Jamais d'IP, et rien sur le destinataire tant qu'il n'a pas parlé."],
+      ["✏️ 02/12 · « Le DHCP passe en TCP. »", "En UDP 67/68 : le PC n'a pas encore d'adresse et le Discover part en diffusion, impossible en TCP."],
+      ["✏️ 02/12 · « PC-B en 255.255.0.0 passe par la passerelle pour 192.168.5.7. »", "Son /16 ne regarde que 192.168 : pour lui c'est son réseau, il envoie en direct. L'ARP reste sans réponse, le ping échoue."],
+      ["✏️ 02/12 · « ping google.com envoie un SYN au DNS. »", "Le DNS est en UDP, le ping en ICMP : aucun SYN. Le SYN n'existe que dans le TCP."],
+      ["✏️ 02/12 · « Au passage du routeur, la destination ne change pas. »", "Vrai pour l'IP seulement : la MAC de destination devient celle du prochain saut."],
       ["✏️ 27/11 · « cd /Documents échoue car Linux ne comprend pas le slash. »", "Un / au DÉBUT veut dire « pars de la racine » : /Documents n'existe pas. cd Documents (relatif), cd ~/Documents ou cd /home/arnaud/Documents (absolus)."],
       ["✏️ 27/11 · « VM louée où j'installe moi-même le serveur web = PaaS, l'hébergeur fait les mises à jour. »", "IaaS : si tu peux installer un serveur web, tu as la main sur l'OS, donc c'est toi qui le mets à jour (responsabilité partagée)."],
       ["✏️ 27/11 · « Le PC compare les masques des deux machines. »", "Il n'a que le SIEN (le masque de l'autre n'est écrit dans aucun paquet) : il l'applique aux deux IP."],
