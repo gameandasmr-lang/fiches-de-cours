@@ -1549,7 +1549,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "02/12/2026",
+    module: "1 · Réseau", maj: "03/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1736,6 +1736,11 @@ const PAR_COEUR = [
       ["✏️ 02/12 · « PC-B en 255.255.0.0 passe par la passerelle pour 192.168.5.7. »", "Son /16 ne regarde que 192.168 : pour lui c'est son réseau, il envoie en direct. L'ARP reste sans réponse, le ping échoue."],
       ["✏️ 02/12 · « ping google.com envoie un SYN au DNS. »", "Le DNS est en UDP, le ping en ICMP : aucun SYN. Le SYN n'existe que dans le TCP."],
       ["✏️ 02/12 · « Au passage du routeur, la destination ne change pas. »", "Vrai pour l'IP seulement : la MAC de destination devient celle du prochain saut."],
+      ["✏️ 03/12 (E2) · « Switch neuf : la trame de PC-B pour PC-C sort par le port 3. »", "La table est vide, le switch ne sait pas encore où est PC-C : il inonde, tous les ports sauf celui d'entrée."],
+      ["✏️ 03/12 (E2) · « La diffusion de PC-A (port 1) sort par 1, 2, 3 et 24. »", "Jamais par le port d'entrée : 2, 3 et 24 (2ᵉ fois)."],
+      ["✏️ 03/12 (E2) · « Le routeur a répondu, donc la table a 4 lignes. »", "On ne compte que les trames qui sont réellement passées : 3 lignes. N'invente pas une trame que l'énoncé ne donne pas."],
+      ["✏️ 03/12 (E2) · « La demande ARP demande 172.16.8.20 » (sa propre IP).", "L'ARP demande l'IP qu'on veut joindre (172.16.200.5), ou la passerelle si c'est un autre réseau."],
+      ["✏️ 03/12 (E2) · En anglais, pourquoi une diffusion reste dans son réseau ?", "« Routers do not forward broadcasts » : le routeur ne fait pas passer les diffusions."],
       ["✏️ 27/11 · « cd /Documents échoue car Linux ne comprend pas le slash. »", "Un / au DÉBUT veut dire « pars de la racine » : /Documents n'existe pas. cd Documents (relatif), cd ~/Documents ou cd /home/arnaud/Documents (absolus)."],
       ["✏️ 27/11 · « VM louée où j'installe moi-même le serveur web = PaaS, l'hébergeur fait les mises à jour. »", "IaaS : si tu peux installer un serveur web, tu as la main sur l'OS, donc c'est toi qui le mets à jour (responsabilité partagée)."],
       ["✏️ 27/11 · « Le PC compare les masques des deux machines. »", "Il n'a que le SIEN (le masque de l'autre n'est écrit dans aucun paquet) : il l'applique aux deux IP."],
