@@ -1389,9 +1389,15 @@ Stock /25   .128     .129          .254               .255
       ["✏️ 01/12 · « .71 est dans le premier réseau du /26. »", "Le 1ᵉʳ va de .0 à .63 ; .71 est dans le 2ᵉ (.64 → .127)."],
       ["✏️ 01/12 · Réparation : IP changée en plus du masque.", "On corrige seulement ce qui est cassé : une IP peut être connue ailleurs (pare-feu, DNS, imprimante)."],
       ["✏️ 01/12 · « Pour isoler le Stock, on le met en .98 et .99. »", "C'est toujours le réseau du Stock, et changer d'adresse n'isole rien. Un routeur relie, il n'isole pas : on FILTRE à R1 (ACL, pare-feu, chapitre 1.15)."],
-      ["✏️ 01/12 · 192.168.3.200/26 → « 10.0.0.192 ».", "Calcul juste, mais début recopié de la ligne d'avant : relis toujours les trois premiers nombres. À l'examen, c'est faux."]
+      ["✏️ 01/12 · 192.168.3.200/26 → « 10.0.0.192 ».", "Calcul juste, mais début recopié de la ligne d'avant : relis toujours les trois premiers nombres. À l'examen, c'est faux."],
+      ["✏️ 04/12 · « Un /25 peut compter 127 postes. »", "128 adresses, 126 machines : on retire l'adresse réseau et la diffusion."],
+      ["✏️ 04/12 · « Deux /25, ça fait 254 machines, comme un /24. »", "126 + 126 = 252 : chaque sous-réseau perd 2 adresses (.0 et .127, puis .128 et .255). Découper coûte."],
+      ["✏️ 04/12 · « Le nom du réseau », « des sous-couches », « /127 ».", "On dit l'adresse réseau, des sous-réseaux (une couche, c'est le modèle OSI), et .127 (le / est pour le masque)."],
+      ["✏️ 04/12 · 192.168.1.100/27 vers .95 : « la source est la diffusion du .64 ».", "C'est la destination, .95, qui est la diffusion du bloc .64. La source .100 est dans le bloc .96 : passerelle."],
+      ["✏️ 04/12 · La bonne conclusion, sans la preuve.", "Toujours dire pourquoi : « mon masque dit que 8.8.8.8 n'est pas chez moi », « .128 ≠ .0 », « l'ARP est une diffusion ». Sans preuve, la moitié des points."],
+      ["✏️ 04/12 · « La dette technique, c'est les adresses gardées en réserve. »", "L'inverse : la dette, c'est le travail à payer plus tard (casser et redécouper un sous-réseau plein). La réserve l'évite."]
     ],
-    enplus: "<p><b>Pourquoi découper (salle Intro to LAN, tâche 2) ?</b> Efficacité, contrôle, et surtout <b>sécurité</b>. L'exemple du café : un réseau pour les caisses, un pour les clients. Les attaques du LAN vues le 28/11 (empoisonnement ARP, faux serveur DHCP) passent par la <b>diffusion</b>, et <b>une diffusion ne traverse jamais un routeur</b>. Découper le réseau, c'est enfermer un attaquant dans le sien : le client malveillant n'entend ni les demandes ARP ni les Discover des caisses.</p><p><b>Les « trois adresses » de la salle ≠ les nôtres.</b> La salle présente réseau / machine (<i>host</i>) / passerelle (<i>default gateway</i>). Nous : réseau / machines / diffusion. La passerelle EST une machine, avec un rôle spécial ; la diffusion n'est pas une machine. (Une ligne du tableau de la salle dit qu'un appareil « a l'adresse réseau 192.168.1.1 » : c'est maladroit, .1 est une adresse de machine.)</p><p><b>Vocabulaire anglais.</b> <i>Subnetting</i> = découper en sous-réseaux ; <i>subnet mask</i> = masque ; <i>network address</i> = adresse du réseau ; <i>host address</i> = adresse de machine ; <i>broadcast address</i> = adresse de diffusion.</p><p><b>À venir dans cette fiche</b> : le /26 (quatre réseaux de 64), la mission Packet Tracer « deux /25 reliés par un routeur ».</p>",
+    enplus: "<p><b>Pourquoi découper ? (ma rubrique, 04/12, mes mots et les ajouts ✏️)</b></p><p>1. <b>Sécurité</b> : le Wi-Fi des clients ne doit pas avoir d'accès direct à la compta. Les attaques par diffusion (empoisonnement ARP, faux serveur DHCP) restent enfermées dans leur sous-réseau, ✏️ c'est-à-dire leur <b>domaine de diffusion</b> : <i>« il faudrait déjà avoir un pied dans le sous-réseau de la paie »</i>. Le pirate ne peut pas répondre à une diffusion qu'il ne reçoit pas.<br>2. <b>Organisation</b> : chaque service dans son secteur, avec ses règles. ✏️ En cas de panne, on sait où chercher (la panne du serveur de Karim, resté en /24).<br>3. ✏️ <b>Efficacité</b> : une diffusion ne dérange plus que son sous-réseau, pas tout le bâtiment (exemple du café, salle <i>Intro to LAN</i>).</p><p><b>Ce que le découpage ne fait pas</b> : protéger tout seul. Le routeur route vers tous ses sous-réseaux (le livreur en .180/26 joint la paie en .10/26). Il faut mettre un filtre ✏️ (ACL ou pare-feu, chapitre 1.15, hors E3). <b>Router ≠ isoler.</b></p><p><b>Ce qu'il coûte</b> : 2 adresses par sous-réseau (réseau et diffusion), plus 1 pour la passerelle ✏️ (une interface du routeur par sous-réseau : .1, .65, .129, .193 pour quatre /26). Un /24 en deux /25 : 252 machines, pas 254. ✏️ Et la croissance : un sous-réseau plein ne s'agrandit pas, il faut le casser et le redécouper. Prévoir la <b>réserve</b> dès le départ évite la <b>dette technique</b> (un choix rapide aujourd'hui, remboursé plus tard en travail).</p><p><b>Les « trois adresses » de la salle ≠ les nôtres.</b> La salle présente réseau / machine (<i>host</i>) / passerelle (<i>default gateway</i>). Nous : réseau / machines / diffusion. La passerelle EST une machine, avec un rôle spécial ; la diffusion n'est pas une machine. (Une ligne du tableau de la salle dit qu'un appareil « a l'adresse réseau 192.168.1.1 » : c'est maladroit, .1 est une adresse de machine.)</p><p><b>Vocabulaire anglais.</b> <i>Subnetting</i> = découper en sous-réseaux ; <i>subnet mask</i> = masque ; <i>network address</i> = adresse du réseau ; <i>host address</i> = adresse de machine ; <i>broadcast address</i> = adresse de diffusion.</p><p><b>À venir dans cette fiche</b> : la mission Karim (un plan d'adressage pour des services de tailles différentes, le plus gros d'abord).</p>",
     questions: [
       ["Ton PC (192.168.1.10/24) veut parler à 192.168.1.77. Que fait-il, et comment le sait-il ?",
        "Il compare les bits de la partie réseau (les 24 bits sous les 1 du masque) : identiques, donc même réseau. Il livre lui-même (ARP pour la MAC de .77), sans passerelle."],
@@ -1549,7 +1555,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "03/12/2026",
+    module: "1 · Réseau", maj: "04/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1597,13 +1603,17 @@ const PAR_COEUR = [
         ["Octet", "8 bits, de 0 à 255, soit 256 valeurs : aucun nombre d'IPv4 au-dessus de 255"] ] },
       { titre: "Les sous-réseaux", fiche: "sous-reseaux", lignes: [
         ["/N", "N bits à 1 au total, de gauche à droite (/25 = /24 + 1 bit dans le 4ᵉ octet)"],
-        ["Masques", "/24 = 255.255.255.0 · /25 = 255.255.255.128 · /26 = 255.255.255.192"],
-        ["Réseau / diffusion", "Partie machine tout à 0 = réseau (son nom) · tout à 1 = diffusion"],
-        ["Nombre de machines", "n bits à 0 → 2ⁿ − 2 (/24 : 254 · /25 : 126 · /26 : 62)"],
+        ["Masques", "/24 = 255.255.255.0 · /25 = .128 · /26 = .192 · /27 = .224 · /28 = .240"],
+        ["Réseau / diffusion", "Partie machine tout à 0 = adresse réseau · tout à 1 = adresse de diffusion"],
+        ["Nombre de machines", "n bits à 0 → 2ⁿ − 2 (/24 : 254 · /25 : 126 · /26 : 62 · /27 : 30 · /28 : 14)"],
+        ["Trouver les bornes", "1. taille du bloc · 2. un sous-réseau commence à un multiple de sa taille · 3. diffusion = début du bloc suivant − 1"],
+        ["Coût du découpage", "2 adresses par sous-réseau (+1 pour la passerelle) : deux /25 = 252 machines"],
         ["Deux /25 dans 192.168.1.0/24", ".0 → .127 (machines .1 à .126) · .128 → .255 (machines .129 à .254)"],
         ["Règle graduée", "Taille d'un réseau = 256 − dernier nombre du masque (/25 → 128 · /26 → 64)"],
         ["Quatre /26 dans un /24", "Réseaux .0 · .64 · .128 · .192 — diffusions .63 · .127 · .191 · .255"],
         ["Direct ou passerelle", "Le PC pose SON masque sur sa propre adresse et sur la destination (jamais celui des autres)"],
+        ["Domaine de diffusion", "La zone que touche une diffusion ; un sous-réseau = un domaine ; le routeur en est la frontière"],
+        ["Router ≠ isoler", "Par défaut, le routeur fait tout passer entre ses sous-réseaux ; pour filtrer : ACL ou pare-feu"],
         ["Piège", "Valeur du masque ≠ nombre de machines ; la dernière place est la diffusion"] ] },
       { titre: "Au passage d'un routeur (sans NAT)", fiche: "arp", lignes: [
         ["MAC source", "L'interface du routeur qui envoie : change à chaque saut"],
@@ -1731,6 +1741,7 @@ const PAR_COEUR = [
         ["Ping (ICMP)", "La machine est joignable ; ça ne dit rien du service (port 443)"] ] }
     ],
     pieges: [
+      ["✏️ 04/12 · « Le pirate utilise la MAC de la passerelle. »", "L'inverse : il annonce SA MAC pour l'IP de la passerelle (fausses réponses ARP). Les trames partent chez lui."],
       ["✏️ 02/12 · « Le switch note la MAC et l'IP de l'expéditeur et du destinataire. »", "Seulement la MAC de l'EXPÉDITEUR et son port. Jamais d'IP, et rien sur le destinataire tant qu'il n'a pas parlé."],
       ["✏️ 02/12 · « Le DHCP passe en TCP. »", "En UDP 67/68 : le PC n'a pas encore d'adresse et le Discover part en diffusion, impossible en TCP."],
       ["✏️ 02/12 · « PC-B en 255.255.0.0 passe par la passerelle pour 192.168.5.7. »", "Son /16 ne regarde que 192.168 : pour lui c'est son réseau, il envoie en direct. L'ARP reste sans réponse, le ping échoue."],
