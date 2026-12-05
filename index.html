@@ -1298,7 +1298,7 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
   },
   {
     id: "sous-reseaux", module: "1 · Réseau", chapitre: "1.7", partie: "A", niveau: "M", titre: "Les sous-réseaux à la main",
-    date: "30/11/2026 (/24 et /25) · 01/12/2026 (/26, règle graduée, mission D bis)",
+    date: "30/11/2026 (/24 et /25) · 01/12/2026 (/26, règle graduée, mission D bis) · 05/12/2026 (calcul inverse, plan à tailles différentes)",
     regle: "Le masque pose le trait entre la partie réseau (ses bits à 1) et la partie machine (ses bits à 0). /N = N bits à 1 au total, en partant de la gauche. Dans un réseau, la partie machine tout à 0 est l'adresse du réseau (son nom), tout à 1 l'adresse de diffusion ; les machines prennent tout ce qui est entre les deux. Avec n bits de machine : 2ⁿ valeurs, donc 2ⁿ − 2 machines.",
     probleme: "Avant d'envoyer quoi que ce soit, le PC doit décider : « ce destinataire est-il dans mon réseau (je livre moi-même) ou ailleurs (je confie à la passerelle) ? ». Il compare les bits de la partie réseau des deux adresses : identiques = même réseau. Et une entreprise veut séparer ses services (Vente, Stock, Wi-Fi des clients) : on découpe un réseau en plus petits, les sous-réseaux, en allongeant le masque.",
     analogie: "Deux images. L'adresse postale : « 12 rue des Lilas » = la rue (le réseau, commune aux voisins) + le numéro (la machine) ; le masque dit où s'arrête la rue. Le parking : 256 places numérotées de 0 à 255 ; un /25 en fait deux parkings de 128 places (0 → 127 et 128 → 255). Dans chaque parking, la première place est le nom du parking (réseau), la dernière sert aux annonces à tous (diffusion).",
@@ -1348,6 +1348,43 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
     <text x="360" y="222" font-size="13">6 bits à 0 → 2⁶ = 64 adresses → <tspan font-weight="700" style="fill:var(--accent)">62 machines</tspan> par réseau · 2 bits « empruntés » → 2² = 4 réseaux</text>
   </g>
 </svg>`
+    }, {
+      legende: "✏️ 05/12 · Le plan sur papier et le câblage réel. Un sous-réseau = un domaine de diffusion = une interface du routeur : tout ce qui est câblé derrière Gi0/1 (deux switchs ici) forme UN seul sous-réseau. Les passerelles sont privées ; seule la sortie vers Internet a l'adresse publique (NAT).",
+      svg: `<svg viewBox="0 0 720 330" role="img" aria-label="À gauche, le plan sur papier : Compta 192.168.1.0/25, passerelle .1 ; Atelier 192.168.1.128/25, passerelle .129. À droite, le câblage : un routeur avec l'interface Gi0/0 vers le switch A de la Compta et l'interface Gi0/1 vers les switchs C et D de l'Atelier ; une seule adresse publique vers Internet grâce au NAT.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="60" width="230" height="230" rx="8" stroke-dasharray="5 4"/>
+    <rect x="420" y="40" width="180" height="50" rx="8" stroke-width="2.5"/>
+    <line x1="460" y1="90" x2="350" y2="170" style="stroke:var(--accent)" stroke-width="2.5"/>
+    <line x1="560" y1="90" x2="580" y2="170" stroke-width="2.5"/>
+    <line x1="600" y1="65" x2="690" y2="65" stroke-dasharray="4 3"/>
+    <rect x="300" y="170" width="100" height="34" rx="5" style="stroke:var(--accent)"/>
+    <rect x="530" y="170" width="90" height="34" rx="5"/><rect x="630" y="170" width="80" height="34" rx="5"/>
+    <line x1="620" y1="187" x2="630" y2="187"/>
+    <line x1="320" y1="204" x2="310" y2="240"/><line x1="350" y1="204" x2="350" y2="240"/><line x1="380" y1="204" x2="390" y2="240"/>
+    <line x1="555" y1="204" x2="545" y2="240"/><line x1="595" y1="204" x2="605" y2="240"/><line x1="670" y1="204" x2="670" y2="240"/>
+  </g>
+  <g fill="currentColor" font-size="13" text-anchor="middle">
+    <text x="135" y="45" font-size="15" font-weight="600">1. Sur papier (le plan)</text>
+    <text x="500" y="25" font-size="15" font-weight="600">2. Le câblage réel</text>
+    <text x="135" y="95" font-weight="600" style="fill:var(--accent)">Compta</text>
+    <text x="135" y="115" font-family="IBM Plex Mono, Consolas, monospace">192.168.1.0/25</text>
+    <text x="135" y="135" font-size="12">passerelle .1 (privée)</text>
+    <text x="135" y="180" font-weight="600">Atelier</text>
+    <text x="135" y="200" font-family="IBM Plex Mono, Consolas, monospace">192.168.1.128/25</text>
+    <text x="135" y="220" font-size="12">passerelle .129 (privée)</text>
+    <text x="135" y="270" font-size="11" opacity=".75">On décide d'abord ici, puis on configure</text>
+    <text x="510" y="70" font-weight="600">ROUTEUR</text>
+    <text x="420" y="120" font-size="11" style="fill:var(--accent)">Gi0/0 = .1</text>
+    <text x="610" y="130" font-size="11">Gi0/1 = .129</text>
+    <text x="660" y="55" font-size="11">Internet</text>
+    <text x="655" y="85" font-size="10" opacity=".8">1 IP publique (NAT)</text>
+    <text x="350" y="192" font-size="12">Switch A</text><text x="575" y="192" font-size="12">Switch C</text><text x="670" y="192" font-size="12">Switch D</text>
+    <text x="350" y="258" font-size="11">PC   PC   PC</text><text x="610" y="258" font-size="11">PC    PC      PC</text>
+    <text x="350" y="285" font-weight="600" style="fill:var(--accent)">Compta : 1 domaine</text>
+    <text x="610" y="285" font-weight="600">Atelier : 1 domaine (2 switchs)</text>
+    <text x="500" y="315" font-size="12">Le câble décide : un PC branché sur le switch C est dans l'Atelier, quelle que soit son ancienne IP.</text>
+  </g>
+</svg>`
     }],
     schema:
 `<span class="p">Adresse</span>     192.168.1.10   → 11000000.10101000.00000001.00001010
@@ -1372,7 +1409,20 @@ Stock /25   .128     .129          .254               .255
 <span class="p">Mission D bis (Packet Tracer, 01/12)</span>  PC-Stock1 192.168.10.70 avec /24 au lieu de /26
   → il pose SON masque : 192.168.10 = 192.168.10 → « .10 est chez moi » → ARP en diffusion
   → la diffusion s'arrête au routeur, personne n'a .10 sur le switch du Stock → pas de MAC, pas de ping
-  Réparation : le masque seul (255.255.255.192). PC témoin : PC-Stock2, même réseau, bon masque.`,
+  Réparation : le masque seul (255.255.255.192). PC témoin : PC-Stock2, même réseau, bon masque.
+
+<span class="p">Séance du 05/12 : le calcul inverse (du besoin au masque)</span>
+  Compta : 12 postes + 3 prévus + 1 imprimante = 16, + la passerelle = 17, + 2 = 19 adresses
+  → plus petit bloc assez grand : 32 → <b>/27</b>   (un /28 = 14 machines : trop petit)
+  Atelier : 25 + 5 = 30, + la passerelle = 31, + 2 = 33 → 32 trop petit d'UNE adresse → 64 → <b>/26</b>
+
+<span class="p">Séance du 05/12 : le plan à tailles différentes dans 192.168.1.0/24</span>
+            Bloc   Réseau → diffusion   (chaque bloc commence à un multiple de sa taille)
+Atelier /26  64    .0   → .63
+Compta  /27  32    .64  → .95
+Direction /28 16   .96  → .111
+Réserve            .112 → .255
+  À l'envers (le /28 d'abord en .0) : le /27 ne peut pas commencer en .16 → il saute à .32 → trou .16 à .31.`,
     exempleNote: "Vérification croisée : de .1 à .126, on compte bien 126 machines, le même nombre que la règle 2⁷ − 2. Deux méthodes, un seul résultat : c'est la preuve.",
     pieges: [
       ["✏️ 30/11 · « /25 = 25 ÷ 3 = 8,33 bits à 1 par octet. »", "Le /25 compte les 1 AU TOTAL sur les 32 bits, de gauche à droite. /25 = /24 + un bit à 1 qui déborde dans le 4ᵉ octet."],
@@ -1395,7 +1445,11 @@ Stock /25   .128     .129          .254               .255
       ["✏️ 04/12 · « Le nom du réseau », « des sous-couches », « /127 ».", "On dit l'adresse réseau, des sous-réseaux (une couche, c'est le modèle OSI), et .127 (le / est pour le masque)."],
       ["✏️ 04/12 · 192.168.1.100/27 vers .95 : « la source est la diffusion du .64 ».", "C'est la destination, .95, qui est la diffusion du bloc .64. La source .100 est dans le bloc .96 : passerelle."],
       ["✏️ 04/12 · La bonne conclusion, sans la preuve.", "Toujours dire pourquoi : « mon masque dit que 8.8.8.8 n'est pas chez moi », « .128 ≠ .0 », « l'ARP est une diffusion ». Sans preuve, la moitié des points."],
-      ["✏️ 04/12 · « La dette technique, c'est les adresses gardées en réserve. »", "L'inverse : la dette, c'est le travail à payer plus tard (casser et redécouper un sous-réseau plein). La réserve l'évite."]
+      ["✏️ 04/12 · « La dette technique, c'est les adresses gardées en réserve. »", "L'inverse : la dette, c'est le travail à payer plus tard (casser et redécouper un sous-réseau plein). La réserve l'évite."],
+      ["✏️ 05/12 · « 16 machines : sans réserve, un /28 suffit ; on prend un /27 pour la marge. »", "Le /27 est le MINIMUM : 16 + la passerelle = 17, + 2 = 19 adresses. Un /28 n'a que 14 machines. Et les +3 prévus sont déjà la croissance."],
+      ["✏️ 05/12 · « Un /24, c'est 255. »", "256 adresses (de 0 à 255). 255 est le chiffre lu dans le masque. Toute la règle graduée part de 256."],
+      ["✏️ 05/12 · « Chaque passerelle a son adresse publique, donc beaucoup de sous-réseaux coûtent cher. »", "Les passerelles sont PRIVÉES. Le NAT de la sortie partage une seule IP publique pour tout le réseau. 100 sous-réseaux privés = 0 adresse publique en plus."],
+      ["✏️ 05/12 · « Le NAT change la trame. »", "Il change le PAQUET (l'IP source privée devient l'IP publique) et note la correspondance dans sa table NAT pour le retour. La trame, elle, est refaite à chaque saut."]
     ],
     enplus: "<p><b>Pourquoi découper ? (ma rubrique, 04/12, mes mots et les ajouts ✏️)</b></p><p>1. <b>Sécurité</b> : le Wi-Fi des clients ne doit pas avoir d'accès direct à la compta. Les attaques par diffusion (empoisonnement ARP, faux serveur DHCP) restent enfermées dans leur sous-réseau, ✏️ c'est-à-dire leur <b>domaine de diffusion</b> : <i>« il faudrait déjà avoir un pied dans le sous-réseau de la paie »</i>. Le pirate ne peut pas répondre à une diffusion qu'il ne reçoit pas.<br>2. <b>Organisation</b> : chaque service dans son secteur, avec ses règles. ✏️ En cas de panne, on sait où chercher (la panne du serveur de Karim, resté en /24).<br>3. ✏️ <b>Efficacité</b> : une diffusion ne dérange plus que son sous-réseau, pas tout le bâtiment (exemple du café, salle <i>Intro to LAN</i>).</p><p><b>Ce que le découpage ne fait pas</b> : protéger tout seul. Le routeur route vers tous ses sous-réseaux (le livreur en .180/26 joint la paie en .10/26). Il faut mettre un filtre ✏️ (ACL ou pare-feu, chapitre 1.15, hors E3). <b>Router ≠ isoler.</b></p><p><b>Ce qu'il coûte</b> : 2 adresses par sous-réseau (réseau et diffusion), plus 1 pour la passerelle ✏️ (une interface du routeur par sous-réseau : .1, .65, .129, .193 pour quatre /26). Un /24 en deux /25 : 252 machines, pas 254. ✏️ Et la croissance : un sous-réseau plein ne s'agrandit pas, il faut le casser et le redécouper. Prévoir la <b>réserve</b> dès le départ évite la <b>dette technique</b> (un choix rapide aujourd'hui, remboursé plus tard en travail).</p><p><b>Les « trois adresses » de la salle ≠ les nôtres.</b> La salle présente réseau / machine (<i>host</i>) / passerelle (<i>default gateway</i>). Nous : réseau / machines / diffusion. La passerelle EST une machine, avec un rôle spécial ; la diffusion n'est pas une machine. (Une ligne du tableau de la salle dit qu'un appareil « a l'adresse réseau 192.168.1.1 » : c'est maladroit, .1 est une adresse de machine.)</p><p><b>Vocabulaire anglais.</b> <i>Subnetting</i> = découper en sous-réseaux ; <i>subnet mask</i> = masque ; <i>network address</i> = adresse du réseau ; <i>host address</i> = adresse de machine ; <i>broadcast address</i> = adresse de diffusion.</p><p><b>À venir dans cette fiche</b> : la mission Karim (un plan d'adressage pour des services de tailles différentes, le plus gros d'abord).</p>",
     questions: [
@@ -1412,7 +1466,13 @@ Stock /25   .128     .129          .254               .255
       ["✏️ Piège : peut-on donner 192.168.1.63/26 à une machine ?",
        "Non : c'est la diffusion du réseau .0 (juste avant le trait .64)."],
       ["✏️ Mise en situation : un PC du Stock (/26) a reçu /24 par erreur. Le Stock et le PC témoin marchent, la Vente ne répond pas. Pourquoi ?",
-       "Avec /24, il croit la Vente chez lui : ARP en diffusion au lieu de la passerelle. La diffusion s'arrête au routeur, personne ne répond."]
+       "Avec /24, il croit la Vente chez lui : ARP en diffusion au lieu de la passerelle. La diffusion s'arrête au routeur, personne ne répond."],
+      ["✏️ 05/12 · Le service RH : 9 postes, 2 prévus, 1 imprimante. Quel masque minimum ?",
+       "9 + 2 + 1 = 12, + la passerelle = 13, + 2 = 15 adresses : un bloc de 16 suffit, donc /28 (14 machines)."],
+      ["✏️ 05/12 · Peut-on placer un /27 à 192.168.1.48 ?",
+       "Non : un /27 commence à un multiple de 32 (.0, .32, .64…). 48 n'en est pas un ; le plus proche après est .64."],
+      ["✏️ 05/12 · Deux switchs reliés entre eux, branchés sur la même interface du routeur : combien de sous-réseaux ?",
+       "Un seul : un sous-réseau = une interface du routeur = un domaine de diffusion, peu importe le nombre de switchs."]
     ],
     liens: "TryHackMe · Pre Security → Intro to LAN, tâche 2 « A Primer on Subnetting » (30/11). Fiches liées : 1.6 (le binaire, la base du calcul), 1.2 (l'adresse IP et le masque), 1.3 (le routeur et la passerelle), 1.4 et 1.5 (ARP, DHCP : la diffusion)."
   },
@@ -1555,7 +1615,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "04/12/2026",
+    module: "1 · Réseau", maj: "05/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1614,6 +1674,10 @@ const PAR_COEUR = [
         ["Direct ou passerelle", "Le PC pose SON masque sur sa propre adresse et sur la destination (jamais celui des autres)"],
         ["Domaine de diffusion", "La zone que touche une diffusion ; un sous-réseau = un domaine ; le routeur en est la frontière"],
         ["Router ≠ isoler", "Par défaut, le routeur fait tout passer entre ses sous-réseaux ; pour filtrer : ACL ou pare-feu"],
+        ["Calcul inverse", "postes + croissance + imprimantes + la passerelle, puis + 2 → plus petit bloc assez grand (16, 32, 64, 128, 256) → masque"],
+        ["Plan à tailles différentes", "Le plus gros d'abord · chaque bloc commence à un multiple de sa taille · le reste = la réserve"],
+        ["Un sous-réseau", "= un domaine de diffusion = une interface du routeur (peu importe le nombre de switchs derrière)"],
+        ["Taille d'un /24", "256 adresses (0 à 255), 254 machines : 255 n'est que le chiffre du masque"],
         ["Piège", "Valeur du masque ≠ nombre de machines ; la dernière place est la diffusion"] ] },
       { titre: "Au passage d'un routeur (sans NAT)", fiche: "arp", lignes: [
         ["MAC source", "L'interface du routeur qui envoie : change à chaque saut"],
@@ -1780,7 +1844,7 @@ const PAR_COEUR = [
     ]
   },
   {
-    module: "2 · Linux", maj: "29/11/2026",
+    module: "2 · Linux", maj: "05/12/2026",
     themes: [
       { titre: "Se repérer", fiche: "linux-se-reperer", lignes: [
         ["/", "La racine de tout le système"],
@@ -1793,12 +1857,23 @@ const PAR_COEUR = [
         ["root", "Le compte superutilisateur"],
         ["/root", "Le dossier personnel de root (pas dans /home)"],
         ["/etc", "Les réglages du système"],
-        ["/var/log", "Les journaux : là où l'on enquête"] ] }
+        ["/var/log", "Les journaux : là où l'on enquête"],
+        ["/var", "Un DOSSIER : les contenus qui changent (variable) : journaux, sites, temporaires"],
+        ["/var/www", "Les pages du site web d'Apache, par défaut"] ] },
+      { titre: "Faire le tour d'une machine inconnue", fiche: "linux-se-reperer", lignes: [
+        ["whoami · hostname", "Qui suis-je ? Sur quelle machine ?"],
+        ["uptime -p", "Depuis combien de temps elle tourne (en clair)"],
+        ["free -h · df -h", "La mémoire vive · l'espace des disques (-h = lisible)"],
+        ["Disque plein ?", "df -h, puis chercher dans /var/log"],
+        ["systemctl status apache2", "Le service tourne-t-il, et depuis quand ? (q pour sortir)"],
+        ["cat fichier | less", "Le tube | passe la sortie de gauche à droite ; less défile au clavier, q pour quitter"] ] }
     ],
     pieges: [
       ["✏️ /document/travail « relatif ». (29/11)", "Il commence par / : absolu."],
       ["✏️ « ~ = ma session ». (29/11)", "~ = mon dossier personnel."],
-      ["✏️ « Root agit sur le noyau ». (29/11)", "Root est un utilisateur ; le noyau fait le lien avec le matériel."]
+      ["✏️ « Root agit sur le noyau ». (29/11)", "Root est un utilisateur ; le noyau fait le lien avec le matériel."],
+      ["✏️ cat etc/hosts (9 fois sur 12 au Mémo). (05/12)", "Sans le / du début, c'est un chemin relatif : depuis ~, il cherche /home/arnaud/etc/hosts. Écrire cat /etc/hosts."],
+      ["✏️ « Le fichier /var ». (05/12)", "/var est un dossier. Et un .sh est un script (des commandes), pas une page HTML."]
     ]
   },
   {
