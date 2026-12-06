@@ -1678,7 +1678,13 @@ const PAR_COEUR = [
         ["Plan à tailles différentes", "Le plus gros d'abord · chaque bloc commence à un multiple de sa taille · le reste = la réserve"],
         ["Un sous-réseau", "= un domaine de diffusion = une interface du routeur (peu importe le nombre de switchs derrière)"],
         ["Taille d'un /24", "256 adresses (0 à 255), 254 machines : 255 n'est que le chiffre du masque"],
-        ["Piège", "Valeur du masque ≠ nombre de machines ; la dernière place est la diffusion"] ] },
+        ["Piège", "Valeur du masque ≠ nombre de machines ; la dernière place est la diffusion"],
+        ["Masque en décimal", "256 − taille du bloc : /26 → 256 − 64 = 192 → 255.255.255.192 · /29 → 256 − 8 = 248"],
+        ["Les 9 valeurs d'un octet de masque", "0 · 128 · 192 · 224 · 240 · 248 · 252 · 254 · 255, rien d'autre (.208 n'est pas un masque)"],
+        ["Un masque…", "commence toujours par 255 ; 192.168.40.128 est une ADRESSE, pas un masque"],
+        ["Post-it : masque > /24", "Je ne regarde pas les 3 premiers nombres : je calcule le bloc de chaque adresse"],
+        ["La passerelle", "est toujours DANS le bloc du PC (le PC la joint en direct, par ARP) ; hors du bloc → ARP sans réponse"],
+        ["Dernière machine", "diffusion − 1 (bloc .128/26 : diffusion .191, dernière machine .190)"] ] },
       { titre: "Au passage d'un routeur (sans NAT)", fiche: "arp", lignes: [
         ["MAC source", "L'interface du routeur qui envoie : change à chaque saut"],
         ["MAC destination", "Le prochain saut : change à chaque saut"],
@@ -1805,6 +1811,10 @@ const PAR_COEUR = [
         ["Ping (ICMP)", "La machine est joignable ; ça ne dit rien du service (port 443)"] ] }
     ],
     pieges: [
+      ["✏️ 06/12 · « Masque du /25 = 192.168.40.128. »", "C'est l'adresse du 2e bloc. Le masque /25 s'écrit 255.255.255.128 : un masque commence toujours par 255."],
+      ["✏️ 06/12 · « 10.0.5.20/26 et .70 : mêmes 3 premiers nombres, donc direct. »", "En /26, blocs de 64 : .20 est dans .0-.63, .70 dans .64-.127. Passerelle."],
+      ["✏️ 06/12 · « J'ai réparé en recopiant la passerelle du témoin. »", "Prouve par le calcul : la passerelle .193 est hors du bloc .128-.191, puis rejoue le ping."],
+      ["✏️ 06/12 · « La protection, c'est l'ARP spoofing. »", "Spoofing = l'attaque. La protection : la DAI, qui s'appuie sur la table du DHCP snooping."],
       ["✏️ 04/12 · « Le pirate utilise la MAC de la passerelle. »", "L'inverse : il annonce SA MAC pour l'IP de la passerelle (fausses réponses ARP). Les trames partent chez lui."],
       ["✏️ 02/12 · « Le switch note la MAC et l'IP de l'expéditeur et du destinataire. »", "Seulement la MAC de l'EXPÉDITEUR et son port. Jamais d'IP, et rien sur le destinataire tant qu'il n'a pas parlé."],
       ["✏️ 02/12 · « Le DHCP passe en TCP. »", "En UDP 67/68 : le PC n'a pas encore d'adresse et le Discover part en diffusion, impossible en TCP."],
@@ -1976,6 +1986,40 @@ const REVISIONS = [
       ["Explain in English, in two sentences, what DHCP does.", "DHCP automatically gives a device its IP address, mask, gateway and DNS server. The address is leased for a limited time."]
     ],
     liens: ["arp", "dhcp", "routeur", "depanner"]
+  },
+  {
+    id: "revision-E3", examen: "E3", titre: "Les sous-réseaux à la main", quand: "mardi 8/12/2026, en ouverture de séance", remise: "06/12/2026",
+    mot: "Tu sais déjà faire l'essentiel : dimanche, tu as fait seul un plan d'adressage à 20/20 et un calcul inverse sans faute. Ce qui va décider de ta note, ce n'est pas le calcul, ce sont les détails qui te font perdre des points depuis une semaine : confondre un masque et une adresse, regarder les trois premiers nombres au lieu de calculer le bloc, et justifier en recopiant au lieu de prouver. L'examen est cumulatif : attends-toi aussi à des questions sur l'ARP, le DHCP, le NAT et les débuts.",
+    essentiels: [
+      ["Préfixe, taille, masque", "Taille du bloc = 2^(32 − préfixe) : /24 → 256, /25 → 128, /26 → 64, /27 → 32, /28 → 16, /29 → 8. Machines = taille − 2. Masque en décimal = 256 − taille : /26 → 255.255.255.192. Un masque commence toujours par 255, et un octet de masque ne prend que 9 valeurs : 0, 128, 192, 224, 240, 248, 252, 254, 255."],
+      ["Les bornes d'un bloc", "Un bloc commence à un multiple de sa taille. Réseau = le début ; diffusion = début du bloc suivant − 1 ; machines = entre les deux. Exemple : .64/27 → réseau .64, machines .65 à .94, diffusion .95."],
+      ["Direct ou passerelle", "Le PC calcule SON bloc avec SON masque. Destination dans le bloc → direct (ARP pour la destination). Hors du bloc → passerelle (ARP pour la passerelle). Avec un masque plus long que /24, on calcule le bloc : trois premiers nombres identiques ne prouvent rien."],
+      ["Le calcul inverse", "Postes + croissance + imprimantes + la passerelle, puis + 2 (réseau et diffusion), puis le plus petit bloc assez grand, puis le masque. 30 postes + la passerelle = 33 adresses : un /27 ne suffit pas, il faut un /26."],
+      ["Le plan à tailles différentes", "Le plus gros bloc d'abord, chacun à un multiple de sa taille, sans chevauchement ; ce qui reste est la réserve. Un sous-réseau = une interface du routeur = un domaine de diffusion. La passerelle est toujours DANS le bloc du PC."],
+      ["Pourquoi découper", "Limiter la diffusion (moins de bruit, l'ARP enfermé dans son sous-réseau) et séparer les services pour filtrer entre eux au routeur. Router ≠ isoler : sans filtrage, le routeur fait passer."]
+    ],
+    pieges: [
+      ["« Le masque du /25, c'est 192.168.40.128. »", "C'est une adresse (le début du 2e bloc). Le masque /25 s'écrit 255.255.255.128."],
+      ["« Mêmes trois premiers nombres, donc même réseau. »", "Vrai seulement en /24. En /26 ou /27, calcule le bloc des deux adresses."],
+      ["« Un /24, c'est 255 adresses » ou « 254 adresses ».", "256 adresses, dont 254 machines."],
+      ["Oublier la passerelle dans le calcul inverse.", "Elle prend une adresse du bloc, comme une machine."],
+      ["Réparer en recopiant le poste témoin.", "Le témoin donne un soupçon ; la preuve, c'est le calcul (la passerelle est-elle dans le bloc ?) et le ping rejoué après la réparation."],
+      ["« Demande ARP à la passerelle. »", "Demande ARP POUR l'IP de la passerelle, envoyée en diffusion à tout le sous-réseau."]
+    ],
+    jourJ: [
+      "Pour chaque adresse donnée, écris tout de suite à côté : taille du bloc, réseau, diffusion. Le reste se lit dessus.",
+      "Dans un plan d'adressage : un tableau (service, besoin, bloc, réseau, passerelle, diffusion), le plus gros d'abord, et vérifie qu'aucun bloc ne chevauche le suivant.",
+      "Dans Packet Tracer : ton plan d'adressage écrit avant de toucher, puis le symptôme reproduit, le témoin, l'échelle de ping, et la preuve après la réparation. Filtres de simulation : ARP et ICMP.",
+      "Chaque réponse se termine par « parce que… » avec le calcul qui le prouve.",
+      "Garde cinq minutes pour relire chaque masque : commence-t-il par 255 ?"
+    ],
+    autotest: [
+      ["10.20.0.70/26 veut joindre 10.20.0.130. Direct ou passerelle ? Prouve-le.", "Bloc de 64 : 10.20.0.70 est dans .64 à .127. .130 est hors du bloc → passerelle, demande ARP pour l'IP de la passerelle."],
+      ["Écris le masque d'un /29 en décimal, puis le nombre de machines.", "256 − 8 = 248 → 255.255.255.248 ; 8 − 2 = 6 machines."],
+      ["Un service a 50 postes et en prévoit 8 de plus. Quel préfixe ?", "50 + 8 + 1 (passerelle) + 2 = 61 adresses → bloc de 64 → /26."],
+      ["PC 10.20.0.100/27, passerelle 10.20.0.65. Ça peut marcher ? Pourquoi ?", "Non : le bloc du PC est .96 à .127, la passerelle .65 est hors du bloc. Le PC ne peut pas la joindre en direct, sa demande ARP reste sans réponse."]
+    ],
+    liens: ["sous-reseaux", "binaire", "arp", "routeur", "depanner"]
   }
 ];
 const revId = r => r.id;
