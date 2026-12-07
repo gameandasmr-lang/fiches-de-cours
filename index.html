@@ -2004,9 +2004,15 @@ const REVISIONS = [
       ["« Un /24, c'est 255 adresses » ou « 254 adresses ».", "256 adresses, dont 254 machines."],
       ["Oublier la passerelle dans le calcul inverse.", "Elle prend une adresse du bloc, comme une machine."],
       ["Réparer en recopiant le poste témoin.", "Le témoin donne un soupçon ; la preuve, c'est le calcul (la passerelle est-elle dans le bloc ?) et le ping rejoué après la réparation."],
-      ["« Demande ARP à la passerelle. »", "Demande ARP POUR l'IP de la passerelle, envoyée en diffusion à tout le sous-réseau."]
+      ["« Demande ARP à la passerelle. »", "Demande ARP POUR l'IP de la passerelle, envoyée en diffusion à tout le sous-réseau."],
+      ["✏️ 07/12 · Découper un /28 par 8 (0, 8, 16, 24, 32…).", "Un /28 = blocs de 16 (2^(32 − 28)). Des blocs de 8, c'est un /29. Avant de poser les blocs, écris la taille."],
+      ["✏️ 07/12 · « .160 n'est pas un masque parce qu'il n'est pas dans la liste. »", "La règle : des 1 collés à gauche, puis des 0, sans trou. 160 = 10100000 → un trou. La liste des 9 valeurs en est la conséquence."],
+      ["✏️ 07/12 · « Le format du masque est faux. »", "Le format (4 nombres) est bon : c'est la VALEUR qui est fausse."],
+      ["✏️ 07/12 · Un plan de dépannage qui commence par le physique et finit par la correction.", "Il commence par REPRODUIRE le symptôme et finit par le REJOUER : je constate, je cherche, je corrige, je reconstate."]
     ],
     jourJ: [
+      "✏️ 07/12 · Le plan de dépannage en 7 étapes : (1) reproduire le symptôme ; (2) physique ; (3) témoin, en vérifiant qu'il marche ; (4) comparer ipconfig /all au témoin ET au plan, justifier par le calcul ; (5) échelle de ping, arrêt au premier échelon qui échoue ; (6) corriger une seule chose ; (7) rejouer le test du début.",
+      "✏️ 07/12 · Pour « direct ou passerelle » : écris les DEUX bornes du bloc (réseau et diffusion), puis le mot « direct » ou « passerelle ».",
       "Pour chaque adresse donnée, écris tout de suite à côté : taille du bloc, réseau, diffusion. Le reste se lit dessus.",
       "Dans un plan d'adressage : un tableau (service, besoin, bloc, réseau, passerelle, diffusion), le plus gros d'abord, et vérifie qu'aucun bloc ne chevauche le suivant.",
       "Dans Packet Tracer : ton plan d'adressage écrit avant de toucher, puis le symptôme reproduit, le témoin, l'échelle de ping, et la preuve après la réparation. Filtres de simulation : ARP et ICMP.",
