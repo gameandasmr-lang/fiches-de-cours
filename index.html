@@ -1227,6 +1227,78 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
     liens: "Packet Tracer : packet-tracer/2026-11-27_mission-C-dhcp.pkt, mode Simulation (filtres DHCP et ARP seulement). Fiches liées : L'ARP ; L'adresse IP et le masque ; Le routeur et la passerelle par défaut. Mission D (28/11, dépannage d'un port éteint) : packet-tracer/2026-11-28_mission-D-pc-en-169-254.pkt."
   },
   {
+    id: "osi", module: "1 · Réseau", chapitre: "1.8", partie: "A", niveau: "M", titre: "Le modèle OSI : la communication en 7 étages",
+    date: "08/12/2026",
+    regle: "Le modèle OSI (un modèle, pas un protocole) découpe une communication réseau en 7 étages numérotés de 1 à 7. Chaque étage a un rôle et s'appuie sur celui du dessous : si un étage est cassé, tout ce qui est au-dessus tombe. On dépanne donc du bas vers le haut. Retenir l'ordre de 1 à 7 : « Pour Le Réseau, Tout Se Passe Automatiquement ».",
+    probleme: "Deux problèmes. (1) Le dépannage : il faut un langage commun entre techniciens pour dire où est une panne ; « c'est un problème de couche 3 » suffit à un collègue pour regarder l'IP, le masque et la passerelle, pas le câble. (2) Les fabricants : chaque étage rend un service à celui du dessus sans qu'il ait besoin de savoir comment il le fait (le quoi, pas le comment). Chacun ne conçoit que son étage, et un câble, une carte réseau et un navigateur de marques différentes fonctionnent ensemble.",
+    analogie: "Un exemple réel plutôt qu'une image : les développeurs de Firefox demandent seulement au système « ouvre-moi une connexion TCP vers ce serveur, port 443 ». Ils ne savent pas si ton PC est en Wi-Fi, en câble ou en 4G. Si tu passes du Wi-Fi au câble, Firefox ne change pas d'une ligne : seuls les étages du bas changent.",
+    figures: [{
+      legende: "Le modèle en immeuble. Les couches 1, 2, 3, 4 et 7 (encadrées) sont celles d'un vrai dépannage ; 5 et 6 sont au niveau Comprendre. À droite, les pannes du ticket de Julie, rangées dans l'ordre où Arnaud les a vérifiées : b, e, c, d, a.",
+      svg: `<svg viewBox="0 0 720 360" role="img" aria-label="Le modèle OSI en immeuble de 7 étages, de 1 Physique en bas à 7 Application en haut, avec le rôle, un exemple, et les pannes du ticket de Julie placées à leur étage. Une flèche montre qu'on dépanne du bas vers le haut.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="60" y="20" width="420" height="38" rx="5" style="stroke:var(--accent)" stroke-width="2.2"/>
+    <rect x="60" y="64" width="420" height="38" rx="5" />
+    <rect x="60" y="108" width="420" height="38" rx="5" />
+    <rect x="60" y="152" width="420" height="38" rx="5" style="stroke:var(--accent)" stroke-width="2.2"/>
+    <rect x="60" y="196" width="420" height="38" rx="5" style="stroke:var(--accent)" stroke-width="2.2"/>
+    <rect x="60" y="240" width="420" height="38" rx="5" style="stroke:var(--accent)" stroke-width="2.2"/>
+    <rect x="60" y="284" width="420" height="38" rx="5" style="stroke:var(--accent)" stroke-width="2.2"/>
+  </g>
+  <g fill="currentColor" font-size="14">
+    <text x="40" y="44" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--accent)">7</text><text x="72" y="44" font-weight="600">Application</text><text x="190" y="44" font-size="12">la demande du logiciel</text><text x="470" y="44" font-size="11" text-anchor="end" opacity=".75">HTTP, DNS</text><text x="500" y="44" font-size="12" font-style="italic">d. le DNS · a. l'erreur 500</text>
+    <text x="40" y="88" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--accent)">6</text><text x="72" y="88" font-weight="600">Présentation</text><text x="190" y="88" font-size="12">traduire et chiffrer</text><text x="470" y="88" font-size="11" text-anchor="end" opacity=".75">TLS (HTTPS), UTF-8</text>
+    <text x="40" y="132" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--accent)">5</text><text x="72" y="132" font-weight="600">Session</text><text x="190" y="132" font-size="12">ouvrir, garder, fermer</text><text x="470" y="132" font-size="11" text-anchor="end" opacity=".75">le dialogue</text>
+    <text x="40" y="176" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--accent)">4</text><text x="72" y="176" font-weight="600">Transport</text><text x="190" y="176" font-size="12">le bon programme (port)</text><text x="470" y="176" font-size="11" text-anchor="end" opacity=".75">TCP, UDP, 443</text><text x="500" y="176" font-size="12" font-style="italic">port bloqué</text>
+    <text x="40" y="220" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--accent)">3</text><text x="72" y="220" font-weight="600">Réseau</text><text x="190" y="220" font-size="12">la bonne machine, partout</text><text x="470" y="220" font-size="11" text-anchor="end" opacity=".75">IP, routeur</text><text x="500" y="220" font-size="12" font-style="italic">c. la passerelle</text>
+    <text x="40" y="264" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--accent)">2</text><text x="72" y="264" font-weight="600">Liaison</text><text x="190" y="264" font-size="12">la machine du même réseau</text><text x="470" y="264" font-size="11" text-anchor="end" opacity=".75">MAC, switch</text><text x="500" y="264" font-size="12" font-style="italic">e. la table MAC</text>
+    <text x="40" y="308" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--accent)">1</text><text x="72" y="308" font-weight="600">Physique</text><text x="190" y="308" font-size="12">faire passer les bits</text><text x="470" y="308" font-size="11" text-anchor="end" opacity=".75">câble, fibre, Wi-Fi</text><text x="500" y="308" font-size="12" font-style="italic">b. le câble</text>
+    <text x="500" y="14" font-size="12" font-weight="600">Ticket de Julie</text>
+  </g>
+  <g stroke="currentColor" stroke-width="2" fill="none" style="stroke:var(--accent)"><line x1="700" y1="318" x2="700" y2="40"/><polyline points="692,52 700,40 708,52"/></g>
+  <text x="690" y="350" font-size="12" text-anchor="end" fill="currentColor">on dépanne du bas vers le haut : un étage cassé fait tomber tout ce qui est au-dessus</text>
+</svg>`
+    }],
+    schema:
+`<span class="p">7 Application</span>   la demande du logiciel        HTTP, DNS, mail
+<span class="p">6 Présentation</span>  traduire et chiffrer          TLS (le chiffrement de HTTPS), UTF-8
+<span class="p">5 Session</span>       ouvrir, garder, fermer        le dialogue
+<span class="p">4 Transport</span>     le bon <span class="n">programme</span> (port)     TCP fiable, UDP rapide, 443, 53
+<span class="p">3 Réseau</span>        la bonne <span class="n">machine</span>, partout   IP, routeur, ping
+<span class="p">2 Liaison</span>       la bonne machine du réseau    MAC, trame, switch, carte réseau
+<span class="p">1 Physique</span>      faire passer les bits         câble Ethernet, fibre, Wi-Fi
+<span class="p">TCP/IP</span>          4 couches : Accès réseau (1+2) · Internet (3) · Transport (4) · Application (5+6+7)`,
+    exemple:
+`<span class="p">Ticket : « Le logiciel de caisse ne se connecte plus au serveur. »</span>
+Voyant de la carte réseau allumé          → couche 1 OK
+ping de la passerelle : répond            → couches 2 et 3 OK jusqu'à la passerelle (l'ARP a trouvé sa MAC)
+ping du serveur 10.20.0.5 : répond        → couche 3 OK jusqu'au serveur
+« Connexion refusée sur le port 8443 »    → panne de <span class="n">couche 4</span> : rien n'écoute sur ce port
+Sur le serveur : netstat -an | findstr ":8443"   → aucune ligne LISTENING = le service est arrêté`,
+    exempleNote: "Aperçu hors examen : « connexion refusée » (un RST) veut dire que le serveur répond mais que rien n'écoute ; un pare-feu qui jette, lui, ne répond rien (silence, délai dépassé). Dans les deux cas, le SYN part et le SYN-ACK ne revient pas.",
+    pieges: [
+      ["✏️ 08/12 · « OSI est un protocole. »", "OSI est un modèle (un cadre de référence). Les protocoles sont les vraies règles qu'on range dans ses étages : IP, TCP, HTTP, DNS."],
+      ["✏️ 08/12 · Couche 6 = « comment ça s'affiche pour l'utilisateur ».", "La 6 traduit et chiffre (format commun, TLS). La 7 porte la demande du logiciel (HTTP, DNS). 6 = sous quelle forme et sous cadenas ; 7 = qu'est-ce qu'on demande."],
+      ["✏️ 08/12 · Couche 4 = « la façon dont les paquets naviguent ».", "Naviguer d'un réseau à l'autre, c'est la couche 3 (IP, routage). La 4 livre au bon programme grâce au port. 3 = la bonne machine ; 4 = le bon programme."],
+      ["✏️ 08/12 · L'ARP donné comme exemple de couche 3.", "L'ARP reste dans le réseau local et ne passe jamais un routeur : il relie l'IP (3) à la MAC (2), on le range en couche 2. Exemples de couche 3 : IP, routeur, ping."],
+      ["✏️ 08/12 · Couche 2 : « deux appareils s'envoient des paquets ».", "Mot exact : la couche 2 transporte des trames, la couche 3 des paquets."],
+      ["✏️ 08/12 · « Le ACK ne revient jamais. »", "C'est le SYN-ACK (le serveur) qui ne revient pas. Le ACK final part du PC."],
+      ["✏️ 08/12 · « Le DNS en UDP » cité comme une panne ; « UDP, c'est le port ».", "Le DNS utilise normalement UDP, sur le port 53. UDP est un protocole de transport, 53 est un port : deux choses différentes, toutes deux de la couche 4."],
+      ["✏️ 08/12 · « Les fabricants comprennent comment fonctionnent les étages du dessous. »", "L'inverse : ils savent ce que l'étage du dessous leur rend (le service), pas comment il le fait."]
+    ],
+    enplus: "<p><b>Comment OSI est né (et a perdu).</b> À la fin des années 1970, l'ISO (l'organisme des normes internationales) dessine OSI pour unifier des réseaux qui ne se parlent pas, et le publie en 1984. Pendant ce temps, le modèle TCP/IP, plus simple, né des travaux américains autour d'ARPANET, est déjà en service : c'est lui qui gagne, et Internet tourne en TCP/IP. OSI est resté comme langage de dépannage et d'enseignement : on dit « couche 3 » partout, alors que personne n'utilise les protocoles OSI eux-mêmes.</p><p><b>netstat, la couche 4 vue de l'intérieur.</b> <code>netstat -an</code> liste les connexions et les ports de la machine (<code>-a</code> toutes, y compris en écoute ; <code>-n</code> en chiffres) ; <code>| findstr \":8443\"</code> ne garde que les lignes de ce port, comme le <code>| include</code> de Cisco. <b>LISTENING</b> : un programme attend des clients. <b>ESTABLISHED</b> : une conversation est en cours. Sous Linux : <code>ss -tln</code> (niveau Comprendre).</p>",
+    questions: [
+      ["Explique à un collègue à quoi sert le modèle OSI, avec un exemple de dépannage.",
+       "Un modèle en 7 couches, chacune s'appuie sur celle du dessous. On dépanne du bas vers le haut : voyant (1), ping de la passerelle (2 et 3), port (4), application (7). « Couche 3 » = regarder IP, masque, passerelle."],
+      ["Firefox et Spotify reçoivent des données sur ton PC, à la même IP. Qui trie, et avec quoi ?",
+       "La couche 4, Transport, grâce au port. La couche 3 a fini son travail en amenant les paquets à la bonne machine."],
+      ["Ping du serveur OK, mais « connexion refusée sur le port 8443 ». Quelle couche, et quelle commande sur le serveur ?",
+       "Couche 4, Transport. netstat -an | findstr \":8443\" : sans ligne LISTENING, aucun service n'écoute."],
+      ["Piège : le chiffrement de HTTPS et l'affichage de la page, même couche ?",
+       "Non : chiffrement (TLS) = couche 6, Présentation ; la demande et la page reçue par le navigateur = couche 7, Application."]
+    ],
+    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → OSI Model (08/12). Suite : Packets & Frames (l'encapsulation). Fiches liées : 1.12 (dépanner en 4 étages, la même logique du bas vers le haut), 1.4 (l'ARP, entre couches 2 et 3), 1.11 (HTTP et ses codes)."
+  },
+  {
     id: "binaire", module: "1 · Réseau", chapitre: "1.6", partie: "A", niveau: "M", titre: "Le binaire et l'octet",
     date: "29/11/2026",
     regle: "C'est la même retenue qu'en décimal : quand une colonne dépasse son dernier chiffre, elle revient à 0 et ajoute 1 à la colonne de gauche. En binaire, il n'y a que deux chiffres (0 et 1) : chaque colonne vaut donc le double de celle de droite (1, 2, 4, 8… les puissances de 2). Un octet = 8 bits, de 0 à 255, soit 256 valeurs.",
@@ -1620,7 +1692,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "05/12/2026",
+    module: "1 · Réseau", maj: "08/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1748,6 +1820,15 @@ const PAR_COEUR = [
         ["nslookup échoue, 8.8.8.8 répond", "Le DNS : le résolveur réglé (ligne DNS Servers) ; plan B : nslookup nom 8.8.8.8, puis on CORRIGE la case"],
         ["PC témoin", "Un voisin du même switch marche : tout ce qui est partagé marche ; la panne est sur le poste (PC, câble ou port du switch), à chercher par le bas"],
         ["Prouver une réparation", "Remonter tous les étages jusqu'au site ouvert par son NOM : un succès prouve la config, la route et le DNS d'un coup"] ] },
+      { titre: "Le modèle OSI (de 1 à 7)", fiche: "osi", lignes: [
+        ["Pour Le Réseau, Tout Se Passe Automatiquement", "Physique, Liaison, Réseau, Transport, Session, Présentation, Application (de 1 à 7)"],
+        ["1 Physique", "Faire passer les bits : câble, fibre, Wi-Fi"],
+        ["2 Liaison", "La bonne machine du même réseau : MAC, trame, switch"],
+        ["3 Réseau", "La bonne machine, d'un réseau à l'autre : IP, routeur"],
+        ["4 Transport", "Le bon programme : port, TCP (fiable) ou UDP (rapide)"],
+        ["6 Présentation", "Traduire et chiffrer : TLS"],
+        ["7 Application", "La demande du logiciel : HTTP, DNS"],
+        ["netstat -an : LISTENING / ESTABLISHED", "Un programme attend des clients / une conversation en cours"] ] },
       { titre: "Comptes et droits", fiche: "depanner", lignes: [
         ["root", "Le compte superutilisateur de Linux (l'Administrateur de Windows)"],
         ["/ et /root", "/ = la racine du système de fichiers ; /root = le dossier personnel du compte root"],
@@ -2039,7 +2120,6 @@ const revId = r => r.id;
 
 // Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026)
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.8", partie: "A", titre: "Les modèles OSI et TCP/IP", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.9", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "VLAN et routage entre VLAN", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.14", partie: "B", titre: "Plan d'adressage et routage statique", niveau: "M" },
