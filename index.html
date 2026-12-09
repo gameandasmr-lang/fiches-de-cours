@@ -215,6 +215,124 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 // Une fiche = un objet. Pour ajouter une leçon : ajouter un objet ici et republier.
 const FICHES = [
   {
+    id: "encapsulation", module: "1 · Réseau", chapitre: "1.9", partie: "A", niveau: "M", titre: "Encapsulation, ports, TCP et UDP",
+    date: "09/12/2026",
+    regle: "À l'envoi, chaque couche colle son en-tête devant (de haut en bas) ; à la réception, chaque couche lit et retire son en-tête (de bas en haut), puis passe le reste. Chaque couche ne lit que son en-tête. Les colis, dans l'ordre : Données → Segment → Paquet → Trame → Bits (« Des Sardines Pour Tous Bien »). À la couche 4, TCP ouvre une connexion (SYN, SYN-ACK, ACK) et renvoie ce qui se perd ; UDP n'ouvre rien et ne renvoie rien.",
+    probleme: "Une demande HTTP seule ne dit ni pour quel programme, ni pour quelle machine, ni pour quelle carte réseau sur le chemin. Chaque couche ajoute donc son en-tête, qui répond à une seule question ; il est lu par la même couche de l'autre côté, les autres le transportent sans l'ouvrir. Avantage : on change une couche (câble → Wi-Fi) sans déranger les autres.",
+    analogie: "Des cartons emboîtés : chaque service colle son étiquette sur le carton du dessus, et à l'arrivée chaque service ne lit que la sienne. Pour TCP et UDP (vidéo Formip) : boire proprement, gorgée par gorgée (TCP, rien ne se perd, plus lent), ou se renverser la bouteille sur la tête (UDP, rapide, ce qui tombe est perdu). Pour le FCS : le réceptionnaire recompte les cartons ; si le compte ne colle pas, il refuse la palette, sans rappeler l'entrepôt lui-même.",
+    figures: [{
+      bd: true,
+      legende: "Les couches en petite BD, version informatique (clique sur une case pour l'agrandir). Chaque ouvrier est un vrai morceau du PC : Chrome (couche 7), le noyau (couches 4 et 3), la carte réseau (couche 2). À l'envoi, chacun colle son étiquette sans ouvrir le carton ; à l'arrivée, chacun ne lit que la sienne.",
+      photos: [
+        { img: "images/bd-couches-1.jpg", titre: "1. Chrome écrit la demande (couche 7)", texte: "Ce que tu vois : l'ouvrier jaune, Chrome, glisse une feuille « GET / » dans un carton vide, sans étiquette. → Ce que ça veut dire : le navigateur prépare sa demande HTTP. C'est l'unité « données ». À ce stade, rien ne dit à quel programme, à quelle machine ni à quelle carte réseau l'envoyer.", credit: "Nano Banana 2.1", alt: "Un ouvrier en salopette jaune, badge CHROME, met une feuille GET / dans un carton, sur une carte mère." },
+        { img: "images/bd-couches-2.jpg", titre: "2. Le noyau colle le port, puis l'IP (couches 4 et 3)", texte: "Ce que tu vois : Chrome tend le carton fermé à l'ouvrier vert, le noyau Linux, qui colle deux étiquettes dessus : « PORT 443 » (bleue) et « IP DEST. » (violette). Il n'ouvre pas le carton. → Ce que ça veut dire : l'étiquette port fait du carton un segment (couche 4 : quel programme ?) ; l'étiquette IP en fait un paquet (couche 3 : quelle machine ?). Le noyau ne lit pas le GET : il ajoute seulement ses en-têtes.", credit: "Nano Banana 2.1", alt: "Un ouvrier en vert, badge NOYAU, colle les étiquettes PORT 443 et IP DEST. sur le carton que lui tend Chrome." },
+        { img: "images/bd-couches-3.jpg", titre: "3. La carte réseau colle la MAC et le FCS, puis tout part en bits (couches 2 et 1)", texte: "Ce que tu vois : l'ouvrier orange, la carte réseau, colle une étiquette rouge « MAC » et tamponne « FCS », puis le carton entre dans le câble et devient un flot de 0 et de 1. → Ce que ça veut dire : la MAC (couche 2) dit à quelle carte réseau livrer sur ce tronçon ; le FCS est un code de contrôle collé à la fin de la trame (le dessin le met sur le dessus, c'est une simplification). Le carton est maintenant une trame, qui voyage sur le câble sous forme de bits (couche 1).", credit: "Nano Banana 2.1", alt: "Un ouvrier orange avec un casque-micro, badge CARTE RÉSEAU, tamponne le carton ; le carton part dans le câble Ethernet en un flot de 0 et de 1." },
+        { img: "images/bd-couches-4.jpg", titre: "4. Au serveur, la carte réseau ne lit que la MAC et le FCS", texte: "Ce que tu vois : dans le serveur (décor rouge), l'ouvrier orange examine à la loupe seulement l'étiquette MAC et le tampon FCS. Un carton avec une mauvaise MAC part à la poubelle ; le bon reçoit une coche verte et passe, toujours fermé, par la trappe « vers le noyau ». → Ce que ça veut dire : à la réception, la carte réseau vérifie le FCS (trame abîmée → jetée), puis la MAC de destination (pas la sienne → jetée en silence). Elle retire son en-tête et passe le paquet au noyau. Elle ne lit jamais l'IP.", credit: "Nano Banana 2.1", alt: "Dans le serveur, l'ouvrier orange examine MAC et FCS à la loupe ; un carton à la mauvaise MAC va à la poubelle, le bon passe par la trappe vers le noyau." },
+        { img: "images/bd-couches-5.jpg", titre: "5. Le noyau lit l'IP, puis le port, et livre au serveur web", texte: "Ce que tu vois : l'ouvrier vert (le noyau du serveur) retire l'étiquette IP, puis montre du doigt la porte « 443 » ; derrière, le serveur web (toque blanche) a ouvert le carton et lit « GET / ». → Ce que ça veut dire : le noyau vérifie l'IP de destination (c'est bien lui), la retire, puis lit le port de destination 443 du segment : il remet les données au programme qui écoute sur 443. Seul ce programme ouvre le carton et lit la demande (couches 5 à 7).", credit: "Nano Banana 2.1", alt: "L'ouvrier en vert, badge NOYAU, retire l'étiquette IP et montre la porte 443 ; derrière, le serveur web en toque blanche lit GET /." }
+      ]
+    }, {
+      legende: "L'encapsulation vue en entier. À chaque étage, l'en-tête encadré en couleur est celui que la couche vient d'ajouter ; la trame reçoit aussi le FCS à la fin. À droite, l'« ouvrier » du PC qui fait le travail : Chrome, le noyau, la carte réseau.",
+      svg: `<svg viewBox="0 0 720 390" role="img" aria-label="L'encapsulation : la demande HTTP (données) reçoit un en-tête TCP (segment), puis un en-tête IP (paquet), puis un en-tête Ethernet avec la MAC et un FCS à la fin (trame), puis part en bits sur le câble. À la réception, chaque couche lit et retire son propre en-tête, de bas en haut.">
+  <defs><marker id="fl-enc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <g fill="currentColor" font-size="14" font-weight="600">
+    <text x="20" y="45">Données</text><text x="20" y="105">Segment</text><text x="20" y="165">Paquet</text><text x="20" y="225">Trame</text><text x="20" y="285">Bits</text>
+  </g>
+  <g fill="currentColor" font-size="11" opacity=".75">
+    <text x="20" y="60">couches 7-5</text><text x="20" y="120">couche 4</text><text x="20" y="180">couche 3</text><text x="20" y="240">couche 2</text><text x="20" y="300">couche 1</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="390" y="25" width="200" height="40" rx="4"/>
+    <rect x="310" y="85" width="80" height="40" rx="4" style="stroke:var(--accent)" stroke-width="2.4"/><rect x="390" y="85" width="200" height="40" rx="4"/>
+    <rect x="230" y="145" width="80" height="40" rx="4" style="stroke:var(--accent)" stroke-width="2.4"/><rect x="310" y="145" width="80" height="40" rx="4"/><rect x="390" y="145" width="200" height="40" rx="4"/>
+    <rect x="150" y="205" width="80" height="40" rx="4" style="stroke:var(--accent)" stroke-width="2.4"/><rect x="230" y="205" width="80" height="40" rx="4"/><rect x="310" y="205" width="80" height="40" rx="4"/><rect x="390" y="205" width="200" height="40" rx="4"/><rect x="590" y="205" width="50" height="40" rx="4" style="stroke:var(--accent)" stroke-width="2.4"/>
+    <rect x="150" y="265" width="490" height="40" rx="4" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="currentColor" font-size="13" text-anchor="middle">
+    <text x="490" y="50">GET / (HTTP)</text>
+    <text x="350" y="104" font-weight="600" style="fill:var(--accent)">TCP</text><text x="350" y="119" font-size="10">ports</text><text x="490" y="110">GET / (HTTP)</text>
+    <text x="270" y="164" font-weight="600" style="fill:var(--accent)">IP</text><text x="270" y="179" font-size="10">IP src / dst</text><text x="350" y="170">TCP</text><text x="490" y="170">GET / (HTTP)</text>
+    <text x="190" y="224" font-weight="600" style="fill:var(--accent)">Ethernet</text><text x="190" y="239" font-size="10">MAC src / dst</text><text x="270" y="230">IP</text><text x="350" y="230">TCP</text><text x="490" y="230">GET / (HTTP)</text><text x="615" y="230" font-weight="600" style="fill:var(--accent)">FCS</text>
+    <text x="395" y="290" font-family="monospace">0 1 1 0 1 0 0 1 1 1 0 0 1 0 1 0 0 1 1 0 …</text>
+  </g>
+  <g fill="currentColor" font-size="11">
+    <text x="652" y="50">Chrome</text><text x="652" y="110">noyau</text><text x="652" y="170">noyau</text><text x="652" y="224">carte</text><text x="652" y="238">réseau</text><text x="652" y="290">câble</text>
+  </g>
+  <g stroke-width="2" fill="none" style="stroke:var(--accent)"><line x1="128" y1="35" x2="128" y2="290" marker-end="url(#fl-enc)"/></g>
+  <text x="20" y="340" font-size="12.5" fill="currentColor"><tspan font-weight="600">À l'envoi</tspan> (flèche) : chaque couche colle son en-tête <tspan font-weight="600">devant</tspan> ; la carte réseau ajoute aussi le FCS <tspan font-weight="600">à la fin</tspan>.</text>
+  <text x="20" y="362" font-size="12.5" fill="currentColor"><tspan font-weight="600">À la réception</tspan>, de bas en haut : chaque couche lit et retire <tspan font-weight="600">son</tspan> en-tête, et passe le reste sans l'ouvrir.</text>
+</svg>`
+    }, {
+      legende: "✏️ La poignée de main vue dans Packet Tracer (mission du 12/11). Trois messages pour ouvrir la ligne, puis seulement la vraie demande. Le PC choisit lui-même son port (son ticket : 1025, puis 1026 au rechargement…) ; le serveur répond à ce port, en inversant Src et Dst.",
+      svg: `<svg viewBox="0 0 720 400" role="img" aria-label="Poignée de main TCP entre le PC, port 1028, et le serveur, port 80 : SYN, SYN-ACK, ACK, puis GET, puis 200 OK et le HTML, puis FIN pour fermer.">
+  <defs><marker id="fl-tcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+  <marker id="fl-tcp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="20" width="170" height="60" rx="8"/><rect x="530" y="20" width="170" height="60" rx="8"/>
+    <line x1="105" y1="80" x2="105" y2="390" stroke-dasharray="3 4" opacity=".5"/><line x1="615" y1="80" x2="615" y2="390" stroke-dasharray="3 4" opacity=".5"/>
+    <line x1="107" y1="115" x2="611" y2="115" style="stroke:var(--accent)" marker-end="url(#fl-tcp-a)"/>
+    <line x1="613" y1="165" x2="109" y2="165" style="stroke:var(--accent)" marker-end="url(#fl-tcp-a)"/>
+    <line x1="107" y1="215" x2="611" y2="215" style="stroke:var(--accent)" marker-end="url(#fl-tcp-a)"/>
+    <line x1="20" y1="238" x2="700" y2="238" opacity=".35"/>
+    <line x1="107" y1="285" x2="611" y2="285" marker-end="url(#fl-tcp)"/>
+    <line x1="613" y1="325" x2="109" y2="325" marker-end="url(#fl-tcp)"/>
+    <line x1="109" y1="375" x2="611" y2="375" stroke-dasharray="6 4" opacity=".6" marker-end="url(#fl-tcp)" marker-start="url(#fl-tcp)"/>
+  </g>
+  <g fill="currentColor" font-size="13" text-anchor="middle">
+    <text x="105" y="47" font-weight="600" font-size="15">Le PC</text><text x="105" y="67" opacity=".75">port client 1028</text>
+    <text x="615" y="47" font-weight="600" font-size="15">Le serveur</text><text x="615" y="67" opacity=".75">port serveur 80</text>
+    <text x="360" y="107" font-weight="600" style="fill:var(--accent)">① SYN · « tu m'entends ? »</text><text x="360" y="132" font-size="11" opacity=".75">Src 1028 → Dst 80</text>
+    <text x="360" y="157" font-weight="600" style="fill:var(--accent)">② SYN-ACK · « oui, et toi ? »</text><text x="360" y="182" font-size="11" opacity=".75">Src 80 → Dst 1028</text>
+    <text x="360" y="207" font-weight="600" style="fill:var(--accent)">③ ACK · « oui » → ligne ouverte (ESTABLISHED)</text>
+    <text x="360" y="255" font-size="11" opacity=".75">poignée de main finie : maintenant, la vraie conversation</text>
+    <text x="360" y="277" font-weight="600">④ GET /</text>
+    <text x="360" y="317" font-weight="600">⑤ 200 OK + en-têtes + le HTML (dans le corps)</text>
+    <text x="360" y="367" font-weight="600" opacity=".8">⑥ FIN · « on raccroche »</text>
+  </g>
+</svg>`
+    }],
+    schema:
+`<span class="p">Colis</span>     <span class="p">Couche</span>  <span class="p">Écrit dessus</span>                          <span class="p">La question</span>
+<span class="n">Données</span>   7-5     la demande HTTP                       quoi ?
+<span class="n">Segment</span>   4       ports source / destination (+ séq., ACK)   quel programme ?
+<span class="n">Paquet</span>    3       IP source / destination               quelle machine ?
+<span class="n">Trame</span>     2       MAC source / destination + FCS à la fin   quelle carte, sur ce tronçon ?
+<span class="n">Bits</span>      1       —                                     (le câble, le Wi-Fi)
+
+<span class="p">TCP</span>  connexion SYN (PC) → SYN-ACK (serveur) → ACK (PC) · renvoie le segment sans ACK · ERP, mails, web
+<span class="p">UDP</span>  pas de connexion · ne renvoie rien · visio, voix, jeu, DNS
+<span class="p">Ports</span> SSH 22 · Telnet 23 (en clair) · DNS 53 UDP · HTTP 80 · HTTPS 443 · RDP 3389 TCP
+Vers le serveur : destination = 443 (le guichet), source = port client éphémère (le ticket).`,
+    exemple:
+`<span class="p">arnaud@bazzite:~$</span> ss -tn
+State   Local Address:Port       Peer Address:Port
+ESTAB   192.168.1.59:<span class="n">37806</span>       x.x.x.x:<span class="n">443</span>     <span class="n">← mon port client (ticket) → le guichet HTTPS</span>
+ESTAB   192.168.1.59:<span class="n">37810</span>       x.x.x.x:<span class="n">443</span>     <span class="n">← même serveur, autre connexion = autre ticket (numéro pour l’exemple)</span>
+<span class="n">-t = TCP · -n = en chiffres · ESTAB = poignée de main finie, conversation en cours</span>`,
+    exempleNote: "Dans Packet Tracer (09/12), « Outbound PDU Details » montre les en-têtes du dehors vers le dedans : Ethernet, IP, TCP, puis HTTP. C'est l'encapsulation vue de l'extérieur. Packet Tracer simplifie HTTP (pas de ligne de statut affichée) : chaque outil montre sa partie (Chrome = la couche 7, Packet Tracer = le trajet et les emballages, Wireshark = les deux).",
+    pieges: [
+      ["✏️ 09/12 · 3ᵉ message de la poignée de main = « SYN » (3 fois).", "ACK, envoyé par le PC : il accuse réception du SYN-ACK du serveur."],
+      ["✏️ 09/12 · « Le serveur ne répond pas au ping » pour un SYN sans réponse.", "Dire : la connexion TCP ne s'établit pas. Le ping est un outil qui utilise ICMP (couche 3) : ni segment, ni port, ni poignée de main."],
+      ["✏️ 09/12 · « La couche 2 lit l'IP. »", "La carte réseau (couche 2) lit la MAC de destination (et le FCS) ; c'est le noyau (couche 3) qui lit l'IP. Chaque couche ne lit que son en-tête."],
+      ["✏️ 09/12 · Port, IP, carte réseau, câble donnés comme noms d'unités.", "Les colis s'appellent segment, paquet, trame, bits. Port, IP, MAC = l'adresse écrite dessus (segment ↔ port, paquet ↔ IP, trame ↔ MAC)."],
+      ["✏️ 09/12 · FCS « des paquets », « s'il manque quelque chose ».", "Le FCS est collé à la fin de la trame par la carte réseau ; il détecte une trame abîmée (bits modifiés), qui est jetée en silence. Une trame perdue n'arrive jamais. Le renvoi, c'est TCP."],
+      ["✏️ 09/12 · À la réception sur le serveur, 443 donné comme port source.", "Suis la flèche : vers le serveur, destination = 443 (où il écoute), source = port client éphémère. Dans la réponse, on échange les deux."],
+      ["✏️ 09/12 · « Le checksum renvoie l'intégralité », « TCP renvoie le document ».", "Le checksum détecte, il ne renvoie rien. TCP renvoie seulement le segment dont le numéro de séquence n'a pas reçu d'ACK."],
+      ["✏️ 09/12 · « TCP était saturé. »", "C'est le lien qui est saturé. TCP et UDP sont des règles : sur ce lien, TCP renvoie (et ajoute du trafic), UDP perd (et laisse des trous)."],
+      ["✏️ 09/12 · Modèle TCP/IP = protocole TCP.", "Le modèle TCP/IP est le plan en 4 couches, tout l'album (HTTP, DNS, TCP, UDP, IP, ICMP, Ethernet…). Le protocole TCP est une seule chanson, à la couche 4. Le DNS en UDP et le ping (ICMP) sont dans le modèle sans utiliser TCP."],
+      ["✏️ 09/12 · Bureau à distance Windows : « UDP, port 80 ».", "RDP, TCP 3389. « Pour faire quoi ? » = couche 7 (le protocole) ; « transporté comment ? » = couche 4. RDP exposé sur Internet = porte des rançongiciels : on passe par un VPN."],
+      ["✏️ 09/12 · La MAC change « seulement au retour dans le LAN ».", "La MAC change à chaque saut (chaque routeur) ; l'IP reste, sauf au NAT."]
+    ],
+    enplus: "<p><b>Pourquoi « TCP/IP » ?</b> En 1974, Vint Cerf et Bob Kahn décrivent un réseau de réseaux où un seul programme, « TCP », fait tout (trouver la machine et garantir la livraison). En 1978, on le coupe en deux : IP (trouver la machine) et TCP (la fiabilité), et UDP naît pour ceux qui veulent IP sans la fiabilité (la voix). Le 1er janvier 1983, ARPANET bascule entièrement. Le nom est resté collé à tout l'ensemble, d'où la confusion ; on dit aussi « suite des protocoles Internet ».</p><p><b>Le FCS ne répare rien.</b> Une vidéo vue le 09/12 affirme que la couche liaison « demande une retransmission » quand une trame est abîmée : c'est faux pour Ethernet. La trame est jetée en silence ; c'est TCP, plus haut, qui renvoie faute d'ACK. En UDP, rien n'est renvoyé, et l'application se débrouille (la visio masque le trou).</p><p><b>Le cercle vicieux de la vidéo de Sonia.</b> Sur un lien saturé, TCP renvoie ce qui se perd. Dans la réalité, il ralentit aussi de lui-même quand il voit des pertes (le contrôle de congestion, niveau Comprendre) et abandonne après un certain nombre d'essais.</p>",
+    questions: [
+      ["Remets dans l'ordre et donne la couche : trame, données, bits, paquet, segment.", "Données (7-5) → Segment (4) → Paquet (3) → Trame (2) → Bits (1)."],
+      ["Mise en situation : un lien saturé ; la visio du directeur hache et l'ERP des bons de livraison bloque. Pourquoi deux symptômes différents ?", "Le lien est saturé. L'ERP est en TCP : il renvoie les segments sans ACK, ce qui ajoute du trafic et bloque. La visio est en UDP : rien n'est renvoyé, les paquets perdus laissent des trous dans le son."],
+      ["Piège : « Si la trame est abîmée, la couche 2 redemande une retransmission. » Vrai ou faux ?", "Faux. La carte réseau voit grâce au FCS que la trame est abîmée et la jette en silence. C'est TCP (couche 4) qui renvoie le segment, faute d'ACK pour ce numéro de séquence. En UDP, rien n'est renvoyé."],
+      ["Le serveur web répond à ton PC (port client 37806). Port source et port de destination du segment ?", "Source 443, destination 37806 : la réponse fait le trajet inverse, on échange les deux."],
+      ["Un prestataire veut administrer le serveur Linux en Telnet, « on reste en interne ». Ta réponse ?", "Refusé : Telnet passe tout en clair, même en interne (un appareil pirate branché sur le réseau lirait le mot de passe). On impose SSH, port 22, sur TCP : la session est chiffrée."]
+    ],
+    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → Packets & Frames (09/12). Vidéos Formip du 09/12 : TCP vs UDP (le cas de Sonia), l'encapsulation, le tour des protocoles TCP/IP. Fiches liées : 1.8 (OSI), 1.11 (HTTP et HTML), 1.4 (la trame et l'ARP)."
+  },
+  {
     id: "dns", module: "1 · Réseau", chapitre: "1.10", partie: "A", niveau: "M", titre: "Le DNS : du nom à l'adresse",
     date: "07/11/2026",
     regle: "Le DNS traduit un nom de domaine en adresse IP. Une question (« quelle est l'adresse de picard.fr ? »), une réponse : l'IP de la cible. Il ne s'occupe pas des ports.",
@@ -489,34 +607,6 @@ Passerelle par défaut. . . .: fe80::2266:…%13  <span class="n">← ma box, en
         { img: "images/bd-http-4.jpg", titre: "4. Le bon de livraison tamponné", texte: "200 OK et les en-têtes : le magasinier répond « livré OK ». Une réponse vient toujours après la question.", credit: "Nano Banana Pro", alt: "Dans l'entrepôt, le magasinier tamponne un bon 200 OK et le tend à l'employée ; une bulle avec une coche verte ; un carton fermé sur le comptoir." },
         { img: "images/bd-http-5.jpg", titre: "5. Le planogramme dans le carton", texte: "Le HTML arrive dans le corps de la réponse : elle le lit et met en rayon. Le navigateur affiche la page.", credit: "Nano Banana Pro", alt: "De retour au magasin, l'employée ouvre le carton, tient un plan coloré marqué HTML et range des produits surgelés ; le bon 200 OK est collé sur le carton." }
       ]
-    }, {
-      legende: "✏️ La poignée de main vue dans Packet Tracer (mission du 12/11). Trois messages pour ouvrir la ligne, puis seulement la vraie demande. Le PC choisit lui-même son port (son ticket : 1025, puis 1026 au rechargement…) ; le serveur répond à ce port, en inversant Src et Dst.",
-      svg: `<svg viewBox="0 0 720 400" role="img" aria-label="Poignée de main TCP entre le PC, port 1028, et le serveur, port 80 : SYN, SYN-ACK, ACK, puis GET, puis 200 OK et le HTML, puis FIN pour fermer.">
-  <defs><marker id="fl-tcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
-  <marker id="fl-tcp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
-  <g fill="none" stroke="currentColor" stroke-width="1.5">
-    <rect x="20" y="20" width="170" height="60" rx="8"/><rect x="530" y="20" width="170" height="60" rx="8"/>
-    <line x1="105" y1="80" x2="105" y2="390" stroke-dasharray="3 4" opacity=".5"/><line x1="615" y1="80" x2="615" y2="390" stroke-dasharray="3 4" opacity=".5"/>
-    <line x1="107" y1="115" x2="611" y2="115" style="stroke:var(--accent)" marker-end="url(#fl-tcp-a)"/>
-    <line x1="613" y1="165" x2="109" y2="165" style="stroke:var(--accent)" marker-end="url(#fl-tcp-a)"/>
-    <line x1="107" y1="215" x2="611" y2="215" style="stroke:var(--accent)" marker-end="url(#fl-tcp-a)"/>
-    <line x1="20" y1="238" x2="700" y2="238" opacity=".35"/>
-    <line x1="107" y1="285" x2="611" y2="285" marker-end="url(#fl-tcp)"/>
-    <line x1="613" y1="325" x2="109" y2="325" marker-end="url(#fl-tcp)"/>
-    <line x1="109" y1="375" x2="611" y2="375" stroke-dasharray="6 4" opacity=".6" marker-end="url(#fl-tcp)" marker-start="url(#fl-tcp)"/>
-  </g>
-  <g fill="currentColor" font-size="13" text-anchor="middle">
-    <text x="105" y="47" font-weight="600" font-size="15">Le PC</text><text x="105" y="67" opacity=".75">port client 1028</text>
-    <text x="615" y="47" font-weight="600" font-size="15">Le serveur</text><text x="615" y="67" opacity=".75">port serveur 80</text>
-    <text x="360" y="107" font-weight="600" style="fill:var(--accent)">① SYN · « tu m'entends ? »</text><text x="360" y="132" font-size="11" opacity=".75">Src 1028 → Dst 80</text>
-    <text x="360" y="157" font-weight="600" style="fill:var(--accent)">② SYN-ACK · « oui, et toi ? »</text><text x="360" y="182" font-size="11" opacity=".75">Src 80 → Dst 1028</text>
-    <text x="360" y="207" font-weight="600" style="fill:var(--accent)">③ ACK · « oui » → ligne ouverte (ESTABLISHED)</text>
-    <text x="360" y="255" font-size="11" opacity=".75">poignée de main finie : maintenant, la vraie conversation</text>
-    <text x="360" y="277" font-weight="600">④ GET /</text>
-    <text x="360" y="317" font-weight="600">⑤ 200 OK + en-têtes + le HTML (dans le corps)</text>
-    <text x="360" y="367" font-weight="600" opacity=".8">⑥ FIN · « on raccroche »</text>
-  </g>
-</svg>`
     }],
     probleme: "Pour afficher une page qui se trouve sur un autre ordinateur, il faut une règle commune pour demander (« donne-moi cette page ») et pour répondre (« la voici » ou « je ne l'ai pas »). Sans HTTP, chaque site inventerait sa façon de faire, et aucun navigateur ne pourrait parler à tous les serveurs.",
     analogie: "Le planogramme de Picard : il donne la position des éléments, mais c'est l'employé qui les range. HTTP = le camion et le bon de livraison (« livré OK » ou « introuvable ») ; HTML = le planogramme dans le carton ; le navigateur = l'employé qui lit le plan et met en rayon. Version Godot : HTML = le .tscn (chargé), CSS = le Theme, JS = le .gd (exécuté).",
@@ -556,9 +646,11 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
       ["✏️ Tes pièges du 12/11 (séance 8) : « le PC envoie une requête HTTPS » au moment de la connexion, sans dire le port.", "D'abord la connexion au port 443 (c'est la poignée de main), ensuite seulement la requête : le GET."],
       ["✏️ « Le serveur répond ACK, puis le PC envoie SYN-ACK avec le GET. »", "SYN = une question, ACK = un oui. SYN (PC) → SYN-ACK (serveur : oui + sa question) → ACK (PC : oui). Le GET part après, tout seul : il n'est pas dans la poignée de main."],
       ["✏️ « C'est le serveur qui donne le numéro de port 1028. »", "C'est le PC qui choisit son port client (son ticket), dès le SYN, comme l'adresse de l'expéditeur au dos d'une enveloppe. Le serveur répond à cette IP et à ce port : Src et Dst s'inversent dans la réponse."],
-      ["« Le serveur répond 200 OK, puis le navigateur envoie GET. »", "Le 200 est une réponse : il arrive toujours après la question. L'ordre complet pour https://picard.fr : DNS (l'IP seule) → connexion au port 443 → GET / → 200 OK + en-têtes → le HTML dans le corps. Retiens : adresse, porte, question, réponse, contenu."]
+      ["« Le serveur répond 200 OK, puis le navigateur envoie GET. »", "Le 200 est une réponse : il arrive toujours après la question. L'ordre complet pour https://picard.fr : DNS (l'IP seule) → connexion au port 443 → GET / → 200 OK + en-têtes → le HTML dans le corps. Retiens : adresse, porte, question, réponse, contenu."],
+      ["✏️ 09/12 · « Une page d'erreur affichée, mais le code est 200 » : où est le code ?", "Pas dans la page (le HTML) : sur la ligne de statut, la 1re ligne de la réponse HTTP (l'en-tête). Le serveur peut renvoyer 200 avec une page qui dit « erreur » : c'est le code qui fait foi."],
+      ["✏️ 09/12 · Dans F12 → Network, « Response Headers » et l'onglet « Response » confondus.", "Headers = l'enveloppe (code de statut, en-têtes). Response = la lettre (le HTML reçu). Elements, lui, montre la page déjà transformée par le navigateur (le DOM), pas le HTML reçu."]
     ],
-    enplus: "<p><b>Le lien sécurité.</b> Tout le HTML et le JS arrivent chez le client, qui peut tout lire (clic droit → Afficher le code source) : jamais de mot de passe ni de secret dedans, même en HTTPS (le HTTPS protège le trajet, pas le contenu une fois arrivé). Le JS est le vecteur des attaques XSS (OWASP Top 10, à venir). Dans les journaux d'un serveur, une rafale de 404 depuis la même IP (/admin, /.env, /backup.zip…) est la signature d'un outil d'énumération comme Gobuster : un analyste SOC repère ce motif, et cherche surtout le 200 qui le suit.</p><p><b>✏️ La poignée de main TCP (12/11).</b> Avant tout GET, TCP ouvre la ligne en trois messages : SYN, SYN-ACK, ACK. Elle vérifie que les deux machines s'entendent dans les deux sens avant d'envoyer des données : c'est ce qui rend TCP fiable. C'est elle, la « connexion au port 443 » (ou 80) de l'ordre d'une requête. En HTTPS, un court échange de plus met en place le chiffrement avant le GET (à voir plus tard). Le serveur reconnaît chaque connexion par quatre éléments ensemble : IP et port du client, IP et port du serveur. Deux PC peuvent donc utiliser le même port client. Derrière une box, c'est le NAT qui donne à chaque connexion son propre port côté Internet.</p><p><b>Niveaux.</b> Rôle client/serveur, GET/POST et familles de codes : Maîtriser (question classique d'admission). Écrire du HTML/CSS : à déléguer à l'IA, mais il faut savoir le lire et repérer ce qui cloche.</p>",
+    enplus: "<p><b>✏️ 09/12 · HTTP = l'enveloppe, HTML = la lettre.</b> Vu dans F12 → Network sur example.com : au premier chargement, <b>304 Not Modified</b> (« tu l'as déjà en cache ») : une enveloppe sans lettre, du HTTP sans HTML. Avec Ctrl+Maj+R (recharger sans cache) : <b>200</b>, et l'onglet Response contient le HTML. Une page = plusieurs échanges HTTP : le HTML d'abord, puis le CSS et le JS qu'il réclame.</p><p><b>Le lien sécurité.</b> Tout le HTML et le JS arrivent chez le client, qui peut tout lire (clic droit → Afficher le code source) : jamais de mot de passe ni de secret dedans, même en HTTPS (le HTTPS protège le trajet, pas le contenu une fois arrivé). Le JS est le vecteur des attaques XSS (OWASP Top 10, à venir). Dans les journaux d'un serveur, une rafale de 404 depuis la même IP (/admin, /.env, /backup.zip…) est la signature d'un outil d'énumération comme Gobuster : un analyste SOC repère ce motif, et cherche surtout le 200 qui le suit.</p><p><b>✏️ La poignée de main TCP (12/11).</b> Avant tout GET, TCP ouvre la ligne en trois messages : SYN, SYN-ACK, ACK. Elle vérifie que les deux machines s'entendent dans les deux sens avant d'envoyer des données : c'est ce qui rend TCP fiable. C'est elle, la « connexion au port 443 » (ou 80) de l'ordre d'une requête. En HTTPS, un court échange de plus met en place le chiffrement avant le GET (à voir plus tard). Le serveur reconnaît chaque connexion par quatre éléments ensemble : IP et port du client, IP et port du serveur. Deux PC peuvent donc utiliser le même port client. Derrière une box, c'est le NAT qui donne à chaque connexion son propre port côté Internet.</p><p><b>Niveaux.</b> Rôle client/serveur, GET/POST et familles de codes : Maîtriser (question classique d'admission). Écrire du HTML/CSS : à déléguer à l'IA, mais il faut savoir le lire et repérer ce qui cloche.</p>",
     questions: [
       ["Explique à un collègue de Picard la différence entre HTTP et HTML, avec le planogramme.",
        "HTTP, c'est le camion et le bon de livraison : les règles pour demander et livrer, avec un statut (« livré OK » = 200, « introuvable » = 404). HTML, c'est le planogramme dans le carton : il décrit où va chaque élément. Le navigateur, c'est l'employé qui lit le plan et met en rayon."],
@@ -571,7 +663,7 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
       ["Piège : un serveur répond 500. C'est la faute de qui ? Et pour un 403 ?",
        "500 : la faute du serveur (5xx = il a planté). 403 : la requête est refusée, l'accès est interdit (4xx = côté client)."]
     ],
-    liens: "TryHackMe · Pre Security, module 2 « Computer Fundamentals » → Client-Server Basics ; module 6 « How The Web Works » (à venir). Fiches liées : Le DNS, L'adresse IP."
+    liens: "TryHackMe · Pre Security, module 2 « Computer Fundamentals » → Client-Server Basics ; module 6 « How The Web Works » (à venir). Fiches liées : Le DNS, L'adresse IP. La poignée de main TCP (schéma Packet Tracer) a déménagé dans la fiche 1.9."
   },
   {
     id: "box", module: "1 · Réseau", chapitre: "1.1", partie: "A", niveau: "M", titre: "Le matériel : box, switch, routeur",
@@ -2120,7 +2212,6 @@ const revId = r => r.id;
 
 // Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026)
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.9", partie: "A", titre: "Ports, TCP et UDP", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "VLAN et routage entre VLAN", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.14", partie: "B", titre: "Plan d'adressage et routage statique", niveau: "M" },
   { module: "1 · Réseau", chapitre: "1.15", partie: "B", titre: "ACL et pare-feu (pfSense)", niveau: "C" },
