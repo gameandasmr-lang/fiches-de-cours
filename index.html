@@ -1784,7 +1784,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "08/12/2026",
+    module: "1 · Réseau", maj: "09/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -1817,7 +1817,16 @@ const PAR_COEUR = [
         ["53", "DNS : traduire un nom de domaine en adresse IP"],
         ["67 / 68", "DHCP, en UDP : 67 côté serveur, 68 côté client (le serveur est là le premier, il a le premier numéro)"],
         ["80", "HTTP : le Web, en clair"],
-        ["443", "HTTPS : le Web, chiffré"] ] },
+        ["443", "HTTPS : le Web, chiffré"],
+        ["3389", "✏️ 09/12 · RDP : le bureau à distance de Windows, sur TCP (exposé sur Internet = porte des rançongiciels → VPN)"],
+        ["Port client (éphémère)", "✏️ 09/12 · Tiré au hasard par le PC (ex. 37806) ; vers le serveur : source = port client, destination = 443 ; au retour, on échange"] ] },
+      { titre: "✏️ L'encapsulation et TCP", fiche: "encapsulation", lignes: [
+        ["Les colis, dans l'ordre", "Données (7-5) → Segment (4) → Paquet (3) → Trame (2) → Bits (1) : « Des Sardines Pour Tous Bien »"],
+        ["Écrit sur chaque colis", "Segment : ports · Paquet : IP · Trame : MAC + FCS à la fin"],
+        ["Qui lit quoi", "Carte réseau : FCS puis MAC · noyau : IP puis port · programme : le reste. Chaque couche ne lit que son en-tête"],
+        ["Poignée de main", "SYN (PC) → SYN-ACK (serveur) → ACK (PC)"],
+        ["Perte en TCP", "Seul le segment sans ACK (son numéro de séquence) est renvoyé ; en UDP, rien"],
+        ["Modèle TCP/IP", "4 couches : Accès réseau (1+2) · Internet (3) · Transport (4) · Application (5+6+7) ; ≠ le protocole TCP"] ] },
       { titre: "Lire ipconfig : l'étage de la panne", fiche: "dhcp", lignes: [
         ["0.0.0.0 / « Média déconnecté »", "Physique : le lien est coupé, le Discover ne part même pas"],
         ["169.254.x.x /16 (APIPA)", "DHCP : le Discover part, personne ne répond → PC témoin d'abord"],
