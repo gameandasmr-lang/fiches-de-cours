@@ -215,6 +215,81 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 // Une fiche = un objet. Pour ajouter une leçon : ajouter un objet ici et republier.
 const FICHES = [
   {
+    id: "pare-feu-vpn", module: "1 · Réseau", chapitre: "1.13", partie: "A", niveau: "M", titre: "Redirection de port, pare-feu et VPN",
+    date: "10/12/2026",
+    regle: "Un service public (le site) s'expose par une redirection de port, et rien d'autre. Un service interne (compta, RDP, partages) n'est jamais exposé : on passe par le VPN, avec identifiants et MFA. Le pare-feu lit ses règles de haut en bas : la première qui correspond au paquet décide, puis il s'arrête ; la dernière ligne refuse tout le reste (refus par défaut). Il lit les en-têtes des couches 3 et 4 : IP, ports, protocole.",
+    probleme: "Karim, comptable de Cycles Garrigue, télétravaille : de chez lui, il vise l'IP publique du magasin, port 3389, pour joindre le serveur de compta (192.168.10.20, derrière le NAT). La box jette sa demande : une ligne de la table NAT n'existe que si la conversation a commencé de l'intérieur ; sans ligne, elle ne sait pas à quelle machine livrer. Le NAT protège donc un peu, mais ce n'est pas un pare-feu : il a été inventé pour économiser les adresses IPv4.",
+    analogie: "Ton analogie : la redirection, c'est une porte laissée ouverte où tout le monde peut frapper (mais elle ne donne que sur une seule pièce). Le VPN, c'est un tunnel chiffré qu'on voit passer, mais où l'on n'entre qu'avec un identifiant et la MFA. Le pare-feu, c'est un videur avec un carnet de règles : « les gens en costume, oui » ; pas sur la liste, pas d'entrée. Il juge sur ce qui se voit à l'entrée (d'où tu viens, quelle porte = IP et port), jamais sur ce que tu diras une fois dedans (la demande HTTP).",
+    figures: [{
+      legende: "Cycles Garrigue après la séance du 10/12 : une seule porte ouverte vers une seule machine (le site, 443), un tunnel pour les employés (Karim et la compta), et tout le reste refusé. C'est réduire la surface d'attaque.",
+      svg: `<svg viewBox="0 0 720 330" role="img" aria-label="Cycles Garrigue : le client passe par le port 443 redirigé vers le serveur web ; Karim passe par un tunnel VPN chiffré jusqu'au serveur de compta ; le robot qui tente 3389 ou 445 est refusé par le pare-feu.">
+  <defs><marker id="fl-pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+  <marker id="fl-pf-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="15" y="30" width="130" height="56" rx="8"/><rect x="15" y="135" width="130" height="56" rx="8"/><rect x="15" y="240" width="130" height="56" rx="8"/>
+    <rect x="300" y="25" width="120" height="280" rx="10" style="stroke:var(--accent)" stroke-width="2.4"/>
+    <rect x="565" y="30" width="145" height="56" rx="8"/><rect x="565" y="135" width="145" height="56" rx="8"/><rect x="565" y="240" width="145" height="56" rx="8" stroke-dasharray="5 4"/>
+    <line x1="147" y1="58" x2="563" y2="58" style="stroke:var(--accent)" stroke-width="2" marker-end="url(#fl-pf)"/>
+    <line x1="147" y1="163" x2="563" y2="163" stroke-width="7" opacity=".25"/>
+    <line x1="147" y1="163" x2="563" y2="163" stroke-dasharray="8 5" stroke-width="2" marker-end="url(#fl-pf-n)"/>
+    <line x1="147" y1="268" x2="292" y2="268" stroke-width="2" marker-end="url(#fl-pf-n)"/>
+  </g>
+  <g fill="currentColor" font-size="13" text-anchor="middle">
+    <text x="80" y="55" font-weight="600">Un client</text><text x="80" y="73" font-size="11" opacity=".75">n'importe qui</text>
+    <text x="80" y="160" font-weight="600">Karim</text><text x="80" y="178" font-size="11" opacity=".75">chez lui, au café</text>
+    <text x="80" y="265" font-weight="600">Un robot</text><text x="80" y="283" font-size="11" opacity=".75">scanne Internet</text>
+    <text x="360" y="300" font-size="12" font-weight="600" style="fill:var(--accent)">Box + pare-feu</text>
+    <text x="637" y="55" font-weight="600">Serveur web</text><text x="637" y="73" font-size="11" opacity=".75">le site · port 443</text>
+    <text x="637" y="160" font-weight="600">Serveur de compta</text><text x="637" y="178" font-size="11" opacity=".75">192.168.10.20 · RDP 3389</text>
+    <text x="637" y="265" font-weight="600">Tout le reste</text><text x="637" y="283" font-size="11" opacity=".75">PC, imprimante, 445…</text>
+    <text x="225" y="48" font-size="11" font-weight="600" style="fill:var(--accent)">443 : autorisé</text>
+    <text x="495" y="48" font-size="11" font-weight="600" style="fill:var(--accent)">redirection de port</text>
+    <text x="225" y="152" font-size="11" font-weight="600">tunnel VPN chiffré</text>
+    <text x="495" y="152" font-size="11" font-weight="600">identifiant + MFA</text>
+    <text x="225" y="258" font-size="11" font-weight="600">3389, 445… ?</text>
+    <text x="360" y="274" font-size="22" font-weight="700" style="fill:var(--accent)">✕</text>
+    <text x="495" y="258" font-size="11" opacity=".8">refus par défaut</text>
+  </g>
+</svg>`
+    }],
+    schema:
+`<span class="p">N°</span>  <span class="p">IP source</span>          <span class="p">IP destination</span>   <span class="p">Port</span>  <span class="p">Proto</span>  <span class="p">Action</span>
+1   toutes             serveur web      443   TCP    <span class="n">Autoriser</span> (le site, public)
+2   sous-réseau du VPN 192.168.10.20    3389  TCP    <span class="n">Autoriser</span> (Karim, une fois dans le VPN)
+3   toutes             toutes           tous  tous   <span class="n">Refuser</span>   (refus par défaut)
+
+<span class="p">Redirection</span>  un port de l'IP publique → une machine (IP privée + port) · pour un service public
+<span class="p">VPN</span>          tunnel chiffré · identifiants + MFA · le serveur VPN donne une IP privée · pour les employés
+<span class="p">Sans état</span>    chaque paquet jugé seul, règles fixes · rapide, « bête »
+<span class="p">Avec état</span>    règles pour les nouvelles connexions (SYN), puis il se souvient des conversations (comme la table NAT)`,
+    exemple:
+`<span class="p">L'espion du Wi-Fi du café VOIT</span> (l'en-tête extérieur, en clair)
+  IP de Karim → <span class="n">IP publique du serveur VPN du magasin</span> · port du VPN · l'heure, la quantité
+<span class="p">Il NE VOIT PAS</span> (le paquet chiffré, à l'intérieur)
+  192.168.10.20 · port 3389 · le contenu (la compta, les mots de passe)`,
+    exempleNote: "Le VPN, c'est encore de l'encapsulation : le paquet de Karim est chiffré, puis emballé dans un nouveau paquet dont l'en-tête reste lisible, sinon Internet ne saurait pas où le livrer.",
+    pieges: [
+      ["✏️ 10/12 · « La redirection de port donne accès au réseau local. »", "Un seul port vers une seule machine. C'est le VPN qui donne accès aux ressources internes."],
+      ["✏️ 10/12 · Couche 3 = trame et MAC, couche 4 = paquet et IP.", "Couche 3 = paquet = IP ; couche 4 = segment = ports ; couche 2 = trame = MAC (le pare-feu classique ne s'en sert pas pour décider)."],
+      ["✏️ 10/12 · RDP exposé est dangereux « car tout passe en clair ».", "RDP est chiffré. Le danger, c'est l'exposition : robots qui scannent, force brute, failles (BlueKeep, 2019), rançongiciels. Le « en clair », c'est Telnet (23). Réponse : VPN + MFA."],
+      ["✏️ 10/12 · « L'IP publique est une traduction de la passerelle par le NAT. »", "L'IP publique est donnée par le FAI au côté Internet de la box. La passerelle est l'IP privée de la box. Le NAT utilise l'IP publique, il ne la crée pas."],
+      ["✏️ 10/12 · Le pare-feu ne lit pas la suite « si la règle est trop stricte ».", "Dès qu'une règle correspond, elle décide et il s'arrête, stricte ou non. Dernière ligne : refus par défaut."],
+      ["✏️ 10/12 · Avec le VPN, l'attaquant « doit donner une IP privée ».", "C'est le serveur VPN qui donne l'IP privée, après l'authentification. L'obstacle pour l'attaquant, c'est l'identifiant et la MFA."],
+      ["✏️ 10/12 · « La demande HTTP contient les couches 3 et 4 », « HTTP en couche 6 ».", "L'inverse : HTTP (couche 7) est au centre du colis, emballé par les couches 4, 3 et 2. TLS, en couche 6, le chiffre."],
+      ["✏️ 10/12 · Pare-feu avec état = « bloquer tout le port 80 ».", "Il se souvient des conversations en cours (comme la table NAT) et jette un paquet qui n'appartient à aucune."],
+      ["✏️ 10/12 · « Avec le 443 ouvert, le pare-feu ne protège rien. »", "Il ferme tout le reste (autres ports, autres machines : 3389, 445…) : il réduit la surface d'attaque. Ce qui se dit une fois la porte franchie relève du serveur, d'un WAF, de la MFA : défense en profondeur."]
+    ],
+    enplus: "<p><b>WannaCry (12 mai 2017).</b> Le rançongiciel se propageait seul par le port 445 (SMB, le partage de fichiers Windows), grâce à une faille découverte par la NSA, volée puis publiée par les Shadow Brokers (avril 2017). Microsoft avait publié le correctif deux mois avant. Des centaines de milliers de machines touchées dans plus de 150 pays, dont des hôpitaux britanniques (environ 92 millions de livres de pertes). Le jeune chercheur Marcus Hutchins l'a stoppé en achetant un nom de domaine laissé dans le code. Attribué au groupe Lazarus (Corée du Nord) ; un Nord-Coréen inculpé aux États-Unis en 2018, jamais arrêté. La rançon n'a rapporté qu'environ 140 000 $. Leçon : pare-feu, mises à jour et séparation des zones, il faut les trois.</p><p><b>Aperçu, hors examen.</b> Un serveur exposé à Internet se range dans une DMZ, séparée du réseau interne par le pare-feu. Un WAF ou fail2ban lit la couche 7, là où le pare-feu classique ne voit pas une attaque par mot de passe.</p>",
+    questions: [
+      ["Le gérant veut que ses clients voient le site et que Karim ouvre la compta de chez lui. Quel outil pour chacun ?", "Le site : redirection du 443 (service public). Karim : VPN avec MFA (service interne, jamais exposé)."],
+      ["Mise en situation : un collègue a placé « tout refuser » en première ligne du pare-feu. Que se passe-t-il ?", "Plus rien ne passe, même le site : la première règle qui correspond décide, et elle correspond à tout."],
+      ["Pourquoi un pare-feu classique laisse-t-il passer 1 000 essais de mot de passe sur le 443 du site ?", "Il ne lit que les en-têtes des couches 3 et 4 (IP, ports). Le faux mot de passe est dans la demande HTTP, couche 7, au centre du colis (et chiffrée en HTTPS)."],
+      ["Sans état ou avec état : lequel jette un ACK qui n'appartient à aucune conversation ?", "Avec état : il se souvient des conversations. Le sans état juge chaque paquet seul et ne peut pas le savoir."],
+      ["Karim est au café avec son VPN : que voit l'espion, que ne voit-il pas ?", "Il voit que Karim parle au serveur VPN du magasin (IP, port du VPN, heure, volume). Il ne voit ni la machine visée, ni le port 3389, ni le contenu."]
+    ],
+    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → Extending Your Network, tâches 1 à 4 (10/12). Fiches liées : 1.9 (ce que lit chaque couche), 1.2 (le NAT et sa table), 1.12 (dépanner)."
+  },
+  {
     id: "encapsulation", module: "1 · Réseau", chapitre: "1.9", partie: "A", niveau: "M", titre: "Encapsulation, ports, TCP et UDP",
     date: "09/12/2026",
     regle: "À l'envoi, chaque couche colle son en-tête devant (de haut en bas) ; à la réception, chaque couche lit et retire son en-tête (de bas en haut), puis passe le reste. Chaque couche ne lit que son en-tête. Les colis, dans l'ordre : Données → Segment → Paquet → Trame → Bits (« Des Sardines Pour Tous Bien »). À la couche 4, TCP ouvre une connexion (SYN, SYN-ACK, ACK) et renvoie ce qui se perd ; UDP n'ouvre rien et ne renvoie rien.",
@@ -1819,6 +1894,7 @@ const PAR_COEUR = [
         ["80", "HTTP : le Web, en clair"],
         ["443", "HTTPS : le Web, chiffré"],
         ["3389", "✏️ 09/12 · RDP : le bureau à distance de Windows, sur TCP (exposé sur Internet = porte des rançongiciels → VPN)"],
+        ["445", "✏️ 10/12 · SMB : partage de fichiers et d'imprimantes Windows, TCP (jamais ouvert sur Internet : WannaCry, 2017)"],
         ["Port client (éphémère)", "✏️ 09/12 · Tiré au hasard par le PC (ex. 37806) ; vers le serveur : source = port client, destination = 443 ; au retour, on échange"] ] },
       { titre: "✏️ L'encapsulation et TCP", fiche: "encapsulation", lignes: [
         ["Les colis, dans l'ordre", "Données (7-5) → Segment (4) → Paquet (3) → Trame (2) → Bits (1) : « Des Sardines Pour Tous Bien »"],
@@ -1921,6 +1997,11 @@ const PAR_COEUR = [
         ["nslookup échoue, 8.8.8.8 répond", "Le DNS : le résolveur réglé (ligne DNS Servers) ; plan B : nslookup nom 8.8.8.8, puis on CORRIGE la case"],
         ["PC témoin", "Un voisin du même switch marche : tout ce qui est partagé marche ; la panne est sur le poste (PC, câble ou port du switch), à chercher par le bas"],
         ["Prouver une réparation", "Remonter tous les étages jusqu'au site ouvert par son NOM : un succès prouve la config, la route et le DNS d'un coup"] ] },
+      { titre: "✏️ Pare-feu et accès distant", fiche: "pare-feu-vpn", lignes: [
+        ["Public / interne", "Service public → redirection de port (443) ; service interne → VPN + MFA, jamais exposé"],
+        ["Le pare-feu", "Règles lues de haut en bas ; la 1re qui correspond décide ; dernière ligne = refus par défaut ; il lit les couches 3 et 4"],
+        ["Sans état / avec état", "Chaque paquet seul / se souvient des conversations (comme la table NAT)"]
+      ]},
       { titre: "Le modèle OSI (de 1 à 7)", fiche: "osi", lignes: [
         ["Pour Le Réseau, Tout Se Passe Automatiquement", "Physique, Liaison, Réseau, Transport, Session, Présentation, Application (de 1 à 7)"],
         ["1 Physique", "Faire passer les bits : câble, fibre, Wi-Fi"],
