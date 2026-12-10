@@ -199,6 +199,21 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 .pc-fiche { font-size: .85rem; color: var(--accent); text-decoration: none; justify-self: start; }
 .pc-fiche:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Tableaux à recopier (10/12/2026) : titre, contexte, tableau, exemple, piège */
+.tab-fiche { border: 1px solid var(--trait); border-radius: 12px; padding: 14px 16px; margin: 14px 0; background: var(--feuille); }
+.tab-fiche h4 { margin: 0 0 4px; font-family: var(--display); font-size: 1.08rem; color: var(--accent); }
+.tab-contexte { margin: 0 0 10px; color: var(--doux); }
+.tab-defile { overflow-x: auto; }
+.tab-fiche table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: .9rem; }
+.tab-fiche th, .tab-fiche td { border: 1px solid var(--trait); padding: 6px 8px; text-align: left; vertical-align: top; }
+.tab-fiche thead th { background: var(--accent-fond); }
+.tab-fiche tbody th { font-weight: 600; white-space: nowrap; }
+.tab-exemple, .tab-piege { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; }
+.tab-exemple { background: var(--ok-fond); }
+.tab-piege { background: var(--piege-fond); }
+.tab-exemple b, .tab-piege b { display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.tab-exemple b { color: var(--ok); } .tab-piege b { color: var(--piege); }
 </style>
 
 </head>
@@ -287,7 +302,7 @@ const FICHES = [
       ["Sans état ou avec état : lequel jette un ACK qui n'appartient à aucune conversation ?", "Avec état : il se souvient des conversations. Le sans état juge chaque paquet seul et ne peut pas le savoir."],
       ["Karim est au café avec son VPN : que voit l'espion, que ne voit-il pas ?", "Il voit que Karim parle au serveur VPN du magasin (IP, port du VPN, heure, volume). Il ne voit ni la machine visée, ni le port 3389, ni le contenu."]
     ],
-    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → Extending Your Network, tâches 1 à 4 (10/12). Fiches liées : 1.9 (ce que lit chaque couche), 1.2 (le NAT et sa table), 1.12 (dépanner)."
+    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → Extending Your Network, tâches 1 à 4 (10/12). Fiches liées : 1.9 (le tableau « Ce que lit chaque couche »), 1.2 (le NAT et sa table), 1.12 (dépanner)."
   },
   {
     id: "encapsulation", module: "1 · Réseau", chapitre: "1.9", partie: "A", niveau: "M", titre: "Encapsulation, ports, TCP et UDP",
@@ -365,6 +380,52 @@ const FICHES = [
   </g>
 </svg>`
     }],
+    tableaux: [
+          {
+                "titre": "Ce que lit chaque couche",
+                "contexte": "Quand Chrome envoie « GET / », chaque couche colle son en-tête autour du colis du dessus ; à l'arrivée, chaque en-tête n'est lu que par la même couche, de l'autre côté. Le tableau dit qui ouvre quoi : c'est ce qui décide quel appareil peut lire, ou filtrer, quelle information (un switch, un routeur, un pare-feu).",
+                "colonnes": [
+                      "Couche",
+                      "Le colis",
+                      "L'en-tête (ce qui est écrit dessus)",
+                      "Qui le lit"
+                ],
+                "lignes": [
+                      [
+                            "7 à 5 · Application",
+                            "données",
+                            "la demande HTTP (GET /, le nom du site)",
+                            "seulement le programme serveur (le serveur web), sur la machine d'arrivée"
+                      ],
+                      [
+                            "4 · Transport",
+                            "segment",
+                            "ports source et destination, numéro de séquence, ACK",
+                            "le noyau de la machine d'arrivée, qui livre au programme qui écoute sur ce port"
+                      ],
+                      [
+                            "3 · Réseau",
+                            "paquet",
+                            "IP source et destination",
+                            "chaque routeur du chemin (pour choisir la route), puis le noyau de la machine d'arrivée"
+                      ],
+                      [
+                            "2 · Liaison",
+                            "trame",
+                            "MAC source et destination, FCS à la fin",
+                            "chaque switch et la carte réseau du prochain saut ; la trame est refaite à chaque routeur"
+                      ],
+                      [
+                            "1 · Physique",
+                            "bits",
+                            "aucun",
+                            "personne : le câble ou le Wi-Fi transporte sans rien lire"
+                      ]
+                ],
+                "exemple": "Mon PC (192.168.1.59, port 37806) demande example.com, port 443 : le switch lit la MAC de destination ; la box (routeur) lit l'IP de destination pour choisir la route, et réécrit l'IP et le port source au NAT ; le noyau du serveur lit l'IP, puis le port 443 ; seul le serveur web lit « GET / ».",
+                "piege": "HTTP est au centre des emballages, le plus à l'intérieur : c'est le dernier lu à l'arrivée, et par un seul programme. Un routeur ne lit jamais le GET ; la carte réseau ne lit pas l'IP."
+          }
+    ],
     schema:
 `<span class="p">Colis</span>     <span class="p">Couche</span>  <span class="p">Écrit dessus</span>                          <span class="p">La question</span>
 <span class="n">Données</span>   7-5     la demande HTTP                       quoi ?
@@ -1108,6 +1169,52 @@ Passerelle partout :   PC0 → PC3   Reply TTL=127 (3/4)  <span class="n">← 1e
     }],
     probleme: "Sans méthode, on perd du temps, et surtout chaque essai au hasard change quelque chose : on peut créer une deuxième panne par-dessus la première, et si ça finit par marcher, on ne sait pas ce qui a réparé, donc on ne peut ni l'expliquer ni éviter que ça recommence. Avec un ordre fixe, chaque commande élimine une cause : on localise la panne au lieu de la deviner.",
     analogie: "Le téléphone. Tu veux joindre la boulangerie Dupont. Les renseignements te donnent le numéro, sans que tu aies appelé personne d'autre : nslookup. Tu fais sonner pour voir si quelqu'un décroche, sans rien commander : ping. Tu passes vraiment commande et tu reçois la baguette (ou « on n'en a plus ») : curl.",
+    tableaux: [
+          {
+                "titre": "L'échelle de ping",
+                "contexte": "Le ticket dit « Internet ne marche pas ». On monte les marches dans l'ordre, une commande par étage : la première marche qui échoue désigne l'étage en panne, et on ne touche à rien au-dessus. C'est le cœur du protocole de dépannage (après le post-it, la reproduction du symptôme, le physique et le témoin).",
+                "colonnes": [
+                      "Marche",
+                      "Commande (Windows)",
+                      "Si elle répond, ça prouve…",
+                      "Si elle échoue"
+                ],
+                "lignes": [
+                      [
+                            "0",
+                            "ipconfig /all",
+                            "ma machine a une IP, un masque, une passerelle et un DNS cohérents",
+                            "IP en 169.254.x.x (pas de DHCP), passerelle vide ou hors du bloc : la panne est sur le poste"
+                      ],
+                      [
+                            "1",
+                            "ping 192.168.1.254 (la passerelle)",
+                            "le réseau local marche jusqu'à la box",
+                            "câble, Wi-Fi, switch, masque ou passerelle faux : la panne est dans le réseau local"
+                      ],
+                      [
+                            "2",
+                            "ping 8.8.8.8",
+                            "la route vers Internet passe (la box et l'opérateur)",
+                            "la panne est après la passerelle : la box ou l'opérateur"
+                      ],
+                      [
+                            "3",
+                            "nslookup picard.fr",
+                            "le DNS traduit le nom en IP",
+                            "« impossible de trouver » ou délai dépassé : le DNS (la ligne DNS Servers de ipconfig /all)"
+                      ],
+                      [
+                            "4",
+                            "curl -I https://picard.fr",
+                            "le service répond (200, 301…)",
+                            "« Failed to connect … 443 » : le service ou un pare-feu ; un code 4xx ou 5xx : le site lui-même"
+                      ]
+                ],
+                "exemple": "Ticket « Karim n'a plus Internet » : ipconfig /all correct, ping de la passerelle OK, ping 8.8.8.8 OK, mais nslookup picard.fr donne « délai dépassé ». La panne est à la marche 3, le DNS : je regarde le résolveur réglé dans ipconfig /all, sans toucher au câble ni à la box.",
+                "piege": "Aux marches 1 et 2, une IP, jamais un nom : « ping google.com » mélange deux étages (le DNS et la route). L'adresse de la passerelle se lit dans ipconfig, elle ne se trouve jamais par le DNS."
+          }
+    ],
     schema:
 `<span class="p">RÈGLE N° 1</span> une commande = UN étage : pour tester la route, on pingue une IP, jamais un nom
 <span class="p">ipconfig</span>   <span class="n">ma machine</span> : adresse, masque, passerelle (IP configuration)
@@ -1425,6 +1532,123 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
   <text x="690" y="350" font-size="12" text-anchor="end" fill="currentColor">on dépanne du bas vers le haut : un étage cassé fait tomber tout ce qui est au-dessus</text>
 </svg>`
     }],
+    tableaux: [
+          {
+                "titre": "Le modèle OSI, avec sa couche TCP/IP",
+                "contexte": "Le plan commun pour dire où est une panne (« c'est la couche 3 »). Il se lit du bas (1) vers le haut (7), dans l'ordre du dépannage. La dernière colonne range les mêmes étages dans le modèle TCP/IP, celui qui tourne vraiment sur Internet.",
+                "colonnes": [
+                      "N°",
+                      "Couche OSI",
+                      "Son rôle",
+                      "Le colis",
+                      "Exemples",
+                      "Couche TCP/IP"
+                ],
+                "lignes": [
+                      [
+                            "7",
+                            "Application",
+                            "la demande du logiciel (quoi ?)",
+                            "données",
+                            "HTTP, DNS, mail",
+                            "Application"
+                      ],
+                      [
+                            "6",
+                            "Présentation",
+                            "traduire et chiffrer",
+                            "données",
+                            "TLS (le cadenas de HTTPS), UTF-8",
+                            "Application"
+                      ],
+                      [
+                            "5",
+                            "Session",
+                            "ouvrir, garder, fermer le dialogue",
+                            "données",
+                            "la session ouverte",
+                            "Application"
+                      ],
+                      [
+                            "4",
+                            "Transport",
+                            "le bon programme (port)",
+                            "segment",
+                            "TCP, UDP, ports 443 et 53",
+                            "Transport"
+                      ],
+                      [
+                            "3",
+                            "Réseau",
+                            "la bonne machine, d'un réseau à l'autre",
+                            "paquet",
+                            "IP, ICMP (ping), routeur",
+                            "Internet"
+                      ],
+                      [
+                            "2",
+                            "Liaison",
+                            "la bonne carte, sur ce tronçon",
+                            "trame",
+                            "MAC, switch, carte réseau, ARP",
+                            "Accès réseau"
+                      ],
+                      [
+                            "1",
+                            "Physique",
+                            "faire passer les bits",
+                            "bits",
+                            "câble Ethernet, fibre, Wi-Fi",
+                            "Accès réseau"
+                      ]
+                ],
+                "exemple": "Ticket « le logiciel de caisse ne joint plus le serveur » : voyant de la carte allumé (couche 1 OK), ping de la passerelle qui répond (2 et 3 OK), ping du serveur qui répond (3 OK), puis « connexion refusée sur le port 8443 » : panne de couche 4, Transport (même nom dans TCP/IP).",
+                "piege": "OSI est un modèle, pas un protocole. L'ARP se range en couche 2 (il ne passe jamais un routeur) ; ICMP, en couche 3."
+          },
+          {
+                "titre": "Le modèle TCP/IP en 4 couches",
+                "contexte": "Le modèle réellement utilisé par Internet : 4 couches au lieu de 7. On l'apprend à côté d'OSI, car les deux reviennent en entretien et dans les outils (Packet Tracer, Wireshark). Du bas vers le haut : « Avec Internet, Tout Arrive » (Accès réseau, Internet, Transport, Application).",
+                "colonnes": [
+                      "N°",
+                      "Couche TCP/IP",
+                      "Couches OSI regroupées",
+                      "Son rôle",
+                      "Protocoles (exemples)"
+                ],
+                "lignes": [
+                      [
+                            "4",
+                            "Application",
+                            "7 + 6 + 5",
+                            "ce que veut le logiciel",
+                            "HTTP, HTTPS (TLS), DNS, SSH, RDP"
+                      ],
+                      [
+                            "3",
+                            "Transport",
+                            "4",
+                            "le bon programme (port)",
+                            "TCP, UDP"
+                      ],
+                      [
+                            "2",
+                            "Internet",
+                            "3",
+                            "la bonne machine, d'un réseau à l'autre",
+                            "IP, ICMP"
+                      ],
+                      [
+                            "1",
+                            "Accès réseau",
+                            "2 + 1",
+                            "la bonne carte et le support",
+                            "Ethernet, Wi-Fi, ARP"
+                      ]
+                ],
+                "exemple": "J'ouvre https://picard.fr : la demande HTTP (Application) part dans TCP, port 443 (Transport), dans un paquet IP (Internet), dans une trame Ethernet ou Wi-Fi (Accès réseau). Un ping 8.8.8.8, lui, est de l'ICMP : couche Internet, soit la couche 3 Réseau d'OSI.",
+                "piege": "Les numéros ne coïncident pas : « couche 3 » tout court = la couche 3 d'OSI (Réseau) ; dans TCP/IP, la 3 est Transport. Toujours dire le nom. « ICMP » n'est pas un nom de couche, c'est un protocole de la couche Internet. Et le modèle TCP/IP n'est pas le protocole TCP."
+          }
+    ],
     schema:
 `<span class="p">7 Application</span>   la demande du logiciel        HTTP, DNS, mail
 <span class="p">6 Présentation</span>  traduire et chiffrer          TLS (le chiffrement de HTTPS), UTF-8
@@ -2479,6 +2703,16 @@ function pageRevision(r) {
   window.scrollTo(0, 0);
 }
 
+// Tableaux à recopier (demande d'Arnaud, 10/12/2026) : comme sur papier, chacun a un titre, un court contexte, puis un exemple et son piège.
+const tableauFiche = t => `<div class="tab-fiche">
+    <h4>${esc(t.titre)}</h4>
+    <p class="tab-contexte">${esc(t.contexte)}</p>
+    <div class="tab-defile"><table><thead><tr>${t.colonnes.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+      <tbody>${t.lignes.map(l => `<tr>${l.map((c, k) => k ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="tab-exemple"><b>Exemple</b>${esc(t.exemple)}</p>
+    ${t.piege ? `<p class="tab-piege"><b>Piège</b>${esc(t.piege)}</p>` : ""}
+  </div>`;
+
 function afficher() {
   const id = location.hash.slice(1);
   if (id === "par-coeur" || id.startsWith("par-coeur-")) { sommaire(id); pageParCoeur(id); return; }
@@ -2500,6 +2734,7 @@ function afficher() {
     <section><h3><span class="num">03</span>Le schéma</h3>
       ${(f.figures || []).map(g => `<figure>${g.photos ? `<div class="photos${g.bd ? " bd" : ""}">${g.photos.map(p => `<div class="photo"><img class="zoomable" tabindex="0" src="${p.img}" alt="${esc(p.alt)}" data-txt="${esc(p.titre + (p.texte ? " · " + p.texte : ""))}" loading="lazy"><b>${esc(p.titre)}</b>${p.texte ? `<span style="font-size:.88rem">${esc(p.texte)}</span>` : ""}<small>${esc(p.credit)}</small></div>`).join("")}</div>` : g.img ? `<img class="illus zoomable" tabindex="0" src="${g.img}" alt="${esc(g.alt)}" data-txt="${esc(g.legende)}" loading="lazy">` : `<div class="dessin zoomable" tabindex="0" data-txt="${esc(g.legende)}">${g.svg}</div>`}<figcaption>${esc(g.legende)}</figcaption></figure>`).join("")}
       <pre>${f.schema}</pre></section>
+    ${f.tableaux ? `<section><h3><span class="num">03 bis</span>Les tableaux à recopier</h3>${f.tableaux.map(tableauFiche).join("")}</section>` : ""}
     <section><h3><span class="num">04</span>Testé dans mon terminal</h3><pre>${f.exemple}</pre><p>${f.exempleNote}</p></section>
     <section><h3><span class="num">05</span>Les pièges</h3>
       <ul class="pieges">${f.pieges.map(([t, d]) => `<li><b>${esc(t)}</b> ${esc(d)}</li>`).join("")}</ul>
