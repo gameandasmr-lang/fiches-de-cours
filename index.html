@@ -126,6 +126,16 @@ pre .p { color: #8ea6ff; }
 .pieges li b { color: var(--piege); }
 .pieges.essentiels li { background: var(--accent-fond, transparent); border-left-color: var(--accent); }
 .pieges.essentiels li b { color: var(--accent); }
+/* Pièges dépliables (11/12/2026, demande d'Arnaud : pages trop longues). Fermé = le piège seul ; on essaie de dire la correction, puis on ouvre. */
+.pieges-outils { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
+.pieges-outils button { font: 600 .78rem var(--texte); color: var(--piege); background: none; border: 1px solid var(--piege); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.pieges-outils button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pieges li.pli { padding: 0; }
+.pieges li.pli details { border: none; background: none; border-radius: 0; }
+.pieges li.pli summary { padding: 10px 14px; font-weight: 600; color: var(--piege); }
+.pieges li.pli summary::before { color: var(--piege); }
+.pieges li.pli .correction { padding: 0 14px 12px 36px; color: var(--encre); }
+.pieges li.pli .correction::before { content: "Correction"; display: block; font: 600 .7rem var(--texte); text-transform: uppercase; letter-spacing: .1em; color: var(--ok); margin-bottom: 4px; }
 .jourj { display: grid; gap: 8px; padding-left: 22px; margin: 0; }
 
 .enplus { border: 1px dashed var(--trait); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; background: var(--feuille); }
@@ -2570,6 +2580,16 @@ const ordreChapitre = (a, b) => {
 const titreNum = f => (f.chapitre ? f.chapitre + " · " : "") + f.titre;
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Une liste de pièges : chaque piège se déplie (titre = le piège, dedans = la correction), avec un bouton « tout déplier ».
+const listePieges = arr => `<div class="pieges-outils"><button type="button" class="pieges-tout">Tout déplier (${arr.length})</button></div><ul class="pieges">${arr.map(([t, d]) => `<li class="pli"><details><summary>${esc(t)}</summary><div class="correction">${esc(d)}</div></details></li>`).join("")}</ul>`;
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button.pieges-tout");
+  if (!b) return;
+  const tous = b.closest(".pieges-outils").nextElementSibling.querySelectorAll("details");
+  const ouvrir = [...tous].some(d => !d.open);
+  tous.forEach(d => { d.open = ouvrir; });
+  b.textContent = (ouvrir ? "Tout replier" : "Tout déplier") + ` (${tous.length})`;
+});
 
 const nbPoints = m => m.themes.reduce((s, t) => s + t.lignes.length, 0);
 const cur = (id, actif) => id === actif ? ' aria-current="page"' : "";
@@ -2642,7 +2662,7 @@ function blocModule(m, seul) {
           <dl>${t.lignes.map(([k, v]) => `<div class="pc-ligne"><dt>${esc(k)}</dt><dd><button type="button" class="pc-rep" aria-label="Voir la réponse">${esc(v)}</button></dd></div>`).join("")}</dl>
           ${fiche ? `<a class="pc-fiche" href="#${fiche.id}">Fiche ${esc(titreNum(fiche))} →</a>` : ""}</article>`;
       }).join("")}</div>
-      ${m.pieges && m.pieges.length ? `<section><h3>Tes pièges sur ce module</h3><ul class="pieges">${m.pieges.map(([t, d]) => `<li><b>${esc(t)}</b> ${esc(d)}</li>`).join("")}</ul></section>` : ""}
+      ${m.pieges && m.pieges.length ? `<section><h3>Tes pièges sur ce module</h3>${listePieges(m.pieges)}</section>` : ""}
     </section>`;
 }
 
@@ -2693,7 +2713,7 @@ function pageRevision(r) {
     <section><h3><span class="num">01</span>Ce que je veux t'entendre dire sans hésiter</h3>
       <ul class="pieges essentiels">${r.essentiels.map(([t, d]) => `<li><b>${esc(t)}.</b> ${esc(d)}</li>`).join("")}</ul></section>
     <section><h3><span class="num">02</span>Tes pièges à toi</h3>
-      <ul class="pieges">${r.pieges.map(([t, d]) => `<li><b>${esc(t)}</b> ${esc(d)}</li>`).join("")}</ul></section>
+      ${listePieges(r.pieges)}</section>
     <section><h3><span class="num">03</span>Le jour J</h3>
       <ol class="jourj">${r.jourJ.map(t => `<li>${esc(t)}</li>`).join("")}</ol></section>
     <section><h3><span class="num">04</span>Quatre questions pour vérifier</h3>
@@ -2737,7 +2757,8 @@ function afficher() {
     ${f.tableaux ? `<section><h3><span class="num">03 bis</span>Les tableaux à recopier</h3>${f.tableaux.map(tableauFiche).join("")}</section>` : ""}
     <section><h3><span class="num">04</span>Testé dans mon terminal</h3><pre>${f.exemple}</pre><p>${f.exempleNote}</p></section>
     <section><h3><span class="num">05</span>Les pièges</h3>
-      <ul class="pieges">${f.pieges.map(([t, d]) => `<li><b>${esc(t)}</b> ${esc(d)}</li>`).join("")}</ul>
+      <p style="color:var(--doux)">Lis le piège, dis la correction à voix haute, puis ouvre pour vérifier.</p>
+      ${listePieges(f.pieges)}
     </section>
     ${f.enplus ? `<aside class="enplus"><h4>Pour aller plus loin (vu en séance)</h4>${f.enplus}</aside>` : ""}
     <section><h3><span class="num">06</span>Teste-toi</h3>
