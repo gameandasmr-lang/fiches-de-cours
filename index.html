@@ -293,7 +293,23 @@ const FICHES = [
 <span class="p">Il NE VOIT PAS</span> (le paquet chiffré, à l'intérieur)
   192.168.10.20 · port 3389 · le contenu (la compta, les mots de passe)`,
     exempleNote: "Le VPN, c'est encore de l'encapsulation : le paquet de Karim est chiffré, puis emballé dans un nouveau paquet dont l'en-tête reste lisible, sinon Internet ne saurait pas où le livrer.",
+    tableaux: [
+      { titre: "Lire une règle d'ACL (Cisco)", contexte: "Une ACL (Access Control List, liste de contrôle d'accès) est une liste de règles posée sur UN port d'un routeur, dans UN sens (in ou out). Le routeur la lit de haut en bas, s'arrête à la première règle qui correspond au paquet ; à la fin, une règle invisible refuse tout. Mission F du 11/12 (Cycles Garrigue).",
+        colonnes: ["Mot", "Sens", "Dans « deny ip any host 192.168.40.130 »"],
+        lignes: [["deny / permit", "refuser / autoriser", "deny"], ["ip", "quel trafic : tout le trafic IP (ping, web, tout)", "ip"], ["1er élément", "la source : qui envoie", "any = n'importe qui"], ["2e élément", "la destination : vers qui", "host 192.168.40.130 = cette machine précise"], ["tcp … eq 443", "filtrer aussi le port (couche 4)", "permit tcp host 192.168.40.10 host 192.168.40.130 eq 443 : Karim, seulement en HTTPS"]],
+        exemple: "Traduction : « refuser tout le trafic IP, de n'importe qui, vers le serveur de compta », pour ce qui entre par le port de l'atelier.",
+        piege: "any = n'importe lequel, pas « aucun » (faux ami). Et l'ordre compte : une exception placée sous un refus général ne sert jamais." },
+      { titre: "Dépanner une ACL : la méthode", contexte: "Ticket type : « X n'accède plus à un serveur depuis l'intervention d'un prestataire sur le routeur ». Chaque marche prouve une seule chose.",
+        colonnes: ["Étape", "Action", "Ce que ça prouve"],
+        lignes: [["1", "ping la passerelle", "le réseau local fonctionne"], ["2", "ping une autre machine du réseau du serveur", "le routage fonctionne"], ["3", "ping le serveur", "la marche qui échoue"], ["4", "lire qui répond : « Reply from <passerelle>: Destination host unreachable »", "le routeur refuse volontairement (ICMP administratively prohibited)"], ["5", "Simulation → OSI Model → In Layers, couche 3 ; show access-lists", "la règle exacte ; une ligne dont le compteur reste à 0 est masquée"], ["6", "insérer la bonne règle au-dessus avec un numéro libre (5), puis retirer l'ancienne", "changement minimal, le serveur n'est jamais ouvert"], ["7", "show access-lists, puis un ping qui doit passer et un ping qui doit rester bloqué", "la réparation marche ET la protection tient"]],
+        exemple: "11/12 : 10 deny ip any host .130 ; 20 permit ip host .10 host .130 ; 30 permit ip any any. Karim tombe dans la ligne 10 : la 20 (compteur vide) n'est jamais lue. Réparation : 5 permit ip host .10 host .130.",
+        piege: "Un doublon est ignoré sans aucun message : taper la règle 5 alors que la ligne 20 identique existe ne fait rien. Toujours relire avec show access-lists." }
+    ],
     pieges: [
+      ["✏️ 11/12 · « any » traduit par « aucune ».", "any = n'importe lequel (faux ami). permit ip any any = autoriser tout le trafic IP, de n'importe qui vers n'importe où."],
+      ["✏️ 11/12 · « Il faut inverser les lignes 10 et 20. »", "On ne déplace pas une règle en échangeant les numéros : supprimer la 10, même quelques secondes, ouvrirait le serveur à tout l'atelier. On insère la bonne règle au-dessus avec un numéro libre (les trous de 10 en 10), puis on retire l'ancienne, et on vérifie (un doublon est ignoré sans message)."],
+      ["✏️ 11/12 · « L'ACL ne concerne que le trafic entrant. »", "Elle filtre ce qui entre (in) ou sort (out) par UN port précis. Les réponses du serveur entraient par Gi0/1 (sans ACL) et sortaient par Gi0/0 : l'ACL « in » de Gi0/0 ne les a jamais vues."],
+      ["✏️ 11/12 · Un ping prédit à +1 sur le compteur.", "ping envoie 4 Echo Request, et une ACL compte des paquets : +4."],
       ["✏️ 10/12 · « La redirection de port donne accès au réseau local. »", "Un seul port vers une seule machine. C'est le VPN qui donne accès aux ressources internes."],
       ["✏️ 10/12 · Couche 3 = trame et MAC, couche 4 = paquet et IP.", "Couche 3 = paquet = IP ; couche 4 = segment = ports ; couche 2 = trame = MAC (le pare-feu classique ne s'en sert pas pour décider)."],
       ["✏️ 10/12 · RDP exposé est dangereux « car tout passe en clair ».", "RDP est chiffré. Le danger, c'est l'exposition : robots qui scannent, force brute, failles (BlueKeep, 2019), rançongiciels. Le « en clair », c'est Telnet (23). Réponse : VPN + MFA."],
@@ -306,6 +322,8 @@ const FICHES = [
     ],
     enplus: "<p><b>WannaCry (12 mai 2017).</b> Le rançongiciel se propageait seul par le port 445 (SMB, le partage de fichiers Windows), grâce à une faille découverte par la NSA, volée puis publiée par les Shadow Brokers (avril 2017). Microsoft avait publié le correctif deux mois avant. Des centaines de milliers de machines touchées dans plus de 150 pays, dont des hôpitaux britanniques (environ 92 millions de livres de pertes). Le jeune chercheur Marcus Hutchins l'a stoppé en achetant un nom de domaine laissé dans le code. Attribué au groupe Lazarus (Corée du Nord) ; un Nord-Coréen inculpé aux États-Unis en 2018, jamais arrêté. La rançon n'a rapporté qu'environ 140 000 $. Leçon : pare-feu, mises à jour et séparation des zones, il faut les trois.</p><p><b>Aperçu, hors examen.</b> Un serveur exposé à Internet se range dans une DMZ, séparée du réseau interne par le pare-feu. Un WAF ou fail2ban lit la couche 7, là où le pare-feu classique ne voit pas une attaque par mot de passe.</p>",
     questions: [
+      ["Karim reçoit « Reply from 192.168.40.1: Destination host unreachable » en pingant le serveur. Qui répond, et qu'est-ce que ça prouve ?", "La passerelle (R1), pas le serveur : c'est un message ICMP d'erreur. Le routeur a refusé de livrer (administratively prohibited = une règle d'ACL), le paquet n'a jamais atteint le serveur."],
+      ["Dans show access-lists, la ligne qui autorise Karim n'a aucun compteur. Qu'en conclus-tu ?", "Elle n'a jamais servi : elle est masquée par une règle placée au-dessus qui attrape déjà ses paquets (première règle qui correspond)."],
       ["Le gérant veut que ses clients voient le site et que Karim ouvre la compta de chez lui. Quel outil pour chacun ?", "Le site : redirection du 443 (service public). Karim : VPN avec MFA (service interne, jamais exposé)."],
       ["Mise en situation : un collègue a placé « tout refuser » en première ligne du pare-feu. Que se passe-t-il ?", "Plus rien ne passe, même le site : la première règle qui correspond décide, et elle correspond à tout."],
       ["Pourquoi un pare-feu classique laisse-t-il passer 1 000 essais de mot de passe sur le 443 du site ?", "Il ne lit que les en-têtes des couches 3 et 4 (IP, ports). Le faux mot de passe est dans la demande HTTP, couche 7, au centre du colis (et chiffrée en HTTPS)."],
@@ -456,6 +474,9 @@ ESTAB   192.168.1.59:<span class="n">37810</span>       x.x.x.x:<span class="n">
 <span class="n">-t = TCP · -n = en chiffres · ESTAB = poignée de main finie, conversation en cours</span>`,
     exempleNote: "Dans Packet Tracer (09/12), « Outbound PDU Details » montre les en-têtes du dehors vers le dedans : Ethernet, IP, TCP, puis HTTP. C'est l'encapsulation vue de l'extérieur. Packet Tracer simplifie HTTP (pas de ligne de statut affichée) : chaque outil montre sa partie (Chrome = la couche 7, Packet Tracer = le trajet et les emballages, Wireshark = les deux).",
     pieges: [
+      ["✏️ 11/12 · « La couche Internet ajoute l'IP de la passerelle dans l'en-tête » (vidéo Cookie connecté).", "Faux : l'en-tête IP n'a que l'IP source et l'IP de destination finale. La passerelle n'apparaît qu'en MAC, dans la trame (trouvée par ARP). Le paquet dit où on va au final, la trame à qui on le donne maintenant."],
+      ["✏️ 11/12 · Switch neuf : « la trame part par diffusion ».", "Inondation (flooding) : la trame est pour UNE MAC, mais le switch ne sait pas où elle est. Diffusion (broadcast) : c'est le PC qui écrit à tous (MAC FFFF.FFFF.FFFF)."],
+      ["✏️ 11/12 · « Le switch apprend l'IP et la MAC de la source. »", "Un switch de couche 2 ne lit que la trame : il apprend la MAC source + le port d'arrivée (MAC ↔ port). Jamais l'IP."],
       ["✏️ 09/12 · 3ᵉ message de la poignée de main = « SYN » (3 fois).", "ACK, envoyé par le PC : il accuse réception du SYN-ACK du serveur."],
       ["✏️ 09/12 · « Le serveur ne répond pas au ping » pour un SYN sans réponse.", "Dire : la connexion TCP ne s'établit pas. Le ping est un outil qui utilise ICMP (couche 3) : ni segment, ni port, ni poignée de main."],
       ["✏️ 09/12 · « La couche 2 lit l'IP. »", "La carte réseau (couche 2) lit la MAC de destination (et le FCS) ; c'est le noyau (couche 3) qui lit l'IP. Chaque couche ne lit que son en-tête."],
@@ -1677,6 +1698,11 @@ ping du serveur 10.20.0.5 : répond        → couche 3 OK jusqu'au serveur
 Sur le serveur : netstat -an | findstr ":8443"   → aucune ligne LISTENING = le service est arrêté`,
     exempleNote: "Aperçu hors examen : « connexion refusée » (un RST) veut dire que le serveur répond mais que rien n'écoute ; un pare-feu qui jette, lui, ne répond rien (silence, délai dépassé). Dans les deux cas, le SYN part et le SYN-ACK ne revient pas.",
     pieges: [
+      ["✏️ 11/12 · « TCP/IP est une simplification d'OSI » ; « OSI n'est plus utilisé ».", "TCP/IP est né avant (années 1970, ARPANET le 1er janvier 1983) ; OSI est publié en 1984 : deux modèles différents qu'on compare. TCP/IP fait le travail dans les machines ; OSI reste le vocabulaire du métier (« couche 2 », « pare-feu de couche 7 »)."],
+      ["✏️ 11/12 · La couche Session (5) rangée avec le Transport.", "Seuls les deux bouts sont regroupés : 1 + 2 = Accès réseau, 5 + 6 + 7 = Application. Le milieu ne bouge pas : 3 = Internet, 4 = Transport."],
+      ["✏️ 11/12 · « Pourquoi ARP serait dans la couche Internet s'il ne sort jamais du réseau ? »", "Couche Internet = la couche des IP, sur un réseau local aussi ; ce n'est pas le réseau Internet. ARP part d'une IP pour trouver une MAC : il est à cheval sur 2 et 3."],
+      ["✏️ 11/12 · « Le ping est un message » (vidéo : « un protocole de la couche Application »).", "ping est une COMMANDE ; elle envoie des messages (Echo Request) du protocole ICMP, rangé dans la couche Internet, sans port."],
+      ["✏️ 11/12 · « Couche 4 » : de quel modèle ?", "Dans le métier, les numéros sont ceux d'OSI (couche 4 = Transport : le pare-feu regarde les ports). Pour TCP/IP, on dit les noms."],
       ["✏️ 08/12 · « OSI est un protocole. »", "OSI est un modèle (un cadre de référence). Les protocoles sont les vraies règles qu'on range dans ses étages : IP, TCP, HTTP, DNS."],
       ["✏️ 08/12 · Couche 6 = « comment ça s'affiche pour l'utilisateur ».", "La 6 traduit et chiffre (format commun, TLS). La 7 porte la demande du logiciel (HTTP, DNS). 6 = sous quelle forme et sous cadenas ; 7 = qu'est-ce qu'on demande."],
       ["✏️ 08/12 · Couche 4 = « la façon dont les paquets naviguent ».", "Naviguer d'un réseau à l'autre, c'est la couche 3 (IP, routage). La 4 livre au bon programme grâce au port. 3 = la bonne machine ; 4 = le bon programme."],
@@ -2234,7 +2260,10 @@ const PAR_COEUR = [
       { titre: "✏️ Pare-feu et accès distant", fiche: "pare-feu-vpn", lignes: [
         ["Public / interne", "Service public → redirection de port (443) ; service interne → VPN + MFA, jamais exposé"],
         ["Le pare-feu", "Règles lues de haut en bas ; la 1re qui correspond décide ; dernière ligne = refus par défaut ; il lit les couches 3 et 4"],
-        ["Sans état / avec état", "Chaque paquet seul / se souvient des conversations (comme la table NAT)"]
+        ["Sans état / avec état", "Chaque paquet seul / se souvient des conversations (comme la table NAT)"],
+        ["✏️ ACL : la lecture", "De haut en bas, la 1re qui correspond décide ; any = n'importe lequel ; host = une machine ; un port + un sens (in / out)"],
+        ["✏️ ACL : la réparation", "Insérer au-dessus avec un numéro libre, retirer l'ancienne, show access-lists, prouver dans les deux sens"],
+        ["✏️ Les 4 couches TCP/IP", "Accès réseau (1 + 2), Internet (3), Transport (4), Application (5 + 6 + 7) : Avec Internet, Tout Arrive"]
       ]},
       { titre: "Le modèle OSI (de 1 à 7)", fiche: "osi", lignes: [
         ["Pour Le Réseau, Tout Se Passe Automatiquement", "Physique, Liaison, Réseau, Transport, Session, Présentation, Application (de 1 à 7)"],
