@@ -2160,6 +2160,13 @@ const PAR_COEUR = [
         ["172.16 → 172.31", "Privée, seulement de 16 à 31 (ex. 172.20.5.5). Piège : 172.40.1.1 est publique"],
         ["192.168.x.x", "Privée : celle de ta box (ex. 192.168.1.94)"],
         ["Tout le reste", "Public : 8.8.8.8 (DNS de Google), 51.91.60.233 (picard.fr), 192.212.x.x…"] ] },
+      { titre: "Je tape https://picard.fr : l'ordre des 6 étapes", fiche: "http", lignes: [
+        ["1 · DHCP", "IP, masque, passerelle, serveur DNS"],
+        ["2 · ARP", "la MAC de la passerelle"],
+        ["3 · DNS", "l'IP de picard.fr"],
+        ["4 · TCP", "SYN → SYN-ACK → ACK, port 443"],
+        ["5 · TLS", "le chiffrement, AVANT toute requête"],
+        ["6 · HTTP", "GET / → 200 OK (le HTML) ou 301 (redirection permanente)"] ] },
       { titre: "Les ports à connaître", fiche: "dns", lignes: [
         ["20-21", "FTP : transférer des fichiers (l'ancien outil, en clair)"],
         ["22", "SSH : se connecter au terminal d'une autre machine, en chiffré (Tatu Ylönen, 1995 : il a pris le 22, juste avant Telnet qu'il remplace)"],
