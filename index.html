@@ -811,6 +811,10 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
       ["✏️ 12/12 · DHCP : « IP, DNS, passerelle et adresse du serveur DHCP ».","Les 4 réglages : IP, MASQUE, passerelle, DNS. Sans le masque, le PC ne sait pas s'il doit passer par la passerelle."],
       ["✏️ 12/12 · « JavaScript ne tourne que dans un navigateur. »","Dans une page web, oui (chez l'internaute). Mais Node.js (2009) l'exécute hors du navigateur, sur un PC ou un serveur, comme un script Python. Et Java ≠ JavaScript."],
       ["✏️ 12/12 · Couche 6 d'OSI oubliée (« le P »).","Présentation : sous quelle forme on présente les données (format, encodage, compression, chiffrement). Dans TCP/IP, elle est rangée dans Application avec 5 et 7."],
+      ["✏️ 13/12 · « 403, la page a été redirigée. »","403 = la page existe mais c'est interdit. Le 3 de 403 ne compte pas : seul le premier chiffre (4 = client) donne la famille. Redirection = 3xx (301)."],
+      ["✏️ 13/12 · « 404, le nom de domaine n'existe pas. »","Le domaine existe : le serveur a répondu. C'est le chemin (/admim) qui manque. Domaine inexistant = aucun code (le DNS échoue, 000 dans curl, « site inaccessible » dans Chrome)."],
+      ["✏️ 13/12 · « 410 = il faut s'identifier. »","S'identifier = 401. 410 = supprimé pour toujours. 401 « qui es-tu ? » ≠ 403 « je sais qui tu es, c'est non »."],
+      ["✏️ 13/12 · « Java est le langage, JavaScript le code qui s'exécute. »","Ce sont deux langages différents ; même nom par marketing (Netscape, 1995). JavaScript : navigateur ou Node.js. Java : une machine (JVM), Android, Minecraft Java."],
       ["« 404 = le serveur n'a pas répondu. »", "Il a bien répondu : « introuvable ». C'est une erreur de la requête (4xx). « Refusé », c'est 403."],
       ["« HTTP, c'est la requête. »", "Ce sont les règles de toute la conversation, la requête et la réponse. Le « 200 OK » est lui-même du HTTP."],
       ["« Le HTML est du code que le navigateur exécute. »", "Il décrit la page, comme un .tscn dans Godot. Ce qui s'exécute, c'est le JS (le .gd). Test : sans script.js, la page s'affiche quand même, seul le bouton ne fait plus rien."],
@@ -831,7 +835,12 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
         colonnes: ["Étape", "Protocole", "Ce qu'elle apporte", "Pourquoi la suivante en a besoin"],
         lignes: [["1", "DHCP", "IP, masque, passerelle, serveur DNS", "sans IP ni masque, le PC ne peut ni envoyer ni savoir si la destination est dans son réseau"], ["2", "ARP", "la MAC de la passerelle", "le serveur DNS est hors du réseau local : la trame part vers la passerelle (ARP ne sort jamais du domaine de diffusion)"], ["3", "DNS", "l'IP de picard.fr, donnée par le serveur DNS", "on n'envoie pas un paquet à un nom, seulement à une IP"], ["4", "TCP", "la connexion : SYN → SYN-ACK → ACK, port 443", "TLS a besoin d'une connexion déjà ouverte"], ["5", "TLS", "le chiffrement (le S de HTTPS)", "rien de privé ne part avant : page demandée, cookies, mot de passe"], ["6", "HTTP", "GET / → 200 OK (le HTML), ou 301 (redirection permanente)", "Chrome lit le HTML, puis demande le CSS, le JS et les images par d'autres GET"]],
         exemple: "Si Karim tape http://picard.fr (sans s) : le serveur répond 301 avec la nouvelle adresse en HTTPS, Chrome la suit et refait TCP et TLS sur le port 443.",
-        piege: "Connexion = TCP, requête = HTTP. Et TLS se place entre les deux, jamais après le GET." }
+        piege: "Connexion = TCP, requête = HTTP. Et TLS se place entre les deux, jamais après le GET." },
+      { titre: "Les codes HTTP vus en vrai avec curl", contexte: "✏️ Séance 34 (13/12). Six adresses testées dans le terminal avec curl -s -o /dev/null -w \"%{http_code}\" <adresse>, qui affiche seulement le code de réponse. Prédiction écrite d'abord, puis le test. Sert à l'E4 et au dépannage réel : le code dit de quel côté chercher.",
+        colonnes: ["Adresse testée", "Code", "Pourquoi"],
+        lignes: [["http://picard.fr", "301", "redirection permanente vers https : sans TLS, cookies et mot de passe passeraient en clair"], ["https://www.picard.fr", "200", "la page existe, tout va bien"], ["fr.wikipedia.org/wiki/Page_qui_nexiste_pas_123", "404", "le serveur répond, mais ce chemin n'existe pas"], ["httpbin.org/status/403", "403", "site de test qui renvoie le code demandé"], ["www.picrad.fr (faute de frappe)", "000", "le DNS ne trouve pas le nom : ni TCP, ni HTTP, donc aucun code"], ["www.picard.fr/admin", "410", "4xx inconnu, deviné par la règle : Picard répond 410 à toute page inconnue, pour ne rien révéler"]],
+        exemple: "La comptable voit 500 sur le logiciel de facturation en ligne : elle n'y est pour rien (5 = serveur). SaaS : page de statut de l'éditeur, puis ticket au support. Serveur interne : /var/log et systemctl status. Prévenir les autres utilisateurs.",
+        piege: "Seul le premier chiffre compte : 403 n'est pas une redirection. Et pas de réponse du serveur = pas de code du tout." }
     ],
     questions: [
       ["Explique à un collègue de Picard la différence entre HTTP et HTML, avec le planogramme.",
@@ -842,6 +851,8 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
        "Faux. HTTPS chiffre le trajet, mais le HTML arrive en clair dans le navigateur du visiteur, qui peut lire tout le code source."],
       ["✏️ Donne les messages entre l'ouverture de la connexion et la page, avec qui les envoie.",
        "SYN (le PC : tu m'entends ?), SYN-ACK (le serveur : oui, et toi ?), ACK (le PC : oui), puis GET / (le PC), puis 200 OK + le HTML (le serveur). À la fin, FIN pour fermer."],
+      ["✏️ Karim tape picard.fr/admin et reçoit 403 ; son collègue tape picard.fr/admim et reçoit 404 ; un troisième tape picrad.fr. Que se passe-t-il pour chacun ?",
+       "403 : la page existe, le serveur sait qui il est, mais c'est interdit. 404 : le serveur répond, mais ce chemin n'existe pas chez lui. picrad.fr : le DNS ne trouve pas le nom, donc ni connexion TCP ni code HTTP (« site inaccessible »)."],
       ["Piège : un serveur répond 500. C'est la faute de qui ? Et pour un 403 ?",
        "500 : la faute du serveur (5xx = il a planté). 403 : la requête est refusée, l'accès est interdit (4xx = côté client)."]
     ],
@@ -2134,7 +2145,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "09/12/2026",
+    module: "1 · Réseau", maj: "13/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -2250,9 +2261,13 @@ const PAR_COEUR = [
       { titre: "Les codes HTTP", fiche: "http", lignes: [
         ["200", "La demande a réussi : voici la page"],
         ["301 (3xx)", "Redirection : c'est ailleurs, à l'adresse de la ligne location: (ex. http://picard.fr → https://www.picard.fr)"],
-        ["403", "La page existe, mais c'est interdit"],
-        ["404", "Rien à cette adresse"],
-        ["500", "Le serveur a planté en préparant la réponse"] ] },
+        ["Règle", "✏️ Seul le PREMIER chiffre donne la famille : 2 succès, 3 redirection, 4 = toi (client), 5 = lui (serveur)"],
+        ["401", "✏️ Identifie-toi d'abord (le serveur ne sait pas qui tu es)"],
+        ["403", "La page existe, mais c'est interdit (il sait qui tu es : c'est non). Jamais une redirection"],
+        ["404", "Rien à cette adresse : le domaine existe, c'est le CHEMIN qui manque"],
+        ["410", "✏️ Supprimé pour toujours (Picard le renvoie pour toute page inconnue)"],
+        ["500", "Le serveur a planté en préparant la réponse"],
+        ["000 (curl)", "✏️ Pas un code HTTP : aucune réponse (ex. faute de frappe dans le domaine, le DNS échoue)"] ] },
       { titre: "L'ordre d'une requête HTTPS", fiche: "http", lignes: [
         ["1 · DNS", "Donne l'adresse IP, et rien d'autre (pas de port)"],
         ["2 · Port 443", "Le PC se connecte (au restaurant : s'asseoir)"],
