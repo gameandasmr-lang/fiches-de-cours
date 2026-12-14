@@ -240,6 +240,66 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 // Une fiche = un objet. Pour ajouter une leçon : ajouter un objet ici et republier.
 const FICHES = [
   {
+    id: "wireshark", module: "7 · Outils", chapitre: "7.1", partie: "A", niveau: "C", titre: "Wireshark : voir les couches en vrai",
+    date: "14/12/2026",
+    regle: "Wireshark copie chaque trame qui passe par la carte réseau et l'affiche couche par couche, sans la modifier ni la bloquer. Avec HTTPS, il voit l'enveloppe (MAC, IP, ports, poignée de main, nom du site), jamais le contenu (requête, URL précise, cookies, code de statut, page).",
+    figures: [{
+      legende: "Ma première capture, ouverte dans Wireshark, avec ses 6 zones (mes adresses sont floutées). Le geste de base : filtrer (2), choisir une ligne (3), la déplier couche par couche (4).",
+      photos: [
+        { img: "images/wireshark-interface.png", titre: "L'interface de Wireshark", texte: "1 menus et boutons · 2 barre de filtre (verte = filtre valide) · 3 liste des paquets, une ligne = une trame · 4 détail de la ligne choisie, couche par couche (Frame = 1, Ethernet II = 2, Internet Protocol = 3, UDP ou TCP = 4, puis l'application) · 5 octets bruts · 6 nombre de paquets capturés et affichés.", credit: "Capture d'écran annotée", alt: "Fenêtre de Wireshark avec un filtre DNS, trois lignes de requête et de réponse DNS, et six zones encadrées et numérotées." }
+      ]
+    }],
+    probleme: "ping (ICMP, couche 3) et curl (couche 7) donnent un résultat : ça répond ou pas, voici la page. Ils ne montrent pas les échanges qui y ont mené. Wireshark montre chaque trame échangée, pour prouver où ça bloque. Cas réels : un site interne lent (quelle étape traîne : DNS, poignée de main, serveur ?) ; au SOC, un PC qui contacte une adresse inconnue (quel protocole, quel port, quel nom demandé au DNS ?).",
+    analogie: "Un plombier devant un tuyau vitré : il n'arrête rien, il observe. Dans le tuyau passent des colis étiquetés : il lit sur chaque étiquette l'expéditeur, le destinataire et l'ordre d'arrivée. Certains sont dans des sacs transparents (DNS, HTTP) : il voit le contenu. D'autres sont dans des boîtes scellées (HTTPS) : il lit l'étiquette, jamais l'intérieur. Seuls l'expéditeur et le destinataire ont la clé.",
+    schema:
+`<span class="c">Capture de « curl -4 -I https://example.com » (14/12/2026)</span>
+ N°   Protocole  Message (Info)                        Qui → qui
+ 287  DNS        Standard query A example.com          PC → box (résolveur)
+ 289  DNS        Standard query response A 104…, 172…  box → PC        <span class="n">← lisible</span>
+ 290  TCP        [SYN]                                 PC → serveur :443
+ 293  TCP        [SYN, ACK]                            serveur → PC
+ 294  TCP        [ACK]                                 PC → serveur    <span class="n">← connexion établie</span>
+ 295  TLS        Client Hello (SNI=example.com)        PC → serveur    <span class="n">← le nom en clair !</span>
+ 301  TLS        Server Hello, Change Cipher Spec      serveur → PC    <span class="n">← bascule en chiffré</span>
+ 303… TLS        Application Data (×9)                 dans les 2 sens <span class="n">← GET et 200 cachés</span>
+ 312  TCP        [FIN, ACK]                            PC → serveur    <span class="c">← curl ferme le premier</span>
+ 320  TCP        [FIN, ACK]                            serveur → PC
+ 321  TCP        [ACK]                                 PC → serveur    <span class="c">← connexion fermée</span>
+<span class="c">Absents : DHCP (IP déjà obtenue) et ARP (MAC de la box déjà dans la table ARP)</span>`,
+    exemple:
+`<span class="p">terminal 1 $</span> sudo tcpdump -i enp9s0 -Z $USER -w ~/capture-web.pcap   <span class="n">← enregistre (Ctrl+C pour arrêter)</span>
+<span class="p">terminal 2 $</span> sudo resolvectl flush-caches                              <span class="n">← vide le cache DNS : on verra la question</span>
+<span class="p">terminal 2 $</span> curl -4 -I https://example.com
+HTTP/2 200                                                   <span class="n">← lisible ici, au bout du tunnel</span>
+server: cloudflare
+<span class="c">Puis Wireshark : Fichier → Ouvrir. Filtres : dns.qry.name contains "example" · ip.addr == 104.20.23.154</span>`,
+    exempleNote: "Sur Bazzite, le Wireshark de Flathub ne capture pas : on capture en ligne de commande avec <code>tcpdump</code>, puis on lit le fichier dans Wireshark. C'est aussi la méthode sur un serveur sans écran.",
+    tableaux: [
+      { titre: "L'échelle des preuves dans une capture", contexte: "Chaque ligne d'une capture prouve une chose de plus. Pour dire « la page a répondu », il faut monter jusqu'au code de statut, en couche 7.",
+        colonnes: ["Ce que tu vois", "Ce que ça prouve", "Couche"],
+        lignes: [["Réponse DNS", "Le nom existe, on a l'IP", "7"], ["SYN, SYN-ACK, ACK", "Le serveur écoute sur le port", "4"], ["Server Hello", "Le tunnel chiffré est établi", "6"], ["200", "La page a répondu correctement", "7"], ["FIN", "La connexion se ferme, sans rien dire du résultat", "4"]],
+        exemple: "Dans ma capture HTTPS, le 200 est caché dans les Application Data : je le lis à un bout du tunnel (curl, F12, journaux du serveur).",
+        piege: "Une page en 404 se ferme avec exactement les mêmes FIN qu'une page en 200." }
+    ],
+    pieges: [
+      ["Ethernet II = couche 2 = seulement des MAC.", "Une MAC a 6 paires hexadécimales séparées par « : ». Une IP se lit dans la ligne Internet Protocol. Pour savoir qui répond, je lis la source (Src), jamais la destination."],
+      ["TLS cache le contenu, pas l'adresse.", "IP, ports et nom du site (DNS, Client Hello) restent visibles. Le GET, l'URL précise, les cookies et le 200 sont chiffrés."],
+      ["La poignée de main ne prouve pas que la page a répondu.", "Elle prouve que la connexion est établie (le serveur écoute sur le port). La preuve de la réponse, c'est le code de statut."],
+      ["curl n'affiche que le corps par défaut.", "-I : seulement la ligne de statut et les en-têtes. -i : tout (statut, en-têtes, ligne vide, corps)."],
+      ["curl -4 ne force pas le DNS en IPv4.", "Il force la connexion de curl. La question DNS est posée par le service DNS du PC, qui a choisi IPv6 : chaque couche est un ouvrier différent."]
+    ],
+    enplus: "<p><b>Pourquoi le nom passe en clair (SNI).</b> Derrière une seule IP Cloudflare, il y a des milliers de sites. Le serveur doit savoir lequel on veut avant de chiffrer, pour présenter le bon certificat : le client l'indique dans le Client Hello (<i>Server Name Indication</i>). Une extension récente (ECH) le chiffre : hors examen.</p><p><b>Deux passes.</b> La fenêtre de Wireshark lit le fichier deux fois : au deuxième passage, elle étiquette le Client Hello en TLSv1.3 parce qu'elle sait que le serveur a choisi la 1.3. tshark, en une passe, l'affiche en TLSv1.2. Toujours vérifier dans l'outil.</p><p><b>Typosquatting.</b> Un nom mal tapé (picrad.fr) qui répond peut être un faux site : des escrocs achètent les fautes de frappe. Quand le nom n'existe pas, l'erreur DNS est la protection.</p>",
+    questions: [
+      ["Explique à un collègue pourquoi Wireshark voit example.com dans une connexion HTTPS, mais pas la page demandée.",
+       "Le nom passe en clair dans la requête DNS et dans le Client Hello, avant le chiffrement. Ensuite, tout le HTTP (GET, URL, cookies, réponse) circule dans des Application Data chiffrées : seuls le client et le serveur ont la clé."],
+      ["Mise en situation : « le site interne est lent ». Quelles lignes de la capture regardes-tu, dans quel ordre ?",
+       "Le temps entre la requête et la réponse DNS, puis entre le SYN et le SYN-ACK (le serveur répond-il vite ?), puis entre la requête chiffrée et la première réponse du serveur. L'étape où le temps s'allonge est celle qui traîne."],
+      ["Piège : dans la ligne Ethernet II, je lis une adresse à 6 paires hexadécimales. C'est l'IP du serveur ?",
+       "Non : c'est une MAC, celle de l'appareil qui a envoyé la trame sur mon réseau local (ma box, pour une réponse venue d'internet)."]
+    ],
+    liens: "TryHackMe · Pre Security, module 6 (DNS in Detail). Fiches liées : 1.9 Encapsulation, ports, TCP et UDP · 1.10 Le DNS · 1.11 Client-serveur, HTTP et HTML · 1.13 Redirection de port, pare-feu et VPN."
+  },
+  {
     id: "pare-feu-vpn", module: "1 · Réseau", chapitre: "1.13", partie: "A", niveau: "M", titre: "Redirection de port, pare-feu et VPN",
     date: "10/12/2026",
     regle: "Un service public (le site) s'expose par une redirection de port, et rien d'autre. Un service interne (compta, RDP, partages) n'est jamais exposé : on passe par le VPN, avec identifiants et MFA. Le pare-feu lit ses règles de haut en bas : la première qui correspond au paquet décide, puis il s'arrête ; la dernière ligne refuse tout le reste (refus par défaut). Il lit les en-têtes des couches 3 et 4 : IP, ports, protocole.",
@@ -557,11 +617,33 @@ Réponse ne faisant pas autorité : <span class="n">← la box a relayé, ce n'e
 Nom :    picard.fr
 Address:  51.91.60.233           <span class="n">← LA RÉPONSE : l'IP de picard.fr</span>`,
     exempleNote: "Vérifié avec <code>ipconfig</code> : mon PC = <code>192.168.1.94</code>, ma passerelle = <code>192.168.1.254</code>. Ma box est à la fois ma porte de sortie vers internet et mon résolveur DNS.",
+    tableaux: [
+      { titre: "✏️ 14/12 · Le trajet quand aucun cache ne sait", contexte: "C'est le résolveur qui fait tout le chemin. Le nom se lit de droite à gauche : picard . fr . → racine (le point final invisible), puis .fr, puis picard.",
+        colonnes: ["Ordre", "Qui demande", "À qui", "Réponse"],
+        lignes: [["0", "Le PC", "Son cache local", "Rien"], ["1", "Le PC", "Le résolveur (box ou fournisseur d'accès)", "« Je cherche pour toi »"], ["2", "Le résolveur", "Un serveur racine", "« Le .fr, c'est ce serveur-là »"], ["3", "Le résolveur", "Le serveur du TLD .fr", "« picard.fr, c'est ce serveur-là »"], ["4", "Le résolveur", "Le serveur qui fait autorité", "« Voici l'IP », avec son TTL"], ["5", "Le résolveur", "Le PC", "L'IP, gardée en cache pendant le TTL"]],
+        exemple: "TLD (Top-Level Domain) = l'extension la plus à droite : ccTLD pour un pays (.fr, .ca, .co.uk), gTLD générique (.com, .org, .edu, .gov).",
+        piege: "La racine ne connaît aucun site. Et ce n'est pas le serveur du .fr qui interroge celui de Picard : chacun répond seulement « va voir lui »." },
+      { titre: "✏️ 14/12 · Les types d'enregistrement", contexte: "Un même nom peut avoir plusieurs enregistrements, chacun pour un usage. Chacun porte un TTL : la durée, en secondes, pendant laquelle un cache garde la réponse.",
+        colonnes: ["Type", "Donne…", "Exemple"],
+        lignes: [["A", "une adresse IPv4", "example.com → 104.20.23.154"], ["AAAA", "une adresse IPv6", "2606:4700:…"], ["CNAME", "un autre nom (on redemande ensuite son IP)", "store.tryhackme.com → shops.shopify.com"], ["MX", "le serveur de courrier, avec une priorité (le plus petit est essayé en premier)", "alt1.aspmx.l.google.com"], ["TXT", "du texte libre (anti-usurpation des mails, preuve de propriété)", "v=spf1 …"]],
+        exemple: "Mission G (14/12) : l'enregistrement A intranet.garrigue.lan pointait encore vers l'ancienne IP (.20) après le déménagement sur .21. Correction : modifier l'enregistrement A sur le serveur DNS, puis rejouer le test sur deux postes.",
+        piege: "Le site marche mais pas les mails : ce sont deux enregistrements indépendants (A pour le site, MX pour le courrier)." },
+      { titre: "✏️ 14/12 · Panne de source ou panne de cache ?", contexte: "Après un changement d'IP, certains postes vont encore vers l'ancienne adresse. Deux pannes très différentes, à distinguer avant de corriger.",
+        colonnes: ["", "Panne de source", "Panne de cache"],
+        lignes: [["L'enregistrement sur le serveur qui fait autorité", "pas à jour (ancienne IP)", "à jour (nouvelle IP)"], ["nslookup (interroge le serveur directement)", "ancienne IP", "nouvelle IP"], ["ping par le nom (passe par le cache du PC)", "ancienne IP", "ancienne IP"], ["Ça se règle…", "jamais tout seul : corriger l'enregistrement", "à la fin du TTL ; ipconfig /flushdns sur le PC"]],
+        exemple: "Pour l'éviter : quelques jours avant le changement, l'admin baisse le TTL (par exemple à 300 s), au moins un ancien TTL à l'avance, change l'IP, puis remonte le TTL.",
+        piege: "L'admin ne contrôle que son serveur qui fait autorité : ni les résolveurs des autres, ni le TTL « des PC ». Le TTL est écrit dans l'enregistrement, comme une date limite imprimée par le fabricant." }
+    ],
     pieges: [
       ["Le moteur de recherche n'intervient pas.", "Taper une adresse exacte, c'est le DNS. Google ne sert que quand on tape des mots."],
       ["Le DNS renvoie une IP, pas un domaine.", "On envoie le nom, on reçoit le numéro."],
       ["Le DNS ne gère pas les ports.", "Le DNS trouve l'immeuble (l'IP). Le port, c'est la porte, et le navigateur la choisit tout seul."],
-      ["Dans nslookup, « Serveur » = qui a répondu.", "Ce n'est pas qui a demandé. Mon PC n'apparaît nulle part dans le résultat."]
+      ["Dans nslookup, « Serveur » = qui a répondu.", "Ce n'est pas qui a demandé. Mon PC n'apparaît nulle part dans le résultat."],
+      ["✏️ 14/12 · DNS = Domain Name System.", "Pas « Service »."],
+      ["✏️ 14/12 · C'est le résolveur qui fait tout le trajet.", "Trois serveurs, lus de droite à gauche : racine (« le .fr, c'est là »), serveur du TLD .fr (« picard.fr, c'est là »), serveur qui fait autorité (« voici l'IP + le TTL »)."],
+      ["✏️ 14/12 · L'admin ne règle pas le TTL sur les PC.", "Il est écrit dans l'enregistrement, sur son serveur qui fait autorité, et voyage avec la réponse : tous les caches lui obéissent."],
+      ["✏️ 14/12 · nslookup ne lit pas le cache du PC.", "Il interroge directement le serveur DNS. Comparé à un ping par le nom, il distingue une panne de source d'une panne de cache."],
+      ["✏️ 14/12 · Une 404 n'est pas un domaine qui n'existe pas.", "404 = le serveur a répondu « page introuvable ». Un nom mal tapé (picrad.fr) échoue au DNS : pas d'IP, pas de GET, pas de code (000 dans curl)."]
     ],
     enplus: "<p><b>Les alias.</b> <code>nslookup www.picard.fr</code> donne une autre adresse que <code>picard.fr</code> : <code>www.picard.fr</code> est un alias qui renvoie vers un CDN (Cloudflare). Le DNS suit la chaîne des alias jusqu'à une vraie adresse. Deux adresses dans la réponse = si l'une tombe, l'autre répond.</p><p><b>La recherche inverse.</b> <code>nslookup 51.91.60.233</code> part de l'IP pour retrouver le nom du serveur (<code>eole2.iptwins.com</code>), puis une base publique donne l'hébergeur (OVH). C'est de la reconnaissance passive, légale.</p>",
     questions: [
@@ -2145,7 +2227,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "13/12/2026",
+    module: "1 · Réseau", maj: "14/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -2329,6 +2411,22 @@ const PAR_COEUR = [
         ["4 · → le .fr", "Indique le serveur de picard.fr (IPTwins)"],
         ["5 · → serveur de picard.fr", "Fait autorité : donne l'adresse officielle"],
         ["6 · Retour", "Chacun la garde en mémoire un moment : la prochaine réponse « ne fait pas autorité »"] ] },
+      { titre: "✏️ DNS : enregistrements, TTL, cache", fiche: "dns", lignes: [
+        ["A / AAAA", "Adresse IPv4 / adresse IPv6 d'un nom"],
+        ["MX", "Le serveur de courrier du domaine ; priorité : le plus petit nombre d'abord"],
+        ["CNAME", "Renvoie vers un autre nom"],
+        ["TXT", "Texte libre (anti-usurpation des mails, preuve de propriété)"],
+        ["TTL", "Time To Live : durée en secondes de mise en cache, écrite dans l'enregistrement"],
+        ["Ordre des serveurs", "Résolveur → racine → serveur du TLD → serveur qui fait autorité (le nom lu de droite à gauche)"],
+        ["ipconfig /displaydns · /flushdns", "Voir / vider le cache DNS d'un PC Windows (Linux : sudo resolvectl flush-caches)"],
+        ["nslookup ≠ ping par le nom", "nslookup interroge le serveur, ping passe par le cache du PC"] ] },
+      { titre: "✏️ Wireshark : lire une capture", fiche: "wireshark", lignes: [
+        ["Ethernet II", "Couche 2 : MAC source (Src) et destination (Dst), jamais d'IP"],
+        ["Internet Protocol", "Couche 3 : IP source et destination"],
+        ["Client Hello (SNI)", "Premier message TLS, le nom du site en clair"],
+        ["Application Data", "Du HTTP chiffré : GET, URL, cookies et 200 illisibles"],
+        ["[FIN, ACK]", "Fermeture de la connexion, dans les deux sens, sans rien dire du résultat"],
+        ["Filtres", "dns.qry.name contains \"example\" · ip.addr == …"] ] },
       { titre: "Le trajet de la box", fiche: "box", lignes: [
         ["Avant le départ", "Le DNS donne l'adresse de YouTube ; ensuite, le trajet commence"],
         ["0 · Le téléphone", "Compare grâce à son masque : autre réseau, donc il confie l'enveloppe à sa passerelle (MAC de destination = celle du routeur)"],
@@ -2636,7 +2734,8 @@ const PARTIES = {
   "2A": "A. Se repérer et manipuler",
   "2B": "B. Le serveur Linux",
   "3A": "A. Le poste Windows",
-  "3B": "B. Windows Server et Active Directory"
+  "3B": "B. Windows Server et Active Directory",
+  "7A": "A. Analyser le réseau"
 };
 // Tri par numéro de chapitre : 1.2 avant 1.10 (comparaison nombre par nombre, pas en texte)
 const ordreChapitre = (a, b) => {
