@@ -632,7 +632,22 @@ Address:  51.91.60.233           <span class="n">← LA RÉPONSE : l'IP de picar
         colonnes: ["", "Panne de source", "Panne de cache"],
         lignes: [["L'enregistrement sur le serveur qui fait autorité", "pas à jour (ancienne IP)", "à jour (nouvelle IP)"], ["nslookup (interroge le serveur directement)", "ancienne IP", "nouvelle IP"], ["ping par le nom (passe par le cache du PC)", "ancienne IP", "ancienne IP"], ["Ça se règle…", "jamais tout seul : corriger l'enregistrement", "à la fin du TTL ; ipconfig /flushdns sur le PC"]],
         exemple: "Pour l'éviter : quelques jours avant le changement, l'admin baisse le TTL (par exemple à 300 s), au moins un ancien TTL à l'avance, change l'IP, puis remonte le TTL.",
-        piege: "L'admin ne contrôle que son serveur qui fait autorité : ni les résolveurs des autres, ni le TTL « des PC ». Le TTL est écrit dans l'enregistrement, comme une date limite imprimée par le fabricant." }
+        piege: "L'admin ne contrôle que son serveur qui fait autorité : ni les résolveurs des autres, ni le TTL « des PC ». Le TTL est écrit dans l'enregistrement, comme une date limite imprimée par le fabricant." },
+      { titre: "✏️ 14/12 au soir · La zone : une ligne = un enregistrement", contexte: "Le serveur qui fait autorité répond à partir d'une liste écrite par l'admin : la zone du domaine. Un « enregistrement A », c'est une ligne de type A. Le TTL est une colonne de chaque ligne.",
+        colonnes: ["Nom", "TTL (s)", "Type", "Valeur"],
+        lignes: [["intranet.entreprise.fr", "3600", "A", "192.168.10.20"], ["www.entreprise.fr", "3600", "A", "88.12.34.56"], ["entreprise.fr", "3600", "MX 10", "mail1.entreprise.fr"], ["entreprise.fr", "3600", "MX 20", "mail2.entreprise.fr (secours)"]],
+        exemple: "Déménagement de l'intranet : (1) quelques jours avant, baisser le TTL de la ligne intranet (ex. 300 s), pendant qu'elle porte encore l'ancienne IP ; (2) le jour J, changer la valeur ; (3) remonter le TTL. Le serveur envoie la ligne entière (valeur + TTL) ; résolveur et PC la gardent en cache et décomptent.",
+        piege: "Baisser le TTL le jour même du changement d'IP, c'est trop tard : les caches ont déjà l'ancienne ligne avec l'ancien TTL. Et c'est l'admin qui fixe le TTL, pas le PC (ton erreur du 14/12, deux fois)." },
+      { titre: "✏️ 14/12 au soir · Le trajet d'un mail envoyé à Karim (domaine entreprise.fr)", contexte: "Une adresse mail est un nom, pas un emplacement : le serveur expéditeur doit demander au DNS où livrer. Le site web et le courrier sont souvent sur des serveurs différents (site chez un hébergeur, mails chez Microsoft 365).",
+        colonnes: ["Étape", "Qui", "Fait quoi"],
+        lignes: [["1", "Le serveur de mail de l'expéditeur", "lit le domaine après le @ : entreprise.fr"], ["2", "Le même, via son résolveur", "demande le MX de entreprise.fr → mail1 (10) et mail2 (20)"], ["3", "Le même", "demande le A de mail1.entreprise.fr → une IP"], ["4", "Le même", "essaie mail1 (le plus petit d'abord) ; sans réponse, essaie mail2"], ["5", "Le serveur de courrier qui reçoit", "lit « karim » et range le message dans sa boîte"]],
+        exemple: "Plus personne ne reçoit de mails de l'extérieur, mais l'envoi et l'intranet marchent : suspecter l'enregistrement MX.",
+        piege: "Le DNS ne sait rien des pannes : il renvoie les deux lignes MX telles qu'écrites. C'est l'expéditeur qui essaie la suivante. Et le plus petit nombre passe en premier (podium), pas le plus grand." },
+      { titre: "✏️ 14/12 au soir · Qui remplit quoi ? (aperçu, hors examen)", contexte: "Il n'existe aucune banque centrale des traductions : chaque niveau ne connaît que le niveau du dessous.",
+        colonnes: ["Niveau", "Qui le gère", "Ce que dit sa zone"],
+        lignes: [["Racine", "système supervisé par l'ICANN/IANA (13 « lettres », des centaines de copies)", "« le .fr, demande à ces serveurs-là »"], [".fr", "l'AFNIC, informée par le bureau d'enregistrement (OVH, Gandi…)", "« entreprise.fr, demande à ces serveurs-là » (enregistrement NS)"], ["entreprise.fr", "l'admin de l'entreprise ou son hébergeur", "les vraies réponses : A, MX…"]],
+        exemple: "Les caches des résolveurs (FAI, 1.1.1.1, 8.8.8.8) gardent beaucoup de réponses, mais ce sont des copies temporaires, jamais la source.",
+        piege: "La racine et l'AFNIC ne connaissent l'IP d'aucun site : elles délèguent." }
     ],
     pieges: [
       ["Le moteur de recherche n'intervient pas.", "Taper une adresse exacte, c'est le DNS. Google ne sert que quand on tape des mots."],
