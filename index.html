@@ -601,6 +601,16 @@ ESTAB   192.168.1.59:<span class="n">37810</span>       x.x.x.x:<span class="n">
     <text x="280" y="285" font-size="12" font-weight="600" style="fill:var(--accent)">⑥ connexion directe</text>
   </g>
 </svg>`
+    }, {
+      bd: true,
+      legende: "Le voyage d'un mail en petite BD (16/12, clique sur une case pour l'agrandir). Deux programmes, deux métiers : le serveur de mail TRANSPORTE le mail (port 25), son résolveur TROUVE les réponses DNS (port 53). Comme Chrome et ta box : la box donne l'adresse, mais c'est Chrome qui se connecte et qui voit l'erreur.",
+      photos: [
+        { img: "images/bd-mx-1.jpg", titre: "1. Le mail part d'abord chez Gmail", texte: "La cliente clique sur « Envoyer » : son mail ne va pas directement chez Cycles Garrigue. Il part vers le serveur de mail de Gmail, le programme dont le métier est de transporter les mails.", credit: "Nano Banana 2.1", alt: "Un téléphone avec le bouton Envoyer, une enveloppe qui file vers une baie de serveurs étiquetée SERVEUR DE MAIL DE GMAIL." },
+        { img: "images/bd-mx-2.jpg", titre: "2. Il demande le MX à son résolveur", texte: "Le serveur de mail lit le domaine après le @ et pose la question « MX de cyclesgarrigue.fr ? » à son résolveur. C'est une AUTRE machine (ou un autre programme), qui écoute sur le port 53.", credit: "Nano Banana 2.1", alt: "La baie Gmail (port 25) envoie la question MX de cyclesgarrigue.fr ? à une machine plate étiquetée RÉSOLVEUR DNS DE GMAIL, port 53." },
+        { img: "images/bd-mx-3.jpg", titre: "3. Le résolveur répond, puis sort de l'histoire", texte: "Il a fait le trajet DNS (racine, .fr, zone de Karim) et rend la liste : MX 10 mail1, MX 20 mail2. Ensuite, il ne fait plus rien : il ne livre jamais un mail.", credit: "Nano Banana 2.1", alt: "Une carte réponse MX 10 mail1, MX 20 mail2 revient vers la baie Gmail ; le résolveur grisé porte le panneau terminé, je ne livre rien." },
+        { img: "images/bd-mx-4.jpg", titre: "4. Il essaie le MX 10 : c'est LUI qui voit la panne", texte: "Le serveur de mail de Gmail se connecte lui-même au MX 10 (le plus petit nombre d'abord). Pas de réponse : l'alerte s'affiche sur SON écran, pas sur celui du résolveur.", credit: "Nano Banana 2.1", alt: "L'enveloppe part vers mail1 (MX 10), éteint et barré d'une croix rouge ; la baie Gmail affiche pas de réponse." },
+        { img: "images/bd-mx-5.jpg", titre: "5. Il essaie le MX 20 : le mail est livré", texte: "Toujours le même serveur de mail : il passe au MX suivant, mail2, sur le port 25. « Mail reçu ». Règle : celui qui se connecte, c'est toujours le programme qui avait posé la question.", credit: "Nano Banana 2.1", alt: "Un nouveau câble contourne mail1 et arrive sur mail2 (MX 20), qui affiche mail reçu en vert." }
+      ]
     }],
     probleme: "Les ordinateurs ne se parlent qu'avec des adresses IP, c'est-à-dire des numéros. Les humains retiennent des noms. Sans DNS, il faudrait connaître 51.91.60.233 par cœur pour aller sur Picard.",
     analogie: "Le répertoire de contacts du téléphone : tu touches « Maman » et le téléphone compose le numéro. Le DNS est le répertoire d'internet, réparti sur des milliers de serveurs dans le monde.",
@@ -1334,6 +1344,11 @@ Passerelle partout :   PC0 → PC3   Reply TTL=127 (3/4)  <span class="n">← 1e
     probleme: "Sans méthode, on perd du temps, et surtout chaque essai au hasard change quelque chose : on peut créer une deuxième panne par-dessus la première, et si ça finit par marcher, on ne sait pas ce qui a réparé, donc on ne peut ni l'expliquer ni éviter que ça recommence. Avec un ordre fixe, chaque commande élimine une cause : on localise la panne au lieu de la deviner.",
     analogie: "Le téléphone. Tu veux joindre la boulangerie Dupont. Les renseignements te donnent le numéro, sans que tu aies appelé personne d'autre : nslookup. Tu fais sonner pour voir si quelqu'un décroche, sans rien commander : ping. Tu passes vraiment commande et tu reçois la baguette (ou « on n'en a plus ») : curl.",
     tableaux: [
+          { titre: "Les commandes de l'E4, à la lettre", contexte: "Ajouté le 16/12. Au Mémo, taper une commande est ton format le plus faible : tes erreurs tombent dans trois familles (cible oubliée, verbe oublié, / du début oublié). Une commande = VERBE + (option) + CIBLE. Recopie le tableau, puis tape chaque ligne de mémoire dans un vrai terminal.",
+            colonnes: ["Je veux…", "Commande exacte", "Ce qu'on oublie"],
+            lignes: [["Voir seulement les lignes du port 443 dans les connexions (Windows)", "netstat -an | findstr \":443\"", "le tube | et findstr"], ["L'IP d'un nom", "nslookup www.picard.fr", "la cible (le nom)"], ["Seulement la ligne de statut et les en-têtes", "curl -I https://www.picard.fr", "le I majuscule"], ["Vider le cache DNS du PC (Windows)", "ipconfig /flushdns", "le verbe ipconfig et l'espace"], ["IP, masque, passerelle ET serveurs DNS", "ipconfig /all", "le /all"], ["Lire le fichier hosts (Linux)", "cat /etc/hosts", "le / du début"]],
+            exemple: "J'ai tapé « nslookup » seul : sans cible, la commande ne sait pas quoi chercher. Verbe + cible : nslookup www.picard.fr.",
+            piege: "Windows : l'option commence par /, après un espace (ipconfig /all). Linux : l'option commence par - (netstat -an, curl -I)." },
           {
                 "titre": "L'échelle de ping",
                 "contexte": "Le ticket dit « Internet ne marche pas ». On monte les marches dans l'ordre, une commande par étage : la première marche qui échoue désigne l'étage en panne, et on ne touche à rien au-dessus. C'est le cœur du protocole de dépannage (après le post-it, la reproduction du symptôme, le physique et le témoin).",
@@ -2444,7 +2459,16 @@ const PAR_COEUR = [
         ["TTL", "Time To Live : durée en secondes de mise en cache, écrite dans l'enregistrement"],
         ["Ordre des serveurs", "Résolveur → racine → serveur du TLD → serveur qui fait autorité (le nom lu de droite à gauche)"],
         ["ipconfig /displaydns · /flushdns", "Voir / vider le cache DNS d'un PC Windows (Linux : sudo resolvectl flush-caches)"],
-        ["nslookup ≠ ping par le nom", "nslookup interroge le serveur, ping passe par le cache du PC"] ] },
+        ["nslookup ≠ ping par le nom", "nslookup interroge le serveur, ping passe par le cache du PC"],
+        ["✏️ Qui demande le MX ?", "Le serveur de mail EXPÉDITEUR (port 25), via son résolveur (port 53) ; c'est lui qui se connecte et essaie le MX suivant"] ] },
+      { titre: "✏️ Les commandes de l'E4, à la lettre", fiche: "depanner", lignes: [
+        ["Règle", "Verbe + (option) + cible ; Windows : espace puis / ; Linux : - ; chemin depuis la racine : / au début"],
+        ["Port 443 dans les connexions", "netstat -an | findstr \":443\""],
+        ["L'IP d'un nom", "nslookup www.picard.fr"],
+        ["Statut et en-têtes seulement", "curl -I https://www.picard.fr"],
+        ["Vider le cache DNS", "ipconfig /flushdns"],
+        ["Tout voir (dont les serveurs DNS)", "ipconfig /all"],
+        ["Lire netstat", "locale puis distante ; port connu = serveur, port éphémère = client ; LISTENING = attend, ESTABLISHED = connexion établie"] ] },
       { titre: "✏️ Wireshark : lire une capture", fiche: "wireshark", lignes: [
         ["Ethernet II", "Couche 2 : MAC source (Src) et destination (Dst), jamais d'IP"],
         ["Internet Protocol", "Couche 3 : IP source et destination"],
@@ -2719,6 +2743,43 @@ const REVISIONS = [
       ["PC 10.20.0.100/27, passerelle 10.20.0.65. Ça peut marcher ? Pourquoi ?", "Non : le bloc du PC est .96 à .127, la passerelle .65 est hors du bloc. Le PC ne peut pas la joindre en direct, sa demande ARP reste sans réponse."]
     ],
     liens: ["sous-reseaux", "binaire", "arp", "routeur", "depanner"]
+  },
+  {
+    id: "revision-E4", examen: "E4", titre: "Le modèle OSI et le chemin d'une requête web", quand: "vendredi 18/12/2026, en ouverture de séance (environ 2 h, pause de 5 min)", remise: "16/12/2026",
+    mot: "Tu as le raisonnement : les couches ont tenu à froid le 16/12, les types DNS aussi, et tu sais suivre une trame. Ce qui va décider de ta note, c'est le MOT EXACT (segment, LISTENING, serveur de mail expéditeur) et la commande tapée À LA LETTRE. L'examen est cumulatif : attends-toi aussi à du masque, de l'ARP, du DHCP et du NAT.",
+    essentiels: [
+      ["Les couches et leurs adresses", "MAC = couche 2 Liaison, la carte réseau VOISINE (change à chaque saut). IP = couche 3 Réseau, la MACHINE finale (ne change pas, sauf NAT). Port = couche 4 Transport, le PROGRAMME sur la machine. Au brouillon d'abord : les 7 couches, de 1 Physique à 7 Application."],
+      ["L'encapsulation : D-S-P-T-B", "Données (7 à 5) → Segment (4, les ports) → Paquet (3, les IP) → Trame (2, les MAC, et le FCS en queue) → Bits (1). Une couche du milieu = un colis = une adresse. Chaque couche ne lit que SON en-tête."],
+      ["TCP, UDP, la poignée de main", "TCP : SYN, SYN-ACK, ACK (le 3ᵉ vient du client), puis numéros de séquence et accusés : rien ne se perd. UDP : pas de poignée de main, plus rapide, rien n'est renvoyé (DNS, jeux, vidéo). TCP = fiabilité, pas chiffrement."],
+      ["Ports et netstat", "Port connu (443, 22, 53…) = le serveur ; port éphémère pris au hasard = le client. netstat écrit l'adresse LOCALE puis la DISTANTE. LISTENING = un programme attend des connexions ; ESTABLISHED = connexion établie. Une IP privée ne dit pas qui est client."],
+      ["La requête web en 6 étapes", "DHCP (IP, masque, passerelle, DNS) → ARP (MAC de la passerelle) → DNS (le nom donne une IP, jamais un port) → TCP (poignée de main sur 443) → TLS (chiffrer AVANT d'envoyer) → HTTP (GET, puis le code). Codes : seul le premier chiffre compte (2 OK, 3 redirection, 4 ta demande, 5 le serveur)."],
+      ["Le DNS", "Le résolveur fait le trajet : racine → TLD (.fr) → serveur qui fait autorité. Une zone = des lignes (nom, TTL, type, valeur). A → IPv4, AAAA → IPv6, MX → un NOM + une priorité (le plus petit d'abord), CNAME → un autre nom. Le TTL se baisse AVANT un changement. Le MX est demandé par le serveur de mail expéditeur, qui essaie lui-même le suivant."]
+    ],
+    pieges: [
+      ["✏️ 16/12 · « Au-dessus de la couche 3, ce sont les données. »", "Tu sautes la couche 4 : le SEGMENT, avec les ports."],
+      ["✏️ 16/12 · « C'est le résolveur qui essaie le MX 20. »", "Le résolveur répond puis sort de l'histoire. C'est le serveur de mail expéditeur qui se connecte et voit la panne (BD de la fiche 1.10)."],
+      ["✏️ 16/12 · « 192.168.1.10:443 est le client parce que son IP est privée. »", "Sur le serveur, c'est lui-même (adresse locale). Le client est du côté du port éphémère (51234)."],
+      ["✏️ 16/12 · « L'IP de destination, c'est le routeur. »", "C'est le serveur final. Le routeur n'apparaît que dans la MAC de destination."],
+      ["✏️ 15/12 · IP en Transport, TCP en Présentation.", "IP = 3 Réseau, TCP = 4 Transport. Dessine les 7 couches avant de répondre."],
+      ["« 403, c'est une redirection. »", "403 = 4xx : refusé. Une redirection commence par 3 (301, 302)."],
+      ["« Le DNS renvoie 51.91.60.233:443. »", "Le DNS renvoie seulement l'IP. Le 443 vient du https:// de l'URL."],
+      ["Une commande sans cible ou sans verbe : nslookup, flushdns.", "Verbe + (option) + cible : nslookup www.picard.fr ; ipconfig /flushdns."]
+    ],
+    jourJ: [
+      "Avant la première question : dessine les 7 couches au brouillon, avec à côté MAC (2), IP (3), port (4).",
+      "Commandes : écris-les à la lettre, espaces et signes compris. Sous Windows, l'option suit le verbe après un espace : ipconfig /all. Un chemin depuis la racine commence par / : cat /etc/hosts.",
+      "Dans une ligne de capture ou de netstat, repère d'abord le SENS (Src/Dst, locale/distante) avant de répondre.",
+      "Pour une panne DNS : panne de source (la zone est fausse) ou panne de cache (le TTL n'est pas écoulé) ? Dis qui a l'ancienne réponse et pourquoi.",
+      "Chaque réponse se termine par « parce que… », avec le mot exact.",
+      "Garde cinq minutes pour relire les noms des colis et des couches."
+    ],
+    autotest: [
+      ["Ton PC envoie une requête à www.picard.fr : nomme les 3 colis du milieu et l'adresse de chacun.", "Segment (ports), paquet (IP), trame (MAC)."],
+      ["Sur un serveur : TCP 192.168.1.10:443 88.12.34.56:50122 ESTABLISHED. Qui est le client, et comment le sais-tu ?", "88.12.34.56, du côté du port éphémère 50122 ; 443 est le port du serveur, écrit en premier parce que c'est l'adresse locale."],
+      ["Le MX 10 d'un domaine est en panne. Qui s'en aperçoit ?", "Le serveur de mail de l'expéditeur, qui se connecte lui-même et essaie alors le MX 20."],
+      ["Tape la commande qui montre seulement les lignes du port 443 dans la liste des connexions (Windows).", "netstat -an | findstr \":443\""]
+    ],
+    liens: ["osi", "encapsulation", "dns", "http", "depanner", "pare-feu-vpn"]
   }
 ];
 const revId = r => r.id;
