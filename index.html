@@ -2756,6 +2756,12 @@ const REVISIONS = [
       ["Le DNS", "Le résolveur fait le trajet : racine → TLD (.fr) → serveur qui fait autorité. Une zone = des lignes (nom, TTL, type, valeur). A → IPv4, AAAA → IPv6, MX → un NOM + une priorité (le plus petit d'abord), CNAME → un autre nom. Le TTL se baisse AVANT un changement. Le MX est demandé par le serveur de mail expéditeur, qui essaie lui-même le suivant."]
     ],
     pieges: [
+      ["✏️ 17/12 · « La MAC source de la réponse d'Internet, c'est le serveur web. »", "C'est la passerelle : la MAC désigne le dernier appareil qui a envoyé la trame sur ton réseau. L'IP source, elle, reste celle du serveur."],
+      ["✏️ 17/12 · FCS rangé en couche 4, « remettre au bon programme » en couche 7.", "FCS = couche 2 (Liaison), vérifié par la carte réseau. Remettre au bon programme = le port = couche 4 (Transport)."],
+      ["✏️ 17/12 · « Avec HTTPS, on ne voit rien. »", "Le nom du site (SNI, dans le Client Hello) et les IP restent visibles. Ce qui est chiffré : URL, cookies, contenu."],
+      ["✏️ 17/12 · « Le MX donne l'adresse du serveur de mail. »", "Le MX donne un NOM (mail1.cyclesgarrigue.fr). L'IP vient ensuite d'un enregistrement A."],
+      ["✏️ 17/12 · 301 = « la page est redirigée ici ».", "301 = déplacée définitivement AILLEURS : la réponse donne la nouvelle adresse (Location)."],
+      ["✏️ 17/12 · « Trouve l'erreur » corrigé sans le pourquoi ; TTL sans dire où il est gardé.", "Toujours : l'erreur, la correction, « parce que… ». Le TTL dit combien de temps le RÉSOLVEUR garde la réponse en cache."],
       ["✏️ 16/12 · « Au-dessus de la couche 3, ce sont les données. »", "Tu sautes la couche 4 : le SEGMENT, avec les ports."],
       ["✏️ 16/12 · « C'est le résolveur qui essaie le MX 20. »", "Le résolveur répond puis sort de l'histoire. C'est le serveur de mail expéditeur qui se connecte et voit la panne (BD de la fiche 1.10)."],
       ["✏️ 16/12 · « 192.168.1.10:443 est le client parce que son IP est privée. »", "Sur le serveur, c'est lui-même (adresse locale). Le client est du côté du port éphémère (51234)."],
