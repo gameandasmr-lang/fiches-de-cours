@@ -2454,7 +2454,8 @@ const PAR_COEUR = [
       { titre: "✏️ DNS : enregistrements, TTL, cache", fiche: "dns", lignes: [
         ["A / AAAA", "Adresse IPv4 / adresse IPv6 d'un nom"],
         ["MX", "Le serveur de courrier du domaine ; priorité : le plus petit nombre d'abord"],
-        ["CNAME", "Renvoie vers un autre nom"],
+        ["CNAME", "Renvoie vers un autre nom ; ✏️ pour un deuxième nom, on AJOUTE un CNAME, on ne renomme jamais la ligne existante"],
+        ["✏️ Couche du DNS", "Couche 7 Application (il voyage dans UDP 53, couche 4)"],
         ["TXT", "Texte libre (anti-usurpation des mails, preuve de propriété)"],
         ["TTL", "Time To Live : durée en secondes de mise en cache, écrite dans l'enregistrement"],
         ["Ordre des serveurs", "Résolveur → racine → serveur du TLD → serveur qui fait autorité (le nom lu de droite à gauche)"],
@@ -2745,7 +2746,7 @@ const REVISIONS = [
     liens: ["sous-reseaux", "binaire", "arp", "routeur", "depanner"]
   },
   {
-    id: "revision-E4", examen: "E4", titre: "Le modèle OSI et le chemin d'une requête web", quand: "vendredi 18/12/2026, en ouverture de séance (environ 2 h, pause de 5 min)", remise: "16/12/2026",
+    id: "revision-E4", examen: "E4", titre: "Le modèle OSI et le chemin d'une requête web", quand: "vendredi 18/12/2026 à midi (environ 2 h) : 16,25/20, porte franchie", remise: "16/12/2026",
     mot: "Tu as le raisonnement : les couches ont tenu à froid le 16/12, les types DNS aussi, et tu sais suivre une trame. Ce qui va décider de ta note, c'est le MOT EXACT (segment, LISTENING, serveur de mail expéditeur) et la commande tapée À LA LETTRE. L'examen est cumulatif : attends-toi aussi à du masque, de l'ARP, du DHCP et du NAT.",
     essentiels: [
       ["Les couches et leurs adresses", "MAC = couche 2 Liaison, la carte réseau VOISINE (change à chaque saut). IP = couche 3 Réseau, la MACHINE finale (ne change pas, sauf NAT). Port = couche 4 Transport, le PROGRAMME sur la machine. Au brouillon d'abord : les 7 couches, de 1 Physique à 7 Application."],
@@ -2756,6 +2757,12 @@ const REVISIONS = [
       ["Le DNS", "Le résolveur fait le trajet : racine → TLD (.fr) → serveur qui fait autorité. Une zone = des lignes (nom, TTL, type, valeur). A → IPv4, AAAA → IPv6, MX → un NOM + une priorité (le plus petit d'abord), CNAME → un autre nom. Le TTL se baisse AVANT un changement. Le MX est demandé par le serveur de mail expéditeur, qui essaie lui-même le suivant."]
     ],
     pieges: [
+      ["✏️ 18/12 (E4) · DNS rangé en Transport, puis en Réseau.", "Le DNS est une APPLICATION : couche 7. Il voyage dans UDP 53 (couche 4), mais utiliser UDP ne fait pas de lui un protocole de transport."],
+      ["✏️ 18/12 (E4) · Pour ajouter planning.bastide.lan, la ligne A de l'intranet a été renommée.", "On AJOUTE un deuxième nom (CNAME planning → intranet, ou un A vers la même IP). Puis on re-teste l'ANCIEN nom : une réparation ne doit rien casser (test de non-régression)."],
+      ["✏️ 18/12 (E4) · « Le ping du nom marche, donc le réseau et le site vont bien. »", "Le ping (ICMP) prouve le DNS et la route, pas le service : si rien n'écoute sur le port 80, le site ne répond pas."],
+      ["✏️ 18/12 (E4) · « TCP vérifie le FCS. »", "Le FCS est vérifié par la carte réseau (couche 2). TCP s'appuie sur les numéros de séquence et les ACK."],
+      ["✏️ 18/12 (E4) · « La box bloque l'entrée grâce aux règles ACL. »", "La box cherche une ligne dans sa TABLE NAT : aucune conversation commencée de l'intérieur, aucune redirection → jetée."],
+      ["✏️ 18/12 (E4) · RDP 3389 ouvert sur Internet « si ce n'était pas prévu ».", "Exposé sur Internet, RDP est dangereux en soi (force brute, rançongiciels) : on ferme la redirection et on passe par un VPN avec MFA."],
       ["✏️ 17/12 · « La MAC source de la réponse d'Internet, c'est le serveur web. »", "C'est la passerelle : la MAC désigne le dernier appareil qui a envoyé la trame sur ton réseau. L'IP source, elle, reste celle du serveur."],
       ["✏️ 17/12 · FCS rangé en couche 4, « remettre au bon programme » en couche 7.", "FCS = couche 2 (Liaison), vérifié par la carte réseau. Remettre au bon programme = le port = couche 4 (Transport)."],
       ["✏️ 17/12 · « Avec HTTPS, on ne voit rien. »", "Le nom du site (SNI, dans le Client Hello) et les IP restent visibles. Ce qui est chiffré : URL, cookies, contenu."],
