@@ -2972,7 +2972,8 @@ function sommaire(actif) {
   };
   const reviser = REVISIONS.length ? `<div class="module coeur"><h2>Réviser un examen</h2>
     ${REVISIONS.map(r => `<a href="#${revId(r)}"${cur(revId(r), actif)}><span>${esc(r.examen)} · ${esc(r.quand.split(" à ")[0])}</span><span class="niv">★</span></a>`).join("")}</div>` : "";
-  document.getElementById("intercalaires").innerHTML = reviser + parCoeur + Object.entries(modules).map(([m, liste]) => {
+  document.getElementById("intercalaires").innerHTML = reviser + parCoeur + Object.entries(modules).sort(([a], [b]) => parseInt(a) - parseInt(b)).map(([m, liste]) => {   // modules dans l'ordre de leur numéro, quel que soit l'ordre des fiches dans FICHES (20/12/2026)
+
     const pc = PAR_COEUR.find(x => x.module === m);
     const num = m.split(" ")[0];
     const groupes = [];
