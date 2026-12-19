@@ -240,6 +240,55 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 // Une fiche = un objet. Pour ajouter une leçon : ajouter un objet ici et republier.
 const FICHES = [
   {
+    id: "serveur-web", module: "4 · Cloud et lab", chapitre: "4.1", partie: "A", niveau: "C", titre: "Où vit un site web : Apache, PHP, MySQL et le cloud",
+    date: "19/12/2026",
+    regle: "Un serveur web, c'est une machine allumée en permanence et un logiciel (Apache, Nginx, IIS) qui écoute sur les ports 80 et 443 et répond aux requêtes. Il sert lui-même les fichiers statiques et confie les pages dynamiques à PHP, qui demande les données à MySQL. Plus on délègue l'hébergement (VPS = IaaS, puis PaaS, puis SaaS), moins on gère, mais ce qu'on gère, on doit le mettre à jour et le protéger ; les accès restent toujours au client.",
+    figures: [{
+      legende: "Ce qui se passe dans le serveur quand j'ouvre mon panier. Composants réels : Apache, PHP et MySQL sont trois programmes sur la même machine.",
+      photos: [
+        { img: "images/bd-serveur-1.jpg", titre: "1. Apache reçoit la requête", texte: "La requête HTTPS arrive par le câble et la carte réseau. Apache est en écoute sur le port 443 et déchiffre le TLS : il est le destinataire légitime, il a la clé. PHP et MySQL attendent." },
+        { img: "images/bd-serveur-2.jpg", titre: "2. Fichier statique : Apache seul", texte: "GET /logo.jpg : Apache lit le fichier dans /var/www, sur le disque, et le renvoie tel quel. PHP et MySQL dorment. Attention : le dossier est dessiné près de MySQL, mais il est sur le disque, pas dans MySQL." },
+        { img: "images/bd-serveur-3.jpg", titre: "3. Fichier .php : Apache passe la main", texte: "GET /panier.php : sa configuration dit à Apache de confier les .php à l'interpréteur PHP, qui exécute le script (l'engrenage). Le client n'a envoyé qu'un chemin, jamais de PHP." },
+        { img: "images/bd-serveur-4.jpg", titre: "4. PHP demande les données à MySQL", texte: "PHP envoie une requête SQL à MySQL, qui cherche dans sa table et répond « 2 pizzas, 1 bûche ». Port 3306 fermé à Internet. Défaut du dessin : à cette étape, les données vont seulement de MySQL vers PHP." },
+        { img: "images/bd-serveur-5.jpg", titre: "5. Apache renvoie et note", texte: "PHP rend la page HTML à Apache, qui la renvoie chiffrée et écrit une ligne dans access.log : le journal que lit un analyste SOC." }
+      ]
+    }],
+    probleme: "Un site, ce sont des fichiers et un logiciel sur une machine allumée 24 h/24, connectée à Internet, mise à jour et protégée. Karim (Cycles Garrigue) veut un site : qui s'occupe de quoi ? S'il garde tout chez lui, il gère tout (courant, Internet, mises à jour). S'il loue, il délègue une partie. Côté sécurité, tout ce qu'il gère est à sa charge : un Apache jamais mis à jour sur son VPS, c'est sa faute, pas celle de l'hébergeur.",
+    analogie: "Apache, c'est l'accueil et le guichet du serveur : il reçoit tout le monde, donne lui-même ce qui est déjà prêt (fichiers statiques) et confie les commandes sur mesure à l'atelier (PHP), qui va chercher les articles dans la réserve gardée (MySQL).",
+    schema:
+`<span class="c">Où vit le site de Karim : plus je délègue, moins je gère</span>
+ Sur site (boutique)  │ je gère TOUT : matériel, courant, Internet, OS, Apache, site
+ Dédié / VPS = IaaS   │ je gère l'OS, Apache, le site       <span class="n">← je patche moi-même</span>
+ PaaS                 │ je gère mon code et mes données
+ SaaS (type Wix)      │ je gère mes contenus                 <span class="n">← les ACCÈS restent à moi</span>`,
+    tableaux: [
+      { titre: "Qui fait quoi dans le serveur web", contexte: "À recopier pour ne plus mélanger les trois programmes d'un site dynamique (pile LAMP : Linux, Apache, MySQL, PHP).",
+        colonnes: ["Programme", "Ce que c'est", "Son rôle", "Port"],
+        lignes: [["Apache", "logiciel serveur web", "reçoit, déchiffre, sert les fichiers statiques, confie les .php, renvoie, note dans son journal", "80 / 443"], ["PHP", "langage + interpréteur côté serveur", "exécute le script et fabrique la page HTML", "aucun (Apache lui parle)"], ["MySQL", "SGBD (base de données)", "stocke les données dans des tables, répond en SQL à PHP", "3306, fermé à Internet"]],
+        exemple: "GET /logo.jpg : Apache seul. GET /panier.php : Apache → PHP → MySQL → PHP → Apache.",
+        piege: "En statique, ni PHP ni MySQL ne travaillent. Et le client n'envoie jamais de PHP : il demande un chemin." },
+      { titre: "SMB ou RDP : deux besoins différents", contexte: "Les deux ports que je confonds. Retenir l'usage d'abord, le numéro s'y accroche.",
+        colonnes: ["", "SMB", "RDP"],
+        lignes: [["Port", "445", "3389"], ["Ce qu'on obtient", "des dossiers partagés", "l'écran d'une machine"], ["Ce que voit l'utilisateur", "un lecteur réseau Z:", "le bureau du serveur dans une fenêtre"], ["Attaque célèbre", "WannaCry (2017)", "rançongiciels qui devinent les mots de passe"], ["Règle", "jamais ouvert sur Internet", "jamais ouvert sur Internet : passer par un VPN"]],
+        exemple: "La comptable ouvre Z:\\Factures : SMB. Karim, chez lui, relance un logiciel sur le serveur : RDP, à travers le VPN.",
+        piege: "3389, c'est le port de mon E4 (le bureau à distance de Karim remplacé par un VPN)." }
+    ],
+    pieges: [
+      ["« Évolutif »", "Le mot exact est dynamique : la page est fabriquée à la demande, pour ce client-là."],
+      ["« Statique = ne change jamais »", "Il change quand l'admin modifie les fichiers ; il est simplement le même pour tout le monde."],
+      ["« Serveur = PC sans interface »", "Ce n'est pas ce qui le définit : c'est une machine ou un logiciel qui répond aux requêtes."],
+      ["« Le client envoie le fichier PHP »", "Il envoie un chemin (GET /panier.php). Le fichier est sur le disque du serveur, et PHP s'exécute sur le serveur ; le JavaScript, lui, dans le navigateur."],
+      ["« Le TLS est indéchiffrable »", "Il l'est pour ceux qui n'ont pas la clé. Le serveur est le destinataire légitime : il a sa clé privée et partage avec le navigateur une clé de session commune (la même clé entière, pas chacun un bout)."]
+    ],
+    enplus: "<p><b>Pourquoi une base de données et pas un fichier texte ?</b> 500 clients qui valident leur panier à la même seconde écraseraient un fichier ; MySQL fait passer les écritures chacune à son tour, retrouve une ligne parmi des millions grâce à un index, et fait « tout ou rien » pour un paiement (l'intégrité de la triade CIA).</p><p><b>Je le verrai en vrai</b> dans mon lab VirtualBox : une VM Linux avec Apache, PHP et MySQL, access.log qui se remplit en direct, netstat qui montre 80, 443 et 3306 en écoute (après le point de contrôle n° 1).</p>",
+    questions: [
+      ["Karim a un VPS. Son site est piraté par une faille d'une vieille version d'Apache. Qui devait faire la mise à jour ?", "Karim : avec un VPS (IaaS), il gère l'OS et Apache, donc il les met à jour."],
+      ["Karim passe en SaaS. Son mot de passe faible est deviné. Faute de qui ?", "De Karim : même en SaaS, les accès (comptes, mots de passe, MFA) restent toujours au client."],
+      ["Explique à un collègue ce qui se passe dans le serveur quand tu ouvres ton panier.", "Apache reçoit et déchiffre, confie panier.php à PHP, PHP demande les articles à MySQL en SQL, fabrique le HTML, Apache le renvoie et note la requête dans son journal."]
+    ],
+    liens: "Vidéos : Cookie connecté « Comprendre le serveur web en 2 minutes », Formip « Comprendre le Cloud Computing : IaaS, PaaS, SaaS ». Fiches liées : 1.11 Client-serveur, HTTP et HTML · 1.13 Pare-feu et VPN · 7.1 Wireshark."
+  },
+  {
     id: "wireshark", module: "7 · Outils", chapitre: "7.1", partie: "A", niveau: "C", titre: "Wireshark : voir les couches en vrai",
     date: "14/12/2026",
     regle: "Wireshark copie chaque trame qui passe par la carte réseau et l'affiche couche par couche, sans la modifier ni la bloquer. Avec HTTPS, il voit l'enveloppe (MAC, IP, ports, poignée de main, nom du site), jamais le contenu (requête, URL précise, cookies, code de statut, page).",
