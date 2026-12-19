@@ -2842,6 +2842,52 @@ const REVISIONS = [
       ["Tape la commande qui montre seulement les lignes du port 443 dans la liste des connexions (Windows).", "netstat -an | findstr \":443\""]
     ],
     liens: ["osi", "encapsulation", "dns", "http", "depanner", "pare-feu-vpn"]
+  },
+  {
+    id: "revision-PC1", examen: "PC1", titre: "Point de contrôle n° 1 : les fondations du réseau (E1 à E4)", quand: "lundi 21/12/2026 à 15 h 30, après Picard (environ 2 h, sans IA ni notes ; repli mercredi 23/12)", remise: "20/12/2026",
+    mot: "Ce n'est pas un examen de plus : c'est le « boss » du module réseau. Il reprend tout, de la box à la requête web, et rien de nouveau n'y tombe. Tu as franchi les quatre portes (13 puis 14, 16,75, 15,75, 16,25) et, le 19/12, trois de tes plus vieux pièges ont tenu à froid : DNS en couche 7, nom du site visible malgré HTTPS, MAC de destination = passerelle. Ce qui fera la différence lundi : la règle dite AVEC le mot exact, et « parce que… » à la fin de chaque réponse. La veille, pas de cours : le Mémo (dossier 🎯 PC1) et cette fiche, c'est tout.",
+    essentiels: [
+      ["Qui fait quoi (E1)", "Le PC DÉCIDE : avec SON masque, il compare son réseau à celui de la destination (direct ou passerelle). Le switch TRANSMET dans le même réseau, d'après la MAC. Le routeur relie deux réseaux. La box = routeur + NAT + switch + Wi-Fi + modem. La passerelle = l'adresse du routeur DANS mon réseau."],
+      ["Le NAT (E1)", "À l'aller, le routeur remplace l'IP SOURCE privée par l'IP publique et note la conversation dans sa table NAT, avec un port. Au retour, c'est le PORT qui retrouve la machine (pas la MAC). Une connexion venue d'Internet sans ligne dans la table (ni redirection) est jetée."],
+      ["MAC, ARP, DHCP (E2)", "MAC = la carte voisine, change à chaque saut ; IP = la machine finale, ne change pas (sauf NAT). L'ARP demande en diffusion « qui a cette IP ? » POUR l'IP à joindre en direct, ou pour celle de la passerelle. DHCP = DORA (Discover, Offer, Request, Ack), en UDP 67/68 : IP, masque, passerelle, DNS, pour une durée (bail). 169.254 = aucun serveur DHCP n'a répondu."],
+      ["Sous-réseaux (E3)", "Taille du bloc = 2^(32 − préfixe) ; machines = taille − 2 ; masque = 256 − taille (/26 → .192). Un bloc commence à un multiple de sa taille ; diffusion = début du suivant − 1. Calcul inverse : postes + croissance + passerelle + 2, puis le plus petit bloc assez grand. Plan : le plus gros d'abord, sans chevauchement. Un sous-réseau = une interface du routeur."],
+      ["Couches, encapsulation, ports (E4)", "D-S-P-T-B : Données → Segment (4, ports) → Paquet (3, IP) → Trame (2, MAC + FCS) → Bits (1). Chaque couche ne lit que son en-tête. TCP : SYN, SYN-ACK, ACK (le 3ᵉ vient du client), fiable ; UDP : rapide, rien n'est renvoyé. Port connu = serveur, port éphémère = client. LISTENING = attend ; ESTABLISHED = connexion établie."],
+      ["La requête web et le DNS (E4)", "DHCP → ARP (passerelle) → DNS (nom → IP, jamais de port) → TCP (443) → TLS → HTTP (GET, puis code : 2 OK, 3 ailleurs, 4 ta demande, 5 le serveur). Le résolveur fait racine → TLD → autorité. A → IPv4, AAAA → IPv6, MX → un NOM + priorité, CNAME → un autre nom. TTL = durée en cache chez le résolveur, à baisser AVANT un changement."],
+      ["Pare-feu, ports à connaître", "Un pare-feu lit ses règles de haut en bas ; la première qui correspond s'applique ; le reste est refusé (refus implicite). Ports : 22 SSH, 53 DNS, 67/68 DHCP, 80 HTTP, 443 HTTPS, 445 SMB (fichiers partagés), 3389 RDP (écran à distance). SMB et RDP ne s'ouvrent jamais sur Internet : VPN."],
+      ["Dépanner avec méthode", "Reproduire le symptôme → physique → PC témoin (qui marche vraiment) → ipconfig /all comparé au plan → échelle : ping passerelle, ping 8.8.8.8, nslookup, curl -I → corriger UNE chose → rejouer le test ET re-tester ce qui marchait avant."]
+    ],
+    pieges: [
+      ["« Le switch décide, compare les IP, distribue. »", "Il TRANSMET, d'après la MAC. C'est le PC qui décide."],
+      ["« La MAC de destination, c'est le serveur. »", "C'est le saut suivant : la passerelle pour sortir. L'IP de destination, elle, reste le serveur final. ✅ à froid le 19/12."],
+      ["« Le NAT retrouve l'appareil par sa MAC. »", "Par le PORT noté dans la table NAT."],
+      ["« Le masque du /25, c'est 192.168.40.128. »", "C'est une adresse. Le masque : 255.255.255.128."],
+      ["« Mêmes trois premiers nombres, donc même réseau. »", "Seulement en /24. Sinon, calcule le bloc des deux adresses."],
+      ["DNS rangé en couche 3 ou 4.", "Couche 7 Application : il a un port (53), il voyage DANS UDP. ✅ à froid le 19/12."],
+      ["« Avec HTTPS, on ne voit rien. »", "MAC, IP, ports ET le nom du site (DNS, SNI) restent visibles. ✅ à froid le 19/12."],
+      ["FCS rangé en couche 4.", "Couche 2, vérifié par la carte réseau. Le port = couche 4."],
+      ["« Le MX donne l'adresse du serveur de mail. »", "Un NOM, puis un enregistrement A pour l'IP. C'est le serveur de mail EXPÉDITEUR qui demande le MX et essaie le suivant."],
+      ["445 et 3389 confondus (3 fausses certitudes au Mémo).", "445 = SMB = des FICHIERS partagés (lecteur Z:). 3389 = RDP = un ÉCRAN à distance."],
+      ["Réparer le DNS en renommant l'enregistrement existant.", "On AJOUTE un nom (CNAME ou A), puis on re-teste l'ANCIEN nom."],
+      ["« Le ping marche, donc le site marche. »", "Le ping prouve la route, pas le service : il faut que quelque chose écoute sur 80 / 443 (curl -I)."],
+      ["Une commande sans cible ou sans le / du début.", "nslookup www.picard.fr ; ipconfig /flushdns ; cat /etc/hosts ; netstat -an | findstr \":443\"."]
+    ],
+    jourJ: [
+      "Au brouillon, avant la 1ʳᵉ question : les 7 couches avec MAC (2), IP (3), port (4), et D-S-P-T-B.",
+      "Pour chaque adresse donnée : écris à côté la taille du bloc, le réseau et la diffusion. « Direct ou passerelle » se lit dessus.",
+      "Dans une capture ou un netstat : repère d'abord le SENS (source / destination, locale / distante).",
+      "Dans Packet Tracer : plan écrit avant de toucher, symptôme reproduit, témoin, échelle de ping, une seule correction, puis la preuve et le re-test de l'ancien. Filtres : ARP, ICMP (DNS, HTTP, TCP si le web est en cause).",
+      "Commandes à la lettre, espaces et signes compris.",
+      "Chaque réponse finit par « parce que… », avec le mot exact.",
+      "Cinq minutes à la fin pour relire : masques (commencent par 255 ?), noms des couches, ports."
+    ],
+    autotest: [
+      ["PC 192.168.10.70/26, passerelle 192.168.10.65. Il veut joindre 192.168.10.140. Direct ou passerelle, et que demande-t-il en ARP ?", "Bloc .64 à .127 : .140 est hors du bloc → passerelle ; demande ARP pour l'IP de la passerelle (.65), en diffusion."],
+      ["Un PC affiche 169.254.12.7. Que s'est-il passé, et que vérifies-tu en premier ?", "Aucun serveur DHCP n'a répondu à son Discover. D'abord le physique (câble, voyant), puis le témoin et le serveur DHCP."],
+      ["Ta box reçoit d'Internet une connexion vers le port 3389 sans redirection configurée. Que fait-elle, et pourquoi ?", "Elle la jette : aucune ligne de sa table NAT ne correspond (personne à l'intérieur n'a commencé cette conversation)."],
+      ["Explique à un collègue de Picard ce que voit un espion du Wi-Fi quand tu ouvres https://www.picard.fr.", "Les MAC (la sienne et celle de la box), les IP, le port 443, et le nom picard.fr (DNS et SNI). Pas la page, ni l'URL précise, ni les cookies."],
+      ["Le site interne ne répond plus, mais ping intranet.lan marche. Quelle commande, et qu'en conclus-tu si elle échoue ?", "curl -I http://intranet.lan : si elle échoue, rien n'écoute sur le port 80 du serveur (service arrêté), le réseau et le DNS vont bien."]
+    ],
+    liens: ["box", "routeur", "ip", "arp", "dhcp", "sous-reseaux", "osi", "encapsulation", "dns", "http", "pare-feu-vpn", "depanner"]
   }
 ];
 const revId = r => r.id;
