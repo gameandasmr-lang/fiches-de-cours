@@ -275,6 +275,11 @@ const FICHES = [
         piege: "3389, c'est le port de mon E4 (le bureau à distance de Karim remplacé par un VPN)." }
     ],
     pieges: [
+      ["✏️ 20/12 · SMB : « du transfert de fichiers local ».", "Le mot exact est PARTAGE de fichiers : un seul fichier reste sur le serveur, plusieurs personnes l'ouvrent et le modifient sur place (lecteur Z:). Envoyer une copie, c'est autre chose (KDE Connect). SMB = Server Message Block, port 445."],
+      ["✏️ 20/12 · RDP : « c'est absolument pas sécurisé ».", "RDP n'est pas dangereux en soi (il est chiffré) : c'est RDP OUVERT SUR INTERNET qui l'est (robots, force brute). Exemple réel : le prestataire installe une mise à jour sur le serveur Windows de la boutique, à distance, par le VPN."],
+      ["✏️ 20/12 · « Avec le VPN, le serveur de fichiers doit avoir le 445 ouvert vers Internet. »", "Seul le port du VPN est ouvert. Le paquet SMB voyage chiffré DANS le paquet VPN : le pare-feu ne voit même pas le 445, qui n'existe qu'après le déballage, à l'intérieur du réseau."],
+      ["✏️ 20/12 · « Changer de port ou passer en HTTP pour exposer SMB. »", "Changer de port ne protège rien (sécurité par l'obscurité : les robots testent tous les ports). Le partage par le web existe, mais en HTTPS avec identifiants (OneDrive, SharePoint, Nextcloud) ; en entreprise, le classique reste le VPN."],
+      ["✏️ 20/12 · TLS (aperçu, phase 4) : « le serveur renvoie une clé symétrique ».", "Modèle simplifié : c'est le NAVIGATEUR qui invente la clé de session, la ferme avec la clé publique du serveur ; le serveur l'ouvre avec sa clé privée. Ensuite les deux ont la même clé entière et chiffrent tout avec, dans les deux sens (chiffrement hybride). En TLS 1.3, ils la calculent ensemble (Diffie-Hellman). On dit chiffrer, pas « crypter »."],
       ["« Évolutif »", "Le mot exact est dynamique : la page est fabriquée à la demande, pour ce client-là."],
       ["« Statique = ne change jamais »", "Il change quand l'admin modifie les fichiers ; il est simplement le même pour tout le monde."],
       ["« Serveur = PC sans interface »", "Ce n'est pas ce qui le définit : c'est une machine ou un logiciel qui répond aux requêtes."],
@@ -520,6 +525,11 @@ server: cloudflare
 </svg>`
     }],
     tableaux: [
+          { titre: "✏️ 20/12 · Qui peut frapper à la porte ? L'adresse d'écoute", contexte: "Un service en écoute (LISTENING sous Windows, LISTEN sous Linux) n'est pas joignable par tout le monde : l'adresse écrite devant le port dit QUELLE porte du PC il surveille. Commande : ss -tln (Linux) ou netstat -an (Windows). Le premier réflexe d'un audit : lister ce qui écoute, puis se demander si c'est voulu (surface d'attaque).",
+            colonnes: ["Adresse devant le port", "Nom", "Qui peut se connecter", "Exemple vu le 20/12"],
+            lignes: [["127.0.0.1 (ou [::1])", "bouclage (loopback)", "seulement le PC lui-même", "l'IA locale sur 127.0.0.1:8080"], ["127.0.0.53", "résolveur local (cache DNS)", "seulement les programmes du PC", "le DNS du PC Linux sur le port 53"], ["0.0.0.0, * ou [::]", "toutes les cartes", "tout appareil du réseau local (et plus si le pare-feu laisse passer)", "KDE Connect sur *:1716"], ["192.168.1.188", "une seule carte (Ethernet)", "les appareils qui joignent cette adresse", "—"]],
+            exemple: "curl -I http://127.0.0.1:8080 → « HTTP/1.1 415 … Server: llama.cpp » (quelqu'un répond). curl -I http://192.168.1.188:8080 → « Could not connect … after 0 ms » (personne n'écoute sur cette porte : refus immédiat).",
+            piege: "127.x.x.x n'est ni privée ni publique : c'est le PC qui se parle à lui-même, le paquet ne sort jamais. Et un PC peut parler HTTP avec lui-même : HTTP n'a pas besoin d'Internet." },
           { titre: "✏️ 15/12 · Une adresse par couche : qui livre à qui", contexte: "Dans Wireshark, les lignes d'un paquet suivent l'ordre des couches, de bas en haut : Ethernet, puis IP, puis TCP. MAC, IP, port = couches 2, 3, 4, à la suite. L'IP t'amène devant l'immeuble (la machine), le port donne l'appartement (le programme). Le 15/12, tout était décalé d'un cran (IP en Transport, TCP en Présentation).",
             colonnes: ["Ligne dans Wireshark", "Couche OSI", "Colis", "Adresse dans l'en-tête", "Elle livre à…"],
             lignes: [["Ethernet II", "2 · Liaison", "trame", "MAC source / destination", "la carte voisine (le prochain saut)"], ["Internet Protocol Version 4", "3 · Réseau", "paquet", "IP source / destination", "la bonne machine"], ["Transmission Control Protocol", "4 · Transport", "segment", "port source / destination", "le bon programme sur cette machine"]],
@@ -590,6 +600,10 @@ ESTAB   192.168.1.59:<span class="n">37810</span>       x.x.x.x:<span class="n">
 <span class="n">-t = TCP · -n = en chiffres · ESTAB = poignée de main finie, conversation en cours</span>`,
     exempleNote: "Dans Packet Tracer (09/12), « Outbound PDU Details » montre les en-têtes du dehors vers le dedans : Ethernet, IP, TCP, puis HTTP. C'est l'encapsulation vue de l'extérieur. Packet Tracer simplifie HTTP (pas de ligne de statut affichée) : chaque outil montre sa partie (Chrome = la couche 7, Packet Tracer = le trajet et les emballages, Wireshark = les deux).",
     pieges: [
+      ["✏️ 20/12 · Prédiction : « en se parlant à lui-même, le PC ne peut pas faire de HTTP ; par la carte Ethernet, si ».", "L'inverse ce soir-là : l'IA locale écoute sur 127.0.0.1:8080, donc elle répond par la porte intérieure et refuse par 192.168.1.188. Lire l'adresse d'écoute dans ss -tln avant de prédire."],
+      ["✏️ 20/12 · « 127, c'est une adresse IP publique. »", "127.x.x.x est réservée au bouclage (loopback) : ni privée ni publique, elle ne sort jamais du PC."],
+      ["✏️ 20/12 · « Tous les ports sont LISTENING, donc mon ami peut tous les joindre. »", "LISTENING dit que la porte est ouverte ; l'adresse devant le port dit QUELLE porte. Sur 127.0.0.1, seul le PC lui-même entre."],
+      ["✏️ 20/12 · « HTTP, c'est forcément lié à Internet. »", "HTTP est une langue (demande, réponse, code) qui se parle sur n'importe quel réseau : page de la box (192.168.1.1), intranet, et même dans un seul PC. Internet ≠ le Web."],
       ["✏️ 11/12 · « La couche Internet ajoute l'IP de la passerelle dans l'en-tête » (vidéo Cookie connecté).", "Faux : l'en-tête IP n'a que l'IP source et l'IP de destination finale. La passerelle n'apparaît qu'en MAC, dans la trame (trouvée par ARP). Le paquet dit où on va au final, la trame à qui on le donne maintenant."],
       ["✏️ 11/12 · Switch neuf : « la trame part par diffusion ».", "Inondation (flooding) : la trame est pour UNE MAC, mais le switch ne sait pas où elle est. Diffusion (broadcast) : c'est le PC qui écrit à tous (MAC FFFF.FFFF.FFFF)."],
       ["✏️ 11/12 · « Le switch apprend l'IP et la MAC de la source. »", "Un switch de couche 2 ne lit que la trame : il apprend la MAC source + le port d'arrivée (MAC ↔ port). Jamais l'IP."],
