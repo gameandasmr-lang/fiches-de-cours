@@ -241,7 +241,7 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 // Une fiche = un objet. Pour ajouter une leçon : ajouter un objet ici et republier.
 const FICHES = [
   {
-    id: "serveur-web", module: "4 · Cloud et lab", chapitre: "4.1", partie: "A", niveau: "C", titre: "Où vit un site web : Apache, PHP, MySQL et le cloud",
+    id: "serveur-web", module: "4 · Cloud et lab", niveau: "C", titre: "Où vit un site web : Apache, PHP, MySQL et le cloud",
     date: "19/12/2026",
     regle: "Un serveur web, c'est une machine allumée en permanence et un logiciel (Apache, Nginx, IIS) qui écoute sur les ports 80 et 443 et répond aux requêtes. Il sert lui-même les fichiers statiques et confie les pages dynamiques à PHP, qui demande les données à MySQL. Plus on délègue l'hébergement (VPS = IaaS, puis PaaS, puis SaaS), moins on gère, mais ce qu'on gère, on doit le mettre à jour et le protéger ; les accès restent toujours au client.",
     figures: [{
@@ -287,10 +287,10 @@ const FICHES = [
       ["Karim passe en SaaS. Son mot de passe faible est deviné. Faute de qui ?", "De Karim : même en SaaS, les accès (comptes, mots de passe, MFA) restent toujours au client."],
       ["Explique à un collègue ce qui se passe dans le serveur quand tu ouvres ton panier.", "Apache reçoit et déchiffre, confie panier.php à PHP, PHP demande les articles à MySQL en SQL, fabrique le HTML, Apache le renvoie et note la requête dans son journal."]
     ],
-    liens: "Vidéos : Cookie connecté « Comprendre le serveur web en 2 minutes », Formip « Comprendre le Cloud Computing : IaaS, PaaS, SaaS ». Fiches liées : 1.11 Client-serveur, HTTP et HTML · 1.13 Pare-feu et VPN · 7.1 Wireshark."
+    liens: "Vidéos : Cookie connecté « Comprendre le serveur web en 2 minutes », Formip « Comprendre le Cloud Computing : IaaS, PaaS, SaaS ». Fiches liées : {ch:http} Client-serveur, HTTP et HTML · {ch:pare-feu-vpn} Pare-feu et VPN · {ch:wireshark} Wireshark."
   },
   {
-    id: "wireshark", module: "7 · Outils", chapitre: "7.1", partie: "A", niveau: "C", titre: "Wireshark : voir les couches en vrai",
+    id: "wireshark", module: "7 · Outils", niveau: "C", titre: "Wireshark : voir les couches en vrai",
     date: "14/12/2026",
     regle: "Wireshark copie chaque trame qui passe par la carte réseau et l'affiche couche par couche, sans la modifier ni la bloquer. Avec HTTPS, il voit l'enveloppe (MAC, IP, ports, poignée de main, nom du site), jamais le contenu (requête, URL précise, cookies, code de statut, page).",
     figures: [{
@@ -347,10 +347,10 @@ server: cloudflare
       ["Piège : dans la ligne Ethernet II, je lis une adresse à 6 paires hexadécimales. C'est l'IP du serveur ?",
        "Non : c'est une MAC, celle de l'appareil qui a envoyé la trame sur mon réseau local (ma box, pour une réponse venue d'internet)."]
     ],
-    liens: "TryHackMe · Pre Security, module 6 (DNS in Detail). Fiches liées : 1.9 Encapsulation, ports, TCP et UDP · 1.10 Le DNS · 1.11 Client-serveur, HTTP et HTML · 1.13 Redirection de port, pare-feu et VPN."
+    liens: "TryHackMe · Pre Security, module 6 (DNS in Detail). Fiches liées : {ch:encapsulation} Encapsulation, ports, TCP et UDP · {ch:dns} Le DNS · {ch:http} Client-serveur, HTTP et HTML · {ch:pare-feu-vpn} Redirection de port, pare-feu et VPN."
   },
   {
-    id: "pare-feu-vpn", module: "1 · Réseau", chapitre: "1.13", partie: "A", niveau: "M", titre: "Redirection de port, pare-feu et VPN",
+    id: "pare-feu-vpn", module: "1 · Réseau", niveau: "M", titre: "Redirection de port, pare-feu et VPN",
     date: "10/12/2026",
     regle: "Un service public (le site) s'expose par une redirection de port, et rien d'autre. Un service interne (compta, RDP, partages) n'est jamais exposé : on passe par le VPN, avec identifiants et MFA. Le pare-feu lit ses règles de haut en bas : la première qui correspond au paquet décide, puis il s'arrête ; la dernière ligne refuse tout le reste (refus par défaut). Il lit les en-têtes des couches 3 et 4 : IP, ports, protocole.",
     probleme: "Karim, comptable de Cycles Garrigue, télétravaille : de chez lui, il vise l'IP publique du magasin, port 3389, pour joindre le serveur de compta (192.168.10.20, derrière le NAT). La box jette sa demande : une ligne de la table NAT n'existe que si la conversation a commencé de l'intérieur ; sans ligne, elle ne sait pas à quelle machine livrer. Le NAT protège donc un peu, mais ce n'est pas un pare-feu : il a été inventé pour économiser les adresses IPv4.",
@@ -441,10 +441,10 @@ server: cloudflare
       ["Sans état ou avec état : lequel jette un ACK qui n'appartient à aucune conversation ?", "Avec état : il se souvient des conversations. Le sans état juge chaque paquet seul et ne peut pas le savoir."],
       ["Karim est au café avec son VPN : que voit l'espion, que ne voit-il pas ?", "Il voit que Karim parle au serveur VPN du magasin (IP, port du VPN, heure, volume). Il ne voit ni la machine visée, ni le port 3389, ni le contenu."]
     ],
-    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → Extending Your Network, tâches 1 à 4 (10/12). Fiches liées : 1.9 (le tableau « Ce que lit chaque couche »), 1.2 (le NAT et sa table), 1.12 (dépanner)."
+    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → Extending Your Network, tâches 1 à 4 (10/12). Fiches liées : {ch:encapsulation} (le tableau « Ce que lit chaque couche »), {ch:ip} (le NAT et sa table), {ch:depanner} (dépanner)."
   },
   {
-    id: "encapsulation", module: "1 · Réseau", chapitre: "1.9", partie: "A", niveau: "M", titre: "Encapsulation, ports, TCP et UDP",
+    id: "encapsulation", module: "1 · Réseau", niveau: "M", titre: "Encapsulation, ports, TCP et UDP",
     date: "09/12/2026",
     regle: "À l'envoi, chaque couche colle son en-tête devant (de haut en bas) ; à la réception, chaque couche lit et retire son en-tête (de bas en haut), puis passe le reste. Chaque couche ne lit que son en-tête. Les colis, dans l'ordre : Données → Segment → Paquet → Trame → Bits (« Des Sardines Pour Tous Bien »). À la couche 4, TCP ouvre une connexion (SYN, SYN-ACK, ACK) et renvoie ce qui se perd ; UDP n'ouvre rien et ne renvoie rien.",
     probleme: "Une demande HTTP seule ne dit ni pour quel programme, ni pour quelle machine, ni pour quelle carte réseau sur le chemin. Chaque couche ajoute donc son en-tête, qui répond à une seule question ; il est lu par la même couche de l'autre côté, les autres le transportent sans l'ouvrir. Avantage : on change une couche (câble → Wi-Fi) sans déranger les autres.",
@@ -613,10 +613,10 @@ ESTAB   192.168.1.59:<span class="n">37810</span>       x.x.x.x:<span class="n">
       ["Le serveur web répond à ton PC (port client 37806). Port source et port de destination du segment ?", "Source 443, destination 37806 : la réponse fait le trajet inverse, on échange les deux."],
       ["Un prestataire veut administrer le serveur Linux en Telnet, « on reste en interne ». Ta réponse ?", "Refusé : Telnet passe tout en clair, même en interne (un appareil pirate branché sur le réseau lirait le mot de passe). On impose SSH, port 22, sur TCP : la session est chiffrée."]
     ],
-    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → Packets & Frames (09/12). Vidéos Formip du 09/12 : TCP vs UDP (le cas de Sonia), l'encapsulation, le tour des protocoles TCP/IP. Fiches liées : 1.8 (OSI), 1.11 (HTTP et HTML), 1.4 (la trame et l'ARP)."
+    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → Packets & Frames (09/12). Vidéos Formip du 09/12 : TCP vs UDP (le cas de Sonia), l'encapsulation, le tour des protocoles TCP/IP. Fiches liées : {ch:osi} (OSI), {ch:http} (HTTP et HTML), {ch:arp} (la trame et l'ARP)."
   },
   {
-    id: "dns", module: "1 · Réseau", chapitre: "1.10", partie: "A", niveau: "M", titre: "Le DNS : du nom à l'adresse",
+    id: "dns", module: "1 · Réseau", niveau: "M", titre: "Le DNS : du nom à l'adresse",
     date: "07/11/2026",
     regle: "Le DNS traduit un nom de domaine en adresse IP. Une question (« quelle est l'adresse de picard.fr ? »), une réponse : l'IP de la cible. Il ne s'occupe pas des ports.",
     figures: [{
@@ -737,7 +737,7 @@ Address:  51.91.60.233           <span class="n">← LA RÉPONSE : l'IP de picar
     liens: "TryHackMe · Pre Security, module 6 « How The Web Works » → salle DNS in Detail. Fiche liée : L'adresse IP."
   },
   {
-    id: "ip", module: "1 · Réseau", chapitre: "1.2", partie: "A", niveau: "M", titre: "L'adresse IP et le masque",
+    id: "ip", module: "1 · Réseau", niveau: "M", titre: "L'adresse IP et le masque",
     date: "07/11/2026",
     regle: "Une adresse IP identifie un appareil sur un réseau. En IPv4 : 4 nombres de 0 à 255. Elle a deux parties, le réseau (la rue) et la machine (le numéro), et c'est le masque qui dit où passe la coupure.",
     figures: [{
@@ -889,7 +889,7 @@ Passerelle par défaut. . . .: fe80::2266:…%13  <span class="n">← ma box, en
     liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → What is Networking?, Intro to LAN. Fiche liée : Le DNS."
   },
   {
-    id: "http", module: "1 · Réseau", chapitre: "1.11", partie: "A", niveau: "M", titre: "Client-serveur, HTTP et HTML",
+    id: "http", module: "1 · Réseau", niveau: "M", titre: "Client-serveur, HTTP et HTML",
     date: "08/11/2026",
     regle: "HTTP, ce sont les règles de la communication pour les échanges sur le web : comment le client demande (GET /page) et comment le serveur répond (200 OK + le contenu). Le HTML est le document renvoyé : il décrit la page, le navigateur l'affiche. Ce qui s'exécute, c'est le JavaScript.",
     figures: [{
@@ -1026,7 +1026,7 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
     liens: "TryHackMe · Pre Security, module 2 « Computer Fundamentals » → Client-Server Basics ; module 6 « How The Web Works » (à venir). Fiches liées : Le DNS, L'adresse IP. La poignée de main TCP (schéma Packet Tracer) a déménagé dans la fiche 1.9."
   },
   {
-    id: "box", module: "1 · Réseau", chapitre: "1.1", partie: "A", niveau: "M", titre: "Le matériel : box, switch, routeur",
+    id: "box", module: "1 · Réseau", niveau: "M", titre: "Le matériel : box, switch, routeur",
     date: "09/11/2026",
     regle: "Le PC applique son masque à sa propre adresse et à l'adresse de destination, puis compare les deux parties réseau. Identiques : il envoie directement, et le switch remet le message. Différentes : il envoie à sa passerelle (le routeur), qui fait passer le message dans l'autre réseau.",
     figures: [{
@@ -1126,7 +1126,7 @@ PC0 → ping 192.168.2.30                Request timed out (0 sur 4) <span class
     liens: "Packet Tracer · missions A (faite le 09/11) et B (faite le 10/11, voir la fiche suivante). TryHackMe · Pre Security, module 5 « Network Fundamentals » → What is Networking?, Intro to LAN. Fiches liées : L'adresse IP, Le DNS, Le routeur et la passerelle."
   },
   {
-    id: "routeur", module: "1 · Réseau", chapitre: "1.3", partie: "A", niveau: "M", titre: "Le routeur et la passerelle par défaut",
+    id: "routeur", module: "1 · Réseau", niveau: "M", titre: "Le routeur et la passerelle par défaut",
     date: "10/11/2026",
     regle: "La passerelle par défaut, c'est l'adresse du routeur dans mon réseau : ma porte de sortie. Elle a la même partie réseau que le PC, et c'est une adresse privée. Quand la destination n'est pas dans son réseau, le PC confie le paquet à sa passerelle. Chaque machine en a besoin pour ENVOYER hors de son réseau : un ping est un aller et un retour, il faut donc une passerelle des deux côtés.",
     figures: [{
@@ -1311,7 +1311,7 @@ Passerelle partout :   PC0 → PC3   Reply TTL=127 (3/4)  <span class="n">← 1e
     liens: "Packet Tracer · mission B (mission-B.pkt, faite le 10/11). TryHackMe · Pre Security, module 5 « Network Fundamentals » → What is Networking?, Intro to LAN. Fiches liées : La box, le switch, le routeur ; L'adresse IP."
   },
   {
-    id: "depanner", module: "1 · Réseau", chapitre: "1.12", partie: "A", niveau: "M", titre: "Dépanner en 4 étages (ipconfig, ping, nslookup, curl)",
+    id: "depanner", module: "1 · Réseau", niveau: "M", titre: "Dépanner en 4 étages (ipconfig, ping, nslookup, curl)",
     date: "13/11/2026, complétée les 14 et 15/11",
     regle: "Chaque étage a besoin de celui d'en dessous : le DNS a besoin du réseau, le site a besoin du DNS. On part donc du bas : ma machine (ipconfig) → le réseau, avec une IP (ping) → les noms (nslookup) → le service (curl, le navigateur). Le premier étage qui échoue, c'est la panne : les échecs au-dessus ne sont que des ricochets.",
     figures: [{
@@ -1512,7 +1512,7 @@ curl -I https://www.picard.fr HTTP/1.1 200 OK · Server: cloudflare <span class=
     liens: "TryHackMe · Pre Security, module 3 « Operating Systems Basics » → Windows CLI Basics (faite le 13/11). Packet Tracer : packet-tracer/2026-11-14_mission-plus-internet.pkt et 2026-11-14_mission-2-plus-internet.pkt (14/11), 2026-11-15_mission-3-plus-internet.pkt (15/11 : port désactivé). Fiches liées : Le DNS ; Client-serveur, HTTP et HTML ; Le routeur et la passerelle par défaut."
   },
   {
-    id: "arp", module: "1 · Réseau", chapitre: "1.4", partie: "A", niveau: "M", titre: "L'ARP : trouver la MAC du prochain saut",
+    id: "arp", module: "1 · Réseau", niveau: "M", titre: "L'ARP : trouver la MAC du prochain saut",
     date: "26/11/2026",
     regle: "Pour fabriquer une trame, un appareil a besoin de la MAC de son prochain saut : la destination si elle est dans son réseau, sinon sa passerelle. S'il ne l'a pas dans sa table ARP, il demande à tout le réseau local (diffusion) « qui a cette IP ? », et seul le propriétaire de l'IP répond, directement, avec sa MAC.",
     probleme: "Un PC connaît l'IP de destination, mais pour remettre sa trame sur le câble il lui faut une adresse MAC : celle du prochain appareil de la chaîne. L'IP ne dit pas « quelle carte réseau ». Sans l'ARP, il saurait où va le paquet, mais pas à qui le remettre.",
@@ -1582,7 +1582,7 @@ C:\\> arp -a
     liens: "Packet Tracer : packet-tracer/2026-11-14_mission-2-plus-internet.pkt, mode Simulation (filtres ARP et ICMP seulement). TryHackMe · Pre Security, module 5 → Packets & Frames (à venir). Fiches liées : L'adresse IP et le masque ; Le routeur et la passerelle par défaut."
   },
   {
-    id: "dhcp", module: "1 · Réseau", chapitre: "1.5", partie: "A", niveau: "M", titre: "Le DHCP : recevoir ses réglages tout seul",
+    id: "dhcp", module: "1 · Réseau", niveau: "M", titre: "Le DHCP : recevoir ses réglages tout seul",
     date: "27/11/2026",
     regle: "Le DHCP règle automatiquement les machines qui arrivent sur un réseau : un serveur leur prête les 4 réglages (IP, masque, passerelle, DNS), pris dans une plage prévue à l'avance, pour une durée limitée (le bail). Le PC, qui n'a encore aucune adresse, crie sa demande à tout le réseau ; les 4 messages s'appellent DORA : Discover, Offer, Request, Acknowledge.",
     probleme: "Sans DHCP, un technicien tape les 4 réglages à la main sur chaque machine. Ta réponse du 27/11 : une seule faute de frappe casse quelque chose (le masque fausse la comparaison des parties réseau, la passerelle empêche de sortir, la case DNS empêche de trouver les noms). ✏️ En plus : deux PC reçoivent la même IP par erreur (doublon) ; le jour où le DNS change, il faut repasser sur les 200 PC ; et les portables et visiteurs qui vont et viennent doivent être configurés, puis leur adresse récupérée.",
@@ -1712,7 +1712,7 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
       ["✏️ 28/11 · Mission D : réparé avant de constater.", "Toujours noter l'état AVANT de toucher (ipconfig) : sans le « avant », pas de preuve que la réparation a changé quelque chose. Et la réparation est prouvée quand le symptôme de départ a disparu (ping de la passerelle) : on s'arrête là."],
       ["✏️ 28/11 · « Lien coupé → le PC prend une adresse 169.254. »", "Lien coupé : AUCUNE adresse (0.0.0.0, « Média déconnecté »), le Discover ne part pas. 169.254 = le lien marche, mais personne ne répond."]
     ],
-    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre 1.7, les sous-réseaux (le binaire, au 1.6, en est la base).</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>✏️ 28/11 · Côté sécurité : le faux serveur DHCP.</b> Le DHCP fait confiance au premier qui répond. Un pirate branche son portable sur une prise libre et y lance son serveur DHCP : les deux serveurs reçoivent le Discover, le PC prend la PREMIÈRE Offer arrivée. Le pirate y met <b>sa machine comme passerelle</b> (tout le trafic passe par lui : l'attaque de l'<b>homme du milieu</b>) ou <b>son propre DNS</b> (picard.fr mène à une copie du site qui vole les mots de passe : hameçonnage par détournement DNS). Signes : lenteur (le détour par le portable), alerte de certificat dans le navigateur (on ne clique jamais sur « Continuer »), et surtout la ligne <b>« Serveur DHCP »</b> d'ipconfig /all, qui donne l'adresse du serveur qui a fourni le bail. Défense : le <b>DHCP snooping</b> du switch (seul le port de confiance, déclaré à la main par l'administrateur, peut envoyer des Offer) et les prises libres désactivées.</p><p><b>✏️ 28/11 · L'empoisonnement ARP.</b> Le PC croit toute réponse ARP. Le pirate répond, et répète sans qu'on lui demande : « 192.168.1.1, c'est ma MAC ». Il empoisonne aussi la box (« l'IP du PC, c'est ma MAC ») et fait suivre le trafic : il est au milieu dans les deux sens, sans coupure visible. Il ne prend pas l'IP de la passerelle sur sa machine : conflit d'adresse IP, il serait repéré, et il a besoin de sa propre IP pour relayer. Détection : une même MAC pour deux IP dans arp -a ; arping sous Linux montre deux MAC pour une IP. Défense : l'<b>inspection ARP dynamique</b> du switch, qui s'appuie sur la table de liaisons du DHCP snooping (telle MAC a reçu telle IP sur tel port). Une protection mal configurée ne protège pas.</p><p><b>✏️ 28/11 · Le certificat (niveau Comprendre, détails en cryptographie).</b> C'est la carte d'identité du site, signée par une autorité de certification (pour picard.fr : Sectigo, certificat « OV », qui vérifie aussi que l'entreprise Picard Surgelés existe). Le système garde la liste des autorités de confiance, le navigateur vérifie la signature, le nom et la date. Recopier le certificat ne sert à rien : il faut aussi la clé privée du vrai serveur, qui ne voyage jamais. Limite : un PC déjà compromis (faux navigateur, fausse autorité installée) n'est plus protégé.</p>",
+    enplus: "<p><b>Avant le DHCP.</b> BOOTP (1985, RFC 951) distribuait déjà des adresses, mais l'administrateur devait remplir à la main une table « telle MAC → telle IP » : le problème était seulement déplacé. Le DHCP est publié en 1993 (RFC 1531, écrite principalement par Ralph Droms) avec l'idée qui change tout : l'adresse est <b>prêtée</b> pour une durée limitée, puis rendue.</p><p><b>Le /16 de 169.254.</b> Le nombre après la barre dit combien de bits forment la partie réseau. Chaque nombre d'une IP fait 8 bits : /24 = les 3 premiers nombres sont le réseau (255.255.255.0) ; /16 = les 2 premiers (255.255.0.0) ; /8 = le premier seul (255.0.0.0). On approfondira au chapitre {ch:sous-reseaux}, les sous-réseaux (le binaire, au {ch:binaire}, en est la base).</p><p><b>Le Release perdu.</b> Le Release est une politesse sans accusé de réception. S'il se perd (PC débranché, éteint brutalement), le serveur garde l'adresse réservée jusqu'à la fin du bail. Sur un Wi-Fi très fréquenté, la plage peut se vider : c'est pour ça qu'on choisit avec soin la taille de la plage et la durée du bail.</p><p><b>✏️ 28/11 · Côté sécurité : le faux serveur DHCP.</b> Le DHCP fait confiance au premier qui répond. Un pirate branche son portable sur une prise libre et y lance son serveur DHCP : les deux serveurs reçoivent le Discover, le PC prend la PREMIÈRE Offer arrivée. Le pirate y met <b>sa machine comme passerelle</b> (tout le trafic passe par lui : l'attaque de l'<b>homme du milieu</b>) ou <b>son propre DNS</b> (picard.fr mène à une copie du site qui vole les mots de passe : hameçonnage par détournement DNS). Signes : lenteur (le détour par le portable), alerte de certificat dans le navigateur (on ne clique jamais sur « Continuer »), et surtout la ligne <b>« Serveur DHCP »</b> d'ipconfig /all, qui donne l'adresse du serveur qui a fourni le bail. Défense : le <b>DHCP snooping</b> du switch (seul le port de confiance, déclaré à la main par l'administrateur, peut envoyer des Offer) et les prises libres désactivées.</p><p><b>✏️ 28/11 · L'empoisonnement ARP.</b> Le PC croit toute réponse ARP. Le pirate répond, et répète sans qu'on lui demande : « 192.168.1.1, c'est ma MAC ». Il empoisonne aussi la box (« l'IP du PC, c'est ma MAC ») et fait suivre le trafic : il est au milieu dans les deux sens, sans coupure visible. Il ne prend pas l'IP de la passerelle sur sa machine : conflit d'adresse IP, il serait repéré, et il a besoin de sa propre IP pour relayer. Détection : une même MAC pour deux IP dans arp -a ; arping sous Linux montre deux MAC pour une IP. Défense : l'<b>inspection ARP dynamique</b> du switch, qui s'appuie sur la table de liaisons du DHCP snooping (telle MAC a reçu telle IP sur tel port). Une protection mal configurée ne protège pas.</p><p><b>✏️ 28/11 · Le certificat (niveau Comprendre, détails en cryptographie).</b> C'est la carte d'identité du site, signée par une autorité de certification (pour picard.fr : Sectigo, certificat « OV », qui vérifie aussi que l'entreprise Picard Surgelés existe). Le système garde la liste des autorités de confiance, le navigateur vérifie la signature, le nom et la date. Recopier le certificat ne sert à rien : il faut aussi la clé privée du vrai serveur, qui ne voyage jamais. Limite : un PC déjà compromis (faux navigateur, fausse autorité installée) n'est plus protégé.</p>",
     questions: [
       ["Quel problème le DHCP résout-il, et que donne-t-il exactement à un PC ?",
        "Il évite de régler chaque machine à la main (fautes de frappe, doublons, changements, machines qui vont et viennent). Il prête les 4 réglages (IP, masque, passerelle, DNS) pour la durée d'un bail."],
@@ -1730,7 +1730,7 @@ C:\\> ping 192.168.1.2     → Request timed out, aucun message ne part`,
     liens: "Packet Tracer : packet-tracer/2026-11-27_mission-C-dhcp.pkt, mode Simulation (filtres DHCP et ARP seulement). Fiches liées : L'ARP ; L'adresse IP et le masque ; Le routeur et la passerelle par défaut. Mission D (28/11, dépannage d'un port éteint) : packet-tracer/2026-11-28_mission-D-pc-en-169-254.pkt."
   },
   {
-    id: "osi", module: "1 · Réseau", chapitre: "1.8", partie: "A", niveau: "M", titre: "Le modèle OSI : la communication en 7 étages",
+    id: "osi", module: "1 · Réseau", niveau: "M", titre: "Le modèle OSI : la communication en 7 étages",
     date: "08/12/2026",
     regle: "Le modèle OSI (un modèle, pas un protocole) découpe une communication réseau en 7 étages numérotés de 1 à 7. Chaque étage a un rôle et s'appuie sur celui du dessous : si un étage est cassé, tout ce qui est au-dessus tombe. On dépanne donc du bas vers le haut. Retenir l'ordre de 1 à 7 : « Pour Le Réseau, Tout Se Passe Automatiquement ».",
     probleme: "Deux problèmes. (1) Le dépannage : il faut un langage commun entre techniciens pour dire où est une panne ; « c'est un problème de couche 3 » suffit à un collègue pour regarder l'IP, le masque et la passerelle, pas le câble. (2) Les fabricants : chaque étage rend un service à celui du dessus sans qu'il ait besoin de savoir comment il le fait (le quoi, pas le comment). Chacun ne conçoit que son étage, et un câble, une carte réseau et un navigateur de marques différentes fonctionnent ensemble.",
@@ -1921,10 +1921,10 @@ Sur le serveur : netstat -an | findstr ":8443"   → aucune ligne LISTENING = le
       ["Piège : le chiffrement de HTTPS et l'affichage de la page, même couche ?",
        "Non : chiffrement (TLS) = couche 6, Présentation ; la demande et la page reçue par le navigateur = couche 7, Application."]
     ],
-    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → OSI Model (08/12). Suite : Packets & Frames (l'encapsulation). Fiches liées : 1.12 (dépanner en 4 étages, la même logique du bas vers le haut), 1.4 (l'ARP, entre couches 2 et 3), 1.11 (HTTP et ses codes)."
+    liens: "TryHackMe · Pre Security, module 5 « Network Fundamentals » → OSI Model (08/12). Suite : Packets & Frames (l'encapsulation). Fiches liées : {ch:depanner} (dépanner en 4 étages, la même logique du bas vers le haut), {ch:arp} (l'ARP, entre couches 2 et 3), {ch:http} (HTTP et ses codes)."
   },
   {
-    id: "binaire", module: "1 · Réseau", chapitre: "1.6", partie: "A", niveau: "M", titre: "Le binaire et l'octet",
+    id: "binaire", module: "1 · Réseau", niveau: "M", titre: "Le binaire et l'octet",
     date: "29/11/2026",
     regle: "C'est la même retenue qu'en décimal : quand une colonne dépasse son dernier chiffre, elle revient à 0 et ajoute 1 à la colonne de gauche. En binaire, il n'y a que deux chiffres (0 et 1) : chaque colonne vaut donc le double de celle de droite (1, 2, 4, 8… les puissances de 2). Un octet = 8 bits, de 0 à 255, soit 256 valeurs.",
     probleme: "Un ordinateur est fait de milliards de transistors, de minuscules interrupteurs : passant (1) ou bloqué (0). Deux états se distinguent sans erreur possible ; dix niveaux de tension se confondraient au moindre parasite. Il faut donc écrire tous les nombres (et toutes les lettres) avec seulement 0 et 1. C'est aussi la clé des adresses IP : chaque nombre d'une IPv4 est un octet, et le masque /24 se lit en bits.",
@@ -1991,10 +1991,10 @@ Sur le serveur : netstat -an | findstr ":8443"   → aucune ligne LISTENING = le
       ["Piège : un octet peut-il valoir 256 ?",
        "Non : de 0 à 255. Il a bien 256 valeurs, parce que le 0 en est une."]
     ],
-    liens: "TryHackMe · Pre Security, module 4 « Software Basics » → Data Representation (28/11) et Data Encoding (29/11). Fiches liées : 1.2 (les 4 octets d'une IPv4, le masque), 1.7 (les sous-réseaux, qui se calculent en bits)."
+    liens: "TryHackMe · Pre Security, module 4 « Software Basics » → Data Representation (28/11) et Data Encoding (29/11). Fiches liées : {ch:ip} (les 4 octets d'une IPv4, le masque), {ch:sous-reseaux} (les sous-réseaux, qui se calculent en bits)."
   },
   {
-    id: "sous-reseaux", module: "1 · Réseau", chapitre: "1.7", partie: "A", niveau: "M", titre: "Les sous-réseaux à la main",
+    id: "sous-reseaux", module: "1 · Réseau", niveau: "M", titre: "Les sous-réseaux à la main",
     date: "30/11/2026 (/24 et /25) · 01/12/2026 (/26, règle graduée, mission D bis) · 05/12/2026 (calcul inverse, plan à tailles différentes)",
     regle: "Le masque pose le trait entre la partie réseau (ses bits à 1) et la partie machine (ses bits à 0). /N = N bits à 1 au total, en partant de la gauche. Dans un réseau, la partie machine tout à 0 est l'adresse du réseau (son nom), tout à 1 l'adresse de diffusion ; les machines prennent tout ce qui est entre les deux. Avec n bits de machine : 2ⁿ valeurs, donc 2ⁿ − 2 machines.",
     probleme: "Avant d'envoyer quoi que ce soit, le PC doit décider : « ce destinataire est-il dans mon réseau (je livre moi-même) ou ailleurs (je confie à la passerelle) ? ». Il compare les bits de la partie réseau des deux adresses : identiques = même réseau. Et une entreprise veut séparer ses services (Vente, Stock, Wi-Fi des clients) : on découpe un réseau en plus petits, les sous-réseaux, en allongeant le masque.",
@@ -2123,7 +2123,7 @@ Réserve            .112 → .255
     exempleNote: "Vérification croisée : de .1 à .126, on compte bien 126 machines, le même nombre que la règle 2⁷ − 2. Deux méthodes, un seul résultat : c'est la preuve.",
     pieges: [
       ["✏️ 30/11 · « /25 = 25 ÷ 3 = 8,33 bits à 1 par octet. »", "Le /25 compte les 1 AU TOTAL sur les 32 bits, de gauche à droite. /25 = /24 + un bit à 1 qui déborde dans le 4ᵉ octet."],
-      ["✏️ 30/11 · 10000000 lu 124.", "Un seul 1, sous la pièce de 128 : 128. Toujours écrire la ligne des pièces (fiche 1.6)."],
+      ["✏️ 30/11 · 10000000 lu 124.", "Un seul 1, sous la pièce de 128 : 128. Toujours écrire la ligne des pièces (fiche {ch:binaire})."],
       ["✏️ 30/11 · « 128 − 2 = 126 machines » calculé à partir du masque (puis « 124 − 2 = 122 »).", "Valeur du masque ≠ nombre de machines. Le nombre de machines vient des bits à 0 (2ⁿ − 2). Avec un /25, les deux tombent sur 128 par hasard ; avec un /26, ce ne sera plus le cas."],
       ["✏️ 30/11 · Dernière machine de Vente = .127, de Stock = .255.", "La dernière place est prise par la diffusion. La dernière machine est une place avant : .126 et .254."],
       ["✏️ 30/11 · « Le .0 marque un manque de configuration. »", "C'est 0.0.0.0 (le PC sans adresse, au DHCP). Dans un réseau, le .0 est l'adresse du réseau : son nom (192.168.1.0/24)."],
@@ -2135,7 +2135,7 @@ Réserve            .112 → .255
       ["✏️ 01/12 · « Un masque au mauvais format. »", "Même format (quatre nombres) : c'est une mauvaise VALEUR (255.255.255.0 au lieu de .192)."],
       ["✏️ 01/12 · « .71 est dans le premier réseau du /26. »", "Le 1ᵉʳ va de .0 à .63 ; .71 est dans le 2ᵉ (.64 → .127)."],
       ["✏️ 01/12 · Réparation : IP changée en plus du masque.", "On corrige seulement ce qui est cassé : une IP peut être connue ailleurs (pare-feu, DNS, imprimante)."],
-      ["✏️ 01/12 · « Pour isoler le Stock, on le met en .98 et .99. »", "C'est toujours le réseau du Stock, et changer d'adresse n'isole rien. Un routeur relie, il n'isole pas : on FILTRE à R1 (ACL, pare-feu, chapitre 1.15)."],
+      ["✏️ 01/12 · « Pour isoler le Stock, on le met en .98 et .99. »", "C'est toujours le réseau du Stock, et changer d'adresse n'isole rien. Un routeur relie, il n'isole pas : on FILTRE à R1 (ACL, pare-feu, chapitre {ch:acl})."],
       ["✏️ 01/12 · 192.168.3.200/26 → « 10.0.0.192 ».", "Calcul juste, mais début recopié de la ligne d'avant : relis toujours les trois premiers nombres. À l'examen, c'est faux."],
       ["✏️ 04/12 · « Un /25 peut compter 127 postes. »", "128 adresses, 126 machines : on retire l'adresse réseau et la diffusion."],
       ["✏️ 04/12 · « Deux /25, ça fait 254 machines, comme un /24. »", "126 + 126 = 252 : chaque sous-réseau perd 2 adresses (.0 et .127, puis .128 et .255). Découper coûte."],
@@ -2153,7 +2153,7 @@ Réserve            .112 → .255
       ["✏️ 08/12 (E3) · Bloc en .80/27 refusé parce qu'il « laisse un trou », réserve donnée jusqu'à .254.", "La vraie raison : un /27 commence à un multiple de 32 (0, 32, 64, 96…), .80 est au milieu du bloc .64-.95. Et la réserve va jusqu'à .255 : ce sera la diffusion d'un futur petit bloc."],
       ["✏️ 08/12 (E3) · Passerelle .66 « possible car dans le bloc .64-.95 ».", "Être dans le bloc est nécessaire, pas suffisant : la passerelle doit être LE routeur. Ici, le routeur avait la première adresse utilisable (.65) ; .66 était un PC, qui répondait au ping sans router."]
     ],
-    enplus: "<p><b>Pourquoi découper ? (ma rubrique, 04/12, mes mots et les ajouts ✏️)</b></p><p>1. <b>Sécurité</b> : le Wi-Fi des clients ne doit pas avoir d'accès direct à la compta. Les attaques par diffusion (empoisonnement ARP, faux serveur DHCP) restent enfermées dans leur sous-réseau, ✏️ c'est-à-dire leur <b>domaine de diffusion</b> : <i>« il faudrait déjà avoir un pied dans le sous-réseau de la paie »</i>. Le pirate ne peut pas répondre à une diffusion qu'il ne reçoit pas.<br>2. <b>Organisation</b> : chaque service dans son secteur, avec ses règles. ✏️ En cas de panne, on sait où chercher (la panne du serveur de Karim, resté en /24).<br>3. ✏️ <b>Efficacité</b> : une diffusion ne dérange plus que son sous-réseau, pas tout le bâtiment (exemple du café, salle <i>Intro to LAN</i>).</p><p><b>Ce que le découpage ne fait pas</b> : protéger tout seul. Le routeur route vers tous ses sous-réseaux (le livreur en .180/26 joint la paie en .10/26). Il faut mettre un filtre ✏️ (ACL ou pare-feu, chapitre 1.15, hors E3). <b>Router ≠ isoler.</b></p><p><b>Ce qu'il coûte</b> : 2 adresses par sous-réseau (réseau et diffusion), plus 1 pour la passerelle ✏️ (une interface du routeur par sous-réseau : .1, .65, .129, .193 pour quatre /26). Un /24 en deux /25 : 252 machines, pas 254. ✏️ Et la croissance : un sous-réseau plein ne s'agrandit pas, il faut le casser et le redécouper. Prévoir la <b>réserve</b> dès le départ évite la <b>dette technique</b> (un choix rapide aujourd'hui, remboursé plus tard en travail).</p><p><b>Les « trois adresses » de la salle ≠ les nôtres.</b> La salle présente réseau / machine (<i>host</i>) / passerelle (<i>default gateway</i>). Nous : réseau / machines / diffusion. La passerelle EST une machine, avec un rôle spécial ; la diffusion n'est pas une machine. (Une ligne du tableau de la salle dit qu'un appareil « a l'adresse réseau 192.168.1.1 » : c'est maladroit, .1 est une adresse de machine.)</p><p><b>Vocabulaire anglais.</b> <i>Subnetting</i> = découper en sous-réseaux ; <i>subnet mask</i> = masque ; <i>network address</i> = adresse du réseau ; <i>host address</i> = adresse de machine ; <i>broadcast address</i> = adresse de diffusion.</p><p><b>À venir dans cette fiche</b> : la mission Karim (un plan d'adressage pour des services de tailles différentes, le plus gros d'abord).</p>",
+    enplus: "<p><b>Pourquoi découper ? (ma rubrique, 04/12, mes mots et les ajouts ✏️)</b></p><p>1. <b>Sécurité</b> : le Wi-Fi des clients ne doit pas avoir d'accès direct à la compta. Les attaques par diffusion (empoisonnement ARP, faux serveur DHCP) restent enfermées dans leur sous-réseau, ✏️ c'est-à-dire leur <b>domaine de diffusion</b> : <i>« il faudrait déjà avoir un pied dans le sous-réseau de la paie »</i>. Le pirate ne peut pas répondre à une diffusion qu'il ne reçoit pas.<br>2. <b>Organisation</b> : chaque service dans son secteur, avec ses règles. ✏️ En cas de panne, on sait où chercher (la panne du serveur de Karim, resté en /24).<br>3. ✏️ <b>Efficacité</b> : une diffusion ne dérange plus que son sous-réseau, pas tout le bâtiment (exemple du café, salle <i>Intro to LAN</i>).</p><p><b>Ce que le découpage ne fait pas</b> : protéger tout seul. Le routeur route vers tous ses sous-réseaux (le livreur en .180/26 joint la paie en .10/26). Il faut mettre un filtre ✏️ (ACL ou pare-feu, chapitre {ch:acl}, hors E3). <b>Router ≠ isoler.</b></p><p><b>Ce qu'il coûte</b> : 2 adresses par sous-réseau (réseau et diffusion), plus 1 pour la passerelle ✏️ (une interface du routeur par sous-réseau : .1, .65, .129, .193 pour quatre /26). Un /24 en deux /25 : 252 machines, pas 254. ✏️ Et la croissance : un sous-réseau plein ne s'agrandit pas, il faut le casser et le redécouper. Prévoir la <b>réserve</b> dès le départ évite la <b>dette technique</b> (un choix rapide aujourd'hui, remboursé plus tard en travail).</p><p><b>Les « trois adresses » de la salle ≠ les nôtres.</b> La salle présente réseau / machine (<i>host</i>) / passerelle (<i>default gateway</i>). Nous : réseau / machines / diffusion. La passerelle EST une machine, avec un rôle spécial ; la diffusion n'est pas une machine. (Une ligne du tableau de la salle dit qu'un appareil « a l'adresse réseau 192.168.1.1 » : c'est maladroit, .1 est une adresse de machine.)</p><p><b>Vocabulaire anglais.</b> <i>Subnetting</i> = découper en sous-réseaux ; <i>subnet mask</i> = masque ; <i>network address</i> = adresse du réseau ; <i>host address</i> = adresse de machine ; <i>broadcast address</i> = adresse de diffusion.</p><p><b>À venir dans cette fiche</b> : la mission Karim (un plan d'adressage pour des services de tailles différentes, le plus gros d'abord).</p>",
     questions: [
       ["Ton PC (192.168.1.10/24) veut parler à 192.168.1.77. Que fait-il, et comment le sait-il ?",
        "Il compare les bits de la partie réseau (les 24 bits sous les 1 du masque) : identiques, donc même réseau. Il livre lui-même (ARP pour la MAC de .77), sans passerelle."],
@@ -2176,10 +2176,10 @@ Réserve            .112 → .255
       ["✏️ 05/12 · Deux switchs reliés entre eux, branchés sur la même interface du routeur : combien de sous-réseaux ?",
        "Un seul : un sous-réseau = une interface du routeur = un domaine de diffusion, peu importe le nombre de switchs."]
     ],
-    liens: "TryHackMe · Pre Security → Intro to LAN, tâche 2 « A Primer on Subnetting » (30/11). Fiches liées : 1.6 (le binaire, la base du calcul), 1.2 (l'adresse IP et le masque), 1.3 (le routeur et la passerelle), 1.4 et 1.5 (ARP, DHCP : la diffusion)."
+    liens: "TryHackMe · Pre Security → Intro to LAN, tâche 2 « A Primer on Subnetting » (30/11). Fiches liées : {ch:binaire} (le binaire, la base du calcul), {ch:ip} (l'adresse IP et le masque), {ch:routeur} (le routeur et la passerelle), {ch:arp} et {ch:dhcp} (ARP, DHCP : la diffusion)."
   },
   {
-    id: "linux-se-reperer", module: "2 · Linux", chapitre: "2.1", partie: "A", niveau: "M", titre: "Se repérer sous Linux",
+    id: "linux-se-reperer", module: "2 · Linux", niveau: "M", titre: "Se repérer sous Linux",
     date: "29/11/2026",
     regle: "Un chemin absolu part toujours de la racine : il commence par /, et il marche d'où que l'on soit. Un chemin relatif part de là où l'on se trouve : il ne commence jamais par /. Linux distingue les majuscules : Documents et documents sont deux dossiers différents.",
     probleme: "Sur un serveur, on travaille souvent sans fenêtre ni souris, dans un terminal. Il faut donc pouvoir dire en texte où l'on est et où l'on va dans l'arborescence des dossiers, sans se tromper d'endroit : une commande lancée dans le mauvais dossier peut viser les mauvais fichiers.",
@@ -2230,10 +2230,10 @@ cd /root                →  Permission non accordée   (seul root y entre : le 
       ["✏️ 29/11 · « Un chemin absolu contient un slash. »", "Il COMMENCE par un slash. Les chemins relatifs en contiennent aussi, entre les dossiers."],
       ["✏️ 29/11 · « ~ = ma session. »", "Une session, c'est le fait d'être connecté. ~ = mon dossier personnel."],
       ["✏️ 29/11 · « cd .. = revenir en arrière. »", "Ça monte au dossier parent. Revenir au dernier dossier visité, c'est cd -."],
-      ["✏️ 29/11 · « Root agit directement sur le noyau. »", "Root est un utilisateur, le plus puissant, mais il travaille dans l'espace utilisateur. Le noyau fait le lien entre les programmes et le matériel (voir la fiche 3.1)."],
+      ["✏️ 29/11 · « Root agit directement sur le noyau. »", "Root est un utilisateur, le plus puissant, mais il travaille dans l'espace utilisateur. Le noyau fait le lien entre les programmes et le matériel (voir la fiche {ch:windows-bases})."],
       ["✏️ 29/11 · var/log.", "Sans / au début, c'est un chemin relatif (il chercherait ~/var/log). Les journaux : /var/log."]
     ],
-    enplus: "<p><b>Root, ce n'est pas le noyau.</b> Le <b>noyau</b> (kernel) est le cœur du système : il fait le lien entre les programmes et le matériel, et tout le monde travaille au-dessus de lui. <b>Root</b> est un <b>compte</b> : il a tous les droits sur les fichiers, les réglages et les programmes, mais il vit dans l'espace utilisateur, comme toi. La séparation des deux espaces est la même sous Windows et sous Linux : voir la fiche 3.1, « Les deux espaces ».</p><p><b>Le moindre privilège.</b> Si ton compte est infecté, le programme malveillant n'a que tes droits : il ne peut pas entrer dans /root ni modifier le système. Pour une tâche d'administration, on demande les droits ponctuellement avec <b>sudo</b>, au lieu de travailler en root.</p>",
+    enplus: "<p><b>Root, ce n'est pas le noyau.</b> Le <b>noyau</b> (kernel) est le cœur du système : il fait le lien entre les programmes et le matériel, et tout le monde travaille au-dessus de lui. <b>Root</b> est un <b>compte</b> : il a tous les droits sur les fichiers, les réglages et les programmes, mais il vit dans l'espace utilisateur, comme toi. La séparation des deux espaces est la même sous Windows et sous Linux : voir la fiche {ch:windows-bases}, « Les deux espaces ».</p><p><b>Le moindre privilège.</b> Si ton compte est infecté, le programme malveillant n'a que tes droits : il ne peut pas entrer dans /root ni modifier le système. Pour une tâche d'administration, on demande les droits ponctuellement avec <b>sudo</b>, au lieu de travailler en root.</p>",
     questions: [
       ["Tu es dans /home/arnaud/Documents. Écris un chemin relatif puis un chemin absolu pour aller dans /home/arnaud.",
        "Relatif : cd .. (le dossier parent). Absolu : cd /home/arnaud (ou cd ~)."],
@@ -2242,10 +2242,10 @@ cd /root                →  Permission non accordée   (seul root y entre : le 
       ["Où se trouve le dossier personnel de root, et pourquoi ton compte n'y entre pas ?",
        "Dans /root, pas dans /home. Seul root y a droit : c'est le moindre privilège, un compte infecté n'a que ses propres droits."]
     ],
-    liens: "TryHackMe · Pre Security, module 3 → Linux CLI Basics (26/11). Fiche liée : 3.1 (le système d'exploitation, le noyau et l'espace utilisateur). Suite du module 2 : gérer les fichiers, les droits, sudo."
+    liens: "TryHackMe · Pre Security, module 3 → Linux CLI Basics (26/11). Fiche liée : {ch:windows-bases} (le système d'exploitation, le noyau et l'espace utilisateur). Suite du module 2 : gérer les fichiers, les droits, sudo."
   },
   {
-    id: "windows-bases", module: "3 · Windows", chapitre: "3.1", partie: "A", niveau: "M", titre: "Le système d'exploitation et les bases de Windows",
+    id: "windows-bases", module: "3 · Windows", niveau: "M", titre: "Le système d'exploitation et les bases de Windows",
     date: "28/11/2026",
     regle: "Le système d'exploitation (OS) gère le matériel, les applications et toutes les ressources. Son cœur, le noyau, vit dans l'espace noyau, avec tous les droits sur le matériel ; les applications vivent dans l'espace utilisateur, avec des droits limités. Une application qui plante tombe seule, le système tient. Sous Windows, on règle le système dans Paramètres (et l'ancien Panneau de configuration), on surveille ce qui tourne dans le Gestionnaire des tâches, et on se protège avec Sécurité Windows et son pare-feu.",
     probleme: "Sans cette séparation, la moindre application mal écrite (ou malveillante) pourrait toucher directement au matériel et faire tomber tout l'ordinateur. Et sans comptes aux droits différents, n'importe quel utilisateur pourrait tout modifier : c'est le principe du moindre privilège.",
@@ -2820,7 +2820,7 @@ const REVISIONS = [
       ["✏️ 17/12 · 301 = « la page est redirigée ici ».", "301 = déplacée définitivement AILLEURS : la réponse donne la nouvelle adresse (Location)."],
       ["✏️ 17/12 · « Trouve l'erreur » corrigé sans le pourquoi ; TTL sans dire où il est gardé.", "Toujours : l'erreur, la correction, « parce que… ». Le TTL dit combien de temps le RÉSOLVEUR garde la réponse en cache."],
       ["✏️ 16/12 · « Au-dessus de la couche 3, ce sont les données. »", "Tu sautes la couche 4 : le SEGMENT, avec les ports."],
-      ["✏️ 16/12 · « C'est le résolveur qui essaie le MX 20. »", "Le résolveur répond puis sort de l'histoire. C'est le serveur de mail expéditeur qui se connecte et voit la panne (BD de la fiche 1.10)."],
+      ["✏️ 16/12 · « C'est le résolveur qui essaie le MX 20. »", "Le résolveur répond puis sort de l'histoire. C'est le serveur de mail expéditeur qui se connecte et voit la panne (BD de la fiche {ch:dns})."],
       ["✏️ 16/12 · « 192.168.1.10:443 est le client parce que son IP est privée. »", "Sur le serveur, c'est lui-même (adresse locale). Le client est du côté du port éphémère (51234)."],
       ["✏️ 16/12 · « L'IP de destination, c'est le routeur. »", "C'est le serveur final. Le routeur n'apparaît que dans la MAC de destination."],
       ["✏️ 15/12 · IP en Transport, TCP en Présentation.", "IP = 3 Réseau, TCP = 4 Transport. Dessine les 7 couches avant de répondre."],
@@ -2907,51 +2907,51 @@ const PHASES = [
 ];
 const phaseDe = f => PHASES.find(p => p.fiches.includes(f.id)) || PHASES.find(p => p.num === f.phase);
 
-// Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026), avec leur phase (PLAN_APPRENTISSAGE.md)
+// Leçons prévues, affichées grisées dans le sommaire, avec leur phase (PLAN_APPRENTISSAGE.md).
+// Dans une phase, elles sont listées DANS L'ORDRE OÙ ON LES VERRA (phase 2 : Linux, puis Windows et AD, puis le réseau d'entreprise).
+// Quand une leçon devient une fiche : la retirer d'ici et ajouter l'id de la fiche à la fin de sa phase dans PHASES.
+// Un id n'est donné qu'à une leçon déjà citée par un renvoi {ch:…} ; la fiche écrite reprendra cet id.
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.13", partie: "B", phase: 2, titre: "VLAN et routage entre VLAN", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.14", partie: "B", phase: 2, titre: "Plan d'adressage et routage statique", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.15", partie: "B", phase: 2, titre: "ACL et pare-feu (pfSense)", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.16", partie: "B", phase: 5, titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.17", partie: "B", phase: 5, titre: "Redondance : OSPF, STP, HSRP", niveau: "C" },
-  { module: "2 · Linux", chapitre: "2.2", partie: "A", phase: 2, titre: "Gérer les fichiers : cp, mv, rm, mkdir, cat, less", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.3", partie: "A", phase: 2, titre: "Les droits : rwx, chmod, chown, root et sudo", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.4", partie: "A", phase: 2, titre: "Utilisateurs et groupes", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.5", partie: "A", phase: 2, titre: "Chercher dans les fichiers et les journaux : grep, find, tail -f", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.6", partie: "B", phase: 2, titre: "Les services : systemctl", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.7", partie: "B", phase: 2, titre: "SSH : se connecter, le principe des clés", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.8", partie: "B", phase: 2, titre: "Installer des paquets (apt)", niveau: "C" },
-  { module: "2 · Linux", chapitre: "2.9", partie: "B", phase: 2, titre: "Planifier une tâche (cron)", niveau: "C" },
-  { module: "2 · Linux", chapitre: "2.10", partie: "B", phase: 2, titre: "Installer et sécuriser un service sur un serveur Linux", niveau: "C" },
-  { module: "2 · Linux", chapitre: "2.11", partie: "B", phase: 2, titre: "Lire et vérifier un script Bash", niveau: "IA" },
-  { module: "3 · Windows", chapitre: "3.2", partie: "A", phase: 2, titre: "Comptes, groupes, UAC et services", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.3", partie: "A", phase: 2, titre: "Le pare-feu Windows : règles entrantes et sortantes", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.4", partie: "A", phase: 2, titre: "Dépanner un poste Windows avec méthode", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.5", partie: "A", phase: 2, titre: "Les commandes PowerShell de base", niveau: "C" },
-  { module: "3 · Windows", chapitre: "3.6", partie: "B", phase: 2, titre: "Active Directory : domaine, utilisateurs, groupes, OU", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.7", partie: "B", phase: 2, titre: "Joindre un poste au domaine", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.8", partie: "B", phase: 2, titre: "Les GPO", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.9", partie: "B", phase: 2, titre: "DNS et DHCP sous Windows Server", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.10", partie: "B", phase: 2, titre: "Partages réseau et droits NTFS", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.11", partie: "B", phase: 2, titre: "L'Observateur d'événements (ID 4625)", niveau: "M" }
+  { module: "2 · Linux", phase: 2, titre: "Gérer les fichiers : cp, mv, rm, mkdir, cat, less", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "Les droits : rwx, chmod, chown, root et sudo", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "Utilisateurs et groupes", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "Chercher dans les fichiers et les journaux : grep, find, tail -f", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "Les services : systemctl", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "SSH : se connecter, le principe des clés", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "Installer des paquets (apt)", niveau: "C" },
+  { module: "2 · Linux", phase: 2, titre: "Planifier une tâche (cron)", niveau: "C" },
+  { module: "2 · Linux", phase: 2, titre: "Installer et sécuriser un service sur un serveur Linux", niveau: "C" },
+  { module: "2 · Linux", phase: 2, titre: "Lire et vérifier un script Bash", niveau: "IA" },
+  { module: "3 · Windows", phase: 2, titre: "Comptes, groupes, UAC et services", niveau: "M" },
+  { module: "3 · Windows", phase: 2, titre: "Le pare-feu Windows : règles entrantes et sortantes", niveau: "M" },
+  { module: "3 · Windows", phase: 2, titre: "Dépanner un poste Windows avec méthode", niveau: "M" },
+  { module: "3 · Windows", phase: 2, titre: "Les commandes PowerShell de base", niveau: "C" },
+  { module: "3 · Windows", phase: 2, titre: "Active Directory : domaine, utilisateurs, groupes, OU", niveau: "M" },
+  { module: "3 · Windows", phase: 2, titre: "Joindre un poste au domaine", niveau: "M" },
+  { module: "3 · Windows", phase: 2, titre: "Les GPO", niveau: "M" },
+  { module: "3 · Windows", phase: 2, titre: "DNS et DHCP sous Windows Server", niveau: "M" },
+  { module: "3 · Windows", phase: 2, titre: "Partages réseau et droits NTFS", niveau: "M" },
+  { module: "3 · Windows", phase: 2, titre: "L'Observateur d'événements (ID 4625)", niveau: "M" },
+  { module: "1 · Réseau", phase: 2, titre: "VLAN et routage entre VLAN", niveau: "M" },
+  { module: "1 · Réseau", phase: 2, titre: "Plan d'adressage et routage statique", niveau: "M" },
+  { id: "acl", module: "1 · Réseau", phase: 2, titre: "ACL et pare-feu (pfSense)", niveau: "C" },
+  { module: "1 · Réseau", phase: 5, titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
+  { module: "1 · Réseau", phase: 5, titre: "Redondance : OSPF, STP, HSRP", niveau: "C" }
 ];
+// ---- Fin des données (repère lu par deployer-classeur.js) ----
 
-// Sous-parties d'un module : une lettre → un intitulé (clé "numéro du module" + lettre)
-const PARTIES = {
-  "1A": "A. Les fondations",
-  "1B": "B. Le réseau d'entreprise",
-  "2A": "A. Se repérer et manipuler",
-  "2B": "B. Le serveur Linux",
-  "3A": "A. Le poste Windows",
-  "3B": "B. Windows Server et Active Directory",
-  "7A": "A. Analyser le réseau"
-};
-// Tri par numéro de chapitre : 1.2 avant 1.10 (comparaison nombre par nombre, pas en texte)
-const ordreChapitre = (a, b) => {
-  const x = (a.chapitre || "99").split(".").map(Number), y = (b.chapitre || "99").split(".").map(Number);
-  return x[0] - y[0] || (x[1] || 0) - (y[1] || 0);
-};
-const titreNum = f => (f.chapitre ? f.chapitre + " · " : "") + f.titre;
+// Numéro de chapitre CALCULÉ (20/12/2026, demande d'Arnaud) : « phase.rang », comme dans un manuel. Les fiches faites d'abord,
+// dans l'ordre de PHASES, puis les leçons à venir de la phase, dans l'ordre d'A_VENIR. On ne l'écrit jamais à la main.
+const NUMEROS = new Map();
+PHASES.forEach(p => {
+  const liste = [...p.fiches.map(id => FICHES.find(f => f.id === id)).filter(Boolean), ...A_VENIR.filter(f => f.phase === p.num)];
+  liste.forEach((f, i) => NUMEROS.set(f, `${p.num}.${i + 1}`));
+});
+const numero = f => NUMEROS.get(FICHES.find(x => x.id === f.id) || f) || "";
+// Un renvoi écrit {ch:…} dans un texte devient le numéro actuel de la fiche (ou de la leçon à venir) : les renvois suivent tout seuls.
+const numeroDe = id => numero(FICHES.find(f => f.id === id) || A_VENIR.find(f => f.id === id) || {});
+const renvois = html => html.replace(/\{ch:([\w-]+)\}/g, (m, id) => numeroDe(id) || "?");
+const titreNum = f => (numero(f) ? numero(f) + " · " : "") + f.titre;
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 // Une liste de pièges : chaque piège se déplie (titre = le piège, dedans = la correction), avec un bouton « tout déplier ».
@@ -2984,10 +2984,10 @@ function sommaire(actif) {
   };
   const reviser = REVISIONS.length ? `<div class="module coeur"><h2>Réviser un examen</h2>
     ${REVISIONS.map(r => `<a href="#${revId(r)}"${cur(revId(r), actif)}><span>${esc(r.examen)} · ${esc(r.quand.split(" à ")[0])}</span><span class="niv">★</span></a>`).join("")}</div>` : "";
-  // Par phase (20/12/2026) : les fiches faites dans l'ordre où on les a vues, puis les leçons à venir de la phase dans l'ordre des chapitres.
+  // Par phase (20/12/2026) : les fiches faites dans l'ordre où on les a vues, puis les leçons à venir de la phase dans l'ordre d'A_VENIR.
   const phases = PHASES.map(p => {
     const faites = p.fiches.map(id => FICHES.find(f => f.id === id)).filter(Boolean).map(f => ({ ...f, pret: true }));
-    const avenir = A_VENIR.filter(f => f.phase === p.num).sort(ordreChapitre);
+    const avenir = A_VENIR.filter(f => f.phase === p.num);
     return { p, liste: [...faites, ...avenir] };
   });
   const orphelines = FICHES.filter(f => !PHASES.some(p => p.fiches.includes(f.id))).map(f => ({ ...f, pret: true }));   // filet : une fiche oubliée dans PHASES reste visible
@@ -3033,7 +3033,7 @@ function blocModule(m, seul) {
 function pageParCoeur(id) {
   const m = PAR_COEUR.find(x => pcId(x.module) === id);
   const liste = m ? [m] : PAR_COEUR;
-  document.getElementById("fiche").innerHTML = `
+  document.getElementById("fiche").innerHTML = renvois(`
     <header class="entete">
       <div class="meta"><span>À savoir par cœur</span><span>${m ? `Module <b>${esc(m.module)}</b>` : `<b>${PAR_COEUR.length}</b> module${PAR_COEUR.length > 1 ? "s" : ""}`}</span></div>
       <h1>${m ? `Par cœur · ${esc(m.module.split(" · ")[1] || m.module)}` : "À savoir par cœur"}</h1>
@@ -3043,7 +3043,7 @@ function pageParCoeur(id) {
       <button type="button" id="pc-mode" aria-pressed="${revision}">${revision ? "Mode révision : réponses cachées" : "Mode révision : désactivé"}</button>
       <button type="button" id="pc-tout"${revision ? "" : " hidden"}>Tout dévoiler</button>
     </div>
-    <div class="pc-liste${revision ? " cache" : ""}" id="pc-liste">${liste.map(x => blocModule(x, !!m)).join("")}</div>`;
+    <div class="pc-liste${revision ? " cache" : ""}" id="pc-liste">${liste.map(x => blocModule(x, !!m)).join("")}</div>`);
   window.scrollTo(0, 0);
 }
 
@@ -3068,7 +3068,7 @@ document.addEventListener("click", e => {
 
 function pageRevision(r) {
   const fiches = r.liens.map(id => FICHES.find(f => f.id === id)).filter(Boolean);
-  document.getElementById("fiche").innerHTML = `
+  document.getElementById("fiche").innerHTML = renvois(`
     <header class="entete">
       <div class="meta"><span>Réviser un examen</span><span>Examen <b>${esc(r.examen)}</b> · ${esc(r.quand)}</span><span>Remise le ${r.remise}</span></div>
       <h1>${esc(r.examen)} · ${esc(r.titre)}</h1>
@@ -3083,7 +3083,7 @@ function pageRevision(r) {
     <section><h3><span class="num">04</span>Quatre questions pour vérifier</h3>
       <p style="color:var(--doux)">À voix haute, avant d'ouvrir la réponse. Ce ne sont pas les questions de l'examen.</p>
       <div class="questions">${r.autotest.map(([q, rep], i) => `<details id="q-${r.id}-${i}"><summary>${esc(q)}</summary><div class="reponse">${esc(rep)}</div></details>`).join("")}</div></section>
-    <p class="liens">Pour creuser un point : ${fiches.map(f => `<a href="#${f.id}">${esc(titreNum(f))}</a>`).join(" · ")} · <a href="#${pcId("1 · Réseau")}">★ À savoir par cœur</a></p>`;
+    <p class="liens">Pour creuser un point : ${fiches.map(f => `<a href="#${f.id}">${esc(titreNum(f))}</a>`).join(" · ")} · <a href="#${pcId("1 · Réseau")}">★ À savoir par cœur</a></p>`);
   window.scrollTo(0, 0);
 }
 
@@ -3106,9 +3106,9 @@ function afficher() {
   const f = FICHES.find(x => x.id === id) || FICHES.find(x => x.id === derniere) || FICHES[FICHES.length - 1];
   sommaire(f.id);
   const niveaux = { M: "Maîtriser", C: "Comprendre", IA: "Déléguer à l'IA" };
-  document.getElementById("fiche").innerHTML = `
+  document.getElementById("fiche").innerHTML = renvois(`
     <header class="entete">
-      <div class="meta"><span>Matière <b>${esc(f.module.split(" · ")[1] || f.module)}</b></span>${f.chapitre ? `<span>Chapitre <b>${f.chapitre}</b></span>` : ""}${phaseDe(f) ? `<span>Phase <b>${phaseDe(f).num}</b> · ${esc(phaseDe(f).titre)}</span>` : ""}<span>Niveau <b>${niveaux[f.niveau]}</b></span><span>Fiche du ${f.date}</span></div>
+      <div class="meta"><span>Matière <b>${esc(f.module.split(" · ")[1] || f.module)}</b></span><span>Chapitre <b>${numero(f)}</b></span>${phaseDe(f) ? `<span>Phase <b>${phaseDe(f).num}</b> · ${esc(phaseDe(f).titre)}</span>` : ""}<span>Niveau <b>${niveaux[f.niveau]}</b></span><span>Fiche du ${f.date}</span></div>
       <h1>${esc(f.titre)}</h1>
     </header>
     <p class="regle"><span>La règle</span>${esc(f.regle)}</p>
@@ -3131,7 +3131,7 @@ function afficher() {
       <div class="questions">${f.questions.map(([q, r], i) =>
         `<details id="q-${f.id}-${i}"><summary>${esc(q)}</summary><div class="reponse">${esc(r)}</div></details>`).join("")}</div>
     </section>
-    <p class="liens">${esc(f.liens)}${PAR_COEUR.some(x => x.module === f.module) ? ` <a href="#${pcId(f.module)}">★ À savoir par cœur pour ce module →</a>` : ""}</p>`;
+    <p class="liens">${esc(f.liens)}${PAR_COEUR.some(x => x.module === f.module) ? ` <a href="#${pcId(f.module)}">★ À savoir par cœur pour ce module →</a>` : ""}</p>`);
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", afficher);
