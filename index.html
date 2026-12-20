@@ -84,6 +84,7 @@ details.dossier > summary:focus-visible { outline: 2px solid var(--accent); outl
 .dossier-titre { flex: 1; }
 .compte { font: 600 .68rem var(--mono); color: var(--doux); }
 details.module > summary .dossier-titre { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--doux); font-weight: 600; }
+details.module > summary .dossier-titre small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .72rem; }   /* point de contrôle de la phase (20/12/2026) */
 details.partie > summary .dossier-titre { font-size: .8rem; font-weight: 600; color: var(--encre); }
 .dossier-contenu { display: grid; gap: 4px; margin: 4px 0 0 8px; padding-left: 8px; border-left: 1px solid var(--trait, rgba(127,127,127,.25)); }
 details.partie { margin-top: 4px; }
@@ -2892,33 +2893,47 @@ const REVISIONS = [
 ];
 const revId = r => r.id;
 
-// Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026)
+// Le classeur est rangé PAR PHASE DU PLAN (décision d'Arnaud, 20/12/2026) : comme un étudiant, la dernière phase = le dernier intercalaire.
+// Chaque phase liste ses fiches dans l'ordre où on les a vues (E1, E2, E3, E4, puis après). Nouvelle fiche = ajouter son id à la fin de la phase en cours.
+// Les leçons à venir se rangent dans leur phase par leur champ phase. La matière (module) est affichée dans chaque fiche.
+const PHASES = [
+  { num: 1, titre: "Les fondations du réseau", examen: "PC1", quand: "21/12/2026",
+    fiches: ["box", "ip", "routeur", "depanner", "arp", "dhcp", "windows-bases", "linux-se-reperer", "binaire", "sous-reseaux",
+             "osi", "encapsulation", "pare-feu-vpn", "dns", "http", "wireshark", "serveur-web"] },
+  { num: 2, titre: "Systèmes, Active Directory et lab", examen: "PC2", quand: "fin février 2027", fiches: [] },
+  { num: 3, titre: "L'admission", examen: "PC3", quand: "début mars 2027", fiches: [] },
+  { num: 4, titre: "Sécurité et SOC", examen: "PC4", quand: "fin mai 2027", fiches: [] },
+  { num: 5, titre: "L'avance AIS", examen: "PC5", quand: "fin août 2027", fiches: [] }
+];
+const phaseDe = f => PHASES.find(p => p.fiches.includes(f.id)) || PHASES.find(p => p.num === f.phase);
+
+// Leçons prévues, affichées grisées dans le sommaire (plan du module validé par Arnaud le 14/11/2026), avec leur phase (PLAN_APPRENTISSAGE.md)
 const A_VENIR = [
-  { module: "1 · Réseau", chapitre: "1.13", partie: "B", titre: "VLAN et routage entre VLAN", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.14", partie: "B", titre: "Plan d'adressage et routage statique", niveau: "M" },
-  { module: "1 · Réseau", chapitre: "1.15", partie: "B", titre: "ACL et pare-feu (pfSense)", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.16", partie: "B", titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
-  { module: "1 · Réseau", chapitre: "1.17", partie: "B", titre: "Redondance : OSPF, STP, HSRP", niveau: "C" },
-  { module: "2 · Linux", chapitre: "2.2", partie: "A", titre: "Gérer les fichiers : cp, mv, rm, mkdir, cat, less", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.3", partie: "A", titre: "Les droits : rwx, chmod, chown, root et sudo", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.4", partie: "A", titre: "Utilisateurs et groupes", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.5", partie: "A", titre: "Chercher dans les fichiers et les journaux : grep, find, tail -f", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.6", partie: "B", titre: "Les services : systemctl", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.7", partie: "B", titre: "SSH : se connecter, le principe des clés", niveau: "M" },
-  { module: "2 · Linux", chapitre: "2.8", partie: "B", titre: "Installer des paquets (apt)", niveau: "C" },
-  { module: "2 · Linux", chapitre: "2.9", partie: "B", titre: "Planifier une tâche (cron)", niveau: "C" },
-  { module: "2 · Linux", chapitre: "2.10", partie: "B", titre: "Installer et sécuriser un service sur un serveur Linux", niveau: "C" },
-  { module: "2 · Linux", chapitre: "2.11", partie: "B", titre: "Lire et vérifier un script Bash", niveau: "IA" },
-  { module: "3 · Windows", chapitre: "3.2", partie: "A", titre: "Comptes, groupes, UAC et services", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.3", partie: "A", titre: "Le pare-feu Windows : règles entrantes et sortantes", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.4", partie: "A", titre: "Dépanner un poste Windows avec méthode", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.5", partie: "A", titre: "Les commandes PowerShell de base", niveau: "C" },
-  { module: "3 · Windows", chapitre: "3.6", partie: "B", titre: "Active Directory : domaine, utilisateurs, groupes, OU", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.7", partie: "B", titre: "Joindre un poste au domaine", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.8", partie: "B", titre: "Les GPO", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.9", partie: "B", titre: "DNS et DHCP sous Windows Server", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.10", partie: "B", titre: "Partages réseau et droits NTFS", niveau: "M" },
-  { module: "3 · Windows", chapitre: "3.11", partie: "B", titre: "L'Observateur d'événements (ID 4625)", niveau: "M" }
+  { module: "1 · Réseau", chapitre: "1.13", partie: "B", phase: 2, titre: "VLAN et routage entre VLAN", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.14", partie: "B", phase: 2, titre: "Plan d'adressage et routage statique", niveau: "M" },
+  { module: "1 · Réseau", chapitre: "1.15", partie: "B", phase: 2, titre: "ACL et pare-feu (pfSense)", niveau: "C" },
+  { module: "1 · Réseau", chapitre: "1.16", partie: "B", phase: 5, titre: "VPN et Wi-Fi d'entreprise", niveau: "C" },
+  { module: "1 · Réseau", chapitre: "1.17", partie: "B", phase: 5, titre: "Redondance : OSPF, STP, HSRP", niveau: "C" },
+  { module: "2 · Linux", chapitre: "2.2", partie: "A", phase: 2, titre: "Gérer les fichiers : cp, mv, rm, mkdir, cat, less", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.3", partie: "A", phase: 2, titre: "Les droits : rwx, chmod, chown, root et sudo", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.4", partie: "A", phase: 2, titre: "Utilisateurs et groupes", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.5", partie: "A", phase: 2, titre: "Chercher dans les fichiers et les journaux : grep, find, tail -f", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.6", partie: "B", phase: 2, titre: "Les services : systemctl", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.7", partie: "B", phase: 2, titre: "SSH : se connecter, le principe des clés", niveau: "M" },
+  { module: "2 · Linux", chapitre: "2.8", partie: "B", phase: 2, titre: "Installer des paquets (apt)", niveau: "C" },
+  { module: "2 · Linux", chapitre: "2.9", partie: "B", phase: 2, titre: "Planifier une tâche (cron)", niveau: "C" },
+  { module: "2 · Linux", chapitre: "2.10", partie: "B", phase: 2, titre: "Installer et sécuriser un service sur un serveur Linux", niveau: "C" },
+  { module: "2 · Linux", chapitre: "2.11", partie: "B", phase: 2, titre: "Lire et vérifier un script Bash", niveau: "IA" },
+  { module: "3 · Windows", chapitre: "3.2", partie: "A", phase: 2, titre: "Comptes, groupes, UAC et services", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.3", partie: "A", phase: 2, titre: "Le pare-feu Windows : règles entrantes et sortantes", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.4", partie: "A", phase: 2, titre: "Dépanner un poste Windows avec méthode", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.5", partie: "A", phase: 2, titre: "Les commandes PowerShell de base", niveau: "C" },
+  { module: "3 · Windows", chapitre: "3.6", partie: "B", phase: 2, titre: "Active Directory : domaine, utilisateurs, groupes, OU", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.7", partie: "B", phase: 2, titre: "Joindre un poste au domaine", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.8", partie: "B", phase: 2, titre: "Les GPO", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.9", partie: "B", phase: 2, titre: "DNS et DHCP sous Windows Server", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.10", partie: "B", phase: 2, titre: "Partages réseau et droits NTFS", niveau: "M" },
+  { module: "3 · Windows", chapitre: "3.11", partie: "B", phase: 2, titre: "L'Observateur d'événements (ID 4625)", niveau: "M" }
 ];
 
 // Sous-parties d'un module : une lettre → un intitulé (clé "numéro du module" + lettre)
@@ -2954,9 +2969,6 @@ const nbPoints = m => m.themes.reduce((s, t) => s + t.lignes.length, 0);
 const cur = (id, actif) => id === actif ? ' aria-current="page"' : "";
 
 function sommaire(actif) {
-  const modules = {};
-  FICHES.forEach(f => (modules[f.module] ||= []).push({ ...f, pret: true }));
-  A_VENIR.forEach(f => (modules[f.module] ||= []).push(f));
   const total = PAR_COEUR.reduce((s, m) => s + nbPoints(m), 0);
   const parCoeur = `<div class="module coeur"><h2>À savoir par cœur</h2>
     <a href="#par-coeur"${cur("par-coeur", actif)}><span>Tous les modules</span><span class="niv">${total}</span></a>
@@ -2972,27 +2984,19 @@ function sommaire(actif) {
   };
   const reviser = REVISIONS.length ? `<div class="module coeur"><h2>Réviser un examen</h2>
     ${REVISIONS.map(r => `<a href="#${revId(r)}"${cur(revId(r), actif)}><span>${esc(r.examen)} · ${esc(r.quand.split(" à ")[0])}</span><span class="niv">★</span></a>`).join("")}</div>` : "";
-  document.getElementById("intercalaires").innerHTML = reviser + parCoeur + Object.entries(modules).sort(([a], [b]) => parseInt(a) - parseInt(b)).map(([m, liste]) => {   // modules dans l'ordre de leur numéro, quel que soit l'ordre des fiches dans FICHES (20/12/2026)
-
-    const pc = PAR_COEUR.find(x => x.module === m);
-    const num = m.split(" ")[0];
-    const groupes = [];
-    liste.sort(ordreChapitre).forEach(f => {
-      const cle = num + (f.partie || "");
-      if (!groupes.length || groupes[groupes.length - 1].cle !== cle) groupes.push({ cle, fiches: [] });
-      groupes[groupes.length - 1].fiches.push(f);
-    });
-    const contenu = groupes.map(g => {
-      const liens = g.fiches.map(lien).join("");
-      if (!PARTIES[g.cle]) return liens;
-      const prets = g.fiches.filter(f => f.pret).length;
-      return dossier("p" + g.cle, "partie", esc(PARTIES[g.cle]), `${prets}/${g.fiches.length}`, liens,
-        g.fiches.some(f => f.id === actif), g.fiches.some(f => f.pret));
-    }).join("") + (pc ? `<a class="lien-coeur" href="#${pcId(m)}"${cur(pcId(m), actif)}><span>★ Par cœur de ce module</span><span class="niv">${nbPoints(pc)}</span></a>` : "");
+  // Par phase (20/12/2026) : les fiches faites dans l'ordre où on les a vues, puis les leçons à venir de la phase dans l'ordre des chapitres.
+  const phases = PHASES.map(p => {
+    const faites = p.fiches.map(id => FICHES.find(f => f.id === id)).filter(Boolean).map(f => ({ ...f, pret: true }));
+    const avenir = A_VENIR.filter(f => f.phase === p.num).sort(ordreChapitre);
+    return { p, liste: [...faites, ...avenir] };
+  });
+  const orphelines = FICHES.filter(f => !PHASES.some(p => p.fiches.includes(f.id))).map(f => ({ ...f, pret: true }));   // filet : une fiche oubliée dans PHASES reste visible
+  document.getElementById("intercalaires").innerHTML = reviser + parCoeur + phases.map(({ p, liste }) => {
     const prets = liste.filter(f => f.pret).length;
-    return dossier("m" + num, "module", `Module ${esc(m)}`, `${prets}/${liste.length}`, contenu,
-      liste.some(f => f.id === actif) || actif === pcId(m), true);
-  }).join("");
+    const contenu = liste.length ? liste.map(lien).join("") : `<span class="avenir"><span>Les fiches s'écriront quand la phase s'ouvrira.</span></span>`;
+    return dossier("ph" + p.num, "module", `Phase ${p.num} · ${esc(p.titre)} <small>→ ${esc(p.examen)}, ${esc(p.quand)}</small>`, `${prets}/${liste.length}`, contenu,
+      liste.some(f => f.id === actif), prets > 0);
+  }).join("") + (orphelines.length ? dossier("ph-autres", "module", "Fiches à ranger", `${orphelines.length}`, orphelines.map(lien).join(""), orphelines.some(f => f.id === actif), true) : "");
 }
 
 // État des dossiers du sommaire (ouvert / fermé), gardé sur l'appareil
@@ -3098,12 +3102,13 @@ function afficher() {
   if (id === "par-coeur" || id.startsWith("par-coeur-")) { sommaire(id); pageParCoeur(id); return; }
   const rev = REVISIONS.find(r => r.id === id);
   if (rev) { sommaire(id); pageRevision(rev); return; }
-  const f = FICHES.find(x => x.id === id) || FICHES[FICHES.length - 1];
+  const derniere = PHASES.flatMap(p => p.fiches).filter(i => FICHES.some(x => x.id === i)).pop();   // sans adresse : la dernière fiche vue
+  const f = FICHES.find(x => x.id === id) || FICHES.find(x => x.id === derniere) || FICHES[FICHES.length - 1];
   sommaire(f.id);
   const niveaux = { M: "Maîtriser", C: "Comprendre", IA: "Déléguer à l'IA" };
   document.getElementById("fiche").innerHTML = `
     <header class="entete">
-      <div class="meta"><span>Module ${esc(f.module)}</span>${f.chapitre ? `<span>Chapitre <b>${f.chapitre}</b></span>` : ""}<span>Niveau <b>${niveaux[f.niveau]}</b></span><span>Fiche du ${f.date}</span></div>
+      <div class="meta"><span>Matière <b>${esc(f.module.split(" · ")[1] || f.module)}</b></span>${f.chapitre ? `<span>Chapitre <b>${f.chapitre}</b></span>` : ""}${phaseDe(f) ? `<span>Phase <b>${phaseDe(f).num}</b> · ${esc(phaseDe(f).titre)}</span>` : ""}<span>Niveau <b>${niveaux[f.niveau]}</b></span><span>Fiche du ${f.date}</span></div>
       <h1>${esc(f.titre)}</h1>
     </header>
     <p class="regle"><span>La règle</span>${esc(f.regle)}</p>
@@ -3112,7 +3117,7 @@ function afficher() {
       <section><h3><span class="num">02</span>L'analogie</h3><p>${esc(f.analogie)}</p></section>
     </div>
     <section><h3><span class="num">03</span>Le schéma</h3>
-      ${(f.figures || []).map(g => `<figure>${g.photos ? `<div class="photos${g.bd ? " bd" : ""}">${g.photos.map(p => `<div class="photo"><img class="zoomable" tabindex="0" src="${p.img}" alt="${esc(p.alt)}" data-txt="${esc(p.titre + (p.texte ? " · " + p.texte : ""))}" loading="lazy"><b>${esc(p.titre)}</b>${p.texte ? `<span style="font-size:.88rem">${esc(p.texte)}</span>` : ""}<small>${esc(p.credit)}</small></div>`).join("")}</div>` : g.img ? `<img class="illus zoomable" tabindex="0" src="${g.img}" alt="${esc(g.alt)}" data-txt="${esc(g.legende)}" loading="lazy">` : `<div class="dessin zoomable" tabindex="0" data-txt="${esc(g.legende)}">${g.svg}</div>`}<figcaption>${esc(g.legende)}</figcaption></figure>`).join("")}
+      ${(f.figures || []).map(g => `<figure>${g.photos ? `<div class="photos${g.bd ? " bd" : ""}">${g.photos.map(p => `<div class="photo"><img class="zoomable" tabindex="0" src="${p.img}" alt="${esc(p.alt || p.titre)}" data-txt="${esc(p.titre + (p.texte ? " · " + p.texte : ""))}" loading="lazy"><b>${esc(p.titre)}</b>${p.texte ? `<span style="font-size:.88rem">${esc(p.texte)}</span>` : ""}${p.credit ? `<small>${esc(p.credit)}</small>` : ""}</div>`).join("")}</div>` : g.img ? `<img class="illus zoomable" tabindex="0" src="${g.img}" alt="${esc(g.alt)}" data-txt="${esc(g.legende)}" loading="lazy">` : `<div class="dessin zoomable" tabindex="0" data-txt="${esc(g.legende)}">${g.svg}</div>`}<figcaption>${esc(g.legende)}</figcaption></figure>`).join("")}
       <pre>${f.schema}</pre></section>
     ${f.tableaux ? `<section><h3><span class="num">03 bis</span>Les tableaux à recopier</h3>${f.tableaux.map(tableauFiche).join("")}</section>` : ""}
     <section><h3><span class="num">04</span>Testé dans mon terminal</h3><pre>${f.exemple}</pre><p>${f.exempleNote}</p></section>
