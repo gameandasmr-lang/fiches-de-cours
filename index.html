@@ -2374,6 +2374,8 @@ const PAR_COEUR = [
         ["443", "HTTPS : le Web, chiffré"],
         ["3389", "✏️ 09/12 · RDP : le bureau à distance de Windows, sur TCP (exposé sur Internet = porte des rançongiciels → VPN)"],
         ["445", "✏️ 10/12 · SMB : partage de fichiers et d'imprimantes Windows, TCP (jamais ouvert sur Internet : WannaCry, 2017)"],
+        ["127.0.0.1", "✏️ 20/12 · bouclage (loopback) : le PC qui se parle à lui-même, ni privée ni publique ; un service qui y écoute n'est joignable que depuis le PC"],
+        ["ss -tln", "✏️ 20/12 · Linux : les ports TCP en écoute, en chiffres (≈ netstat -an sous Windows) ; lire l'adresse devant le port"],
         ["Port client (éphémère)", "✏️ 09/12 · Tiré au hasard par le PC (ex. 37806) ; vers le serveur : source = port client, destination = 443 ; au retour, on échange"] ] },
       { titre: "✏️ L'encapsulation et TCP", fiche: "encapsulation", lignes: [
         ["Les colis, dans l'ordre", "Données (7-5) → Segment (4) → Paquet (3) → Trame (2) → Bits (1) : « Des Sardines Pour Tous Bien »"],
