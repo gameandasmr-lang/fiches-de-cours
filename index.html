@@ -2898,9 +2898,11 @@ const revId = r => r.id;
 // Les leçons à venir se rangent dans leur phase par leur champ phase. La matière (module) est affichée dans chaque fiche.
 const PHASES = [
   { num: 1, titre: "Les fondations du réseau", examen: "PC1", quand: "21/12/2026",
-    fiches: ["box", "ip", "routeur", "depanner", "arp", "dhcp", "windows-bases", "linux-se-reperer", "binaire", "sous-reseaux",
-             "osi", "encapsulation", "pare-feu-vpn", "dns", "http", "wireshark", "serveur-web"] },
-  { num: 2, titre: "Systèmes, Active Directory et lab", examen: "PC2", quand: "fin février 2027", fiches: [] },
+    fiches: ["box", "ip", "routeur", "depanner", "arp", "dhcp", "binaire", "sous-reseaux",
+             "osi", "encapsulation", "pare-feu-vpn", "dns", "http"] },
+  // Règle d'Arnaud (20/12/2026) : une notion « pilier » vue en avance se range dans la phase où elle sera évaluée, pas dans celle où on l'a vue.
+  { num: 2, titre: "Systèmes, Active Directory et lab", examen: "PC2", quand: "fin février 2027",
+    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web"] },
   { num: 3, titre: "L'admission", examen: "PC3", quand: "début mars 2027", fiches: [] },
   { num: 4, titre: "Sécurité et SOC", examen: "PC4", quand: "fin mai 2027", fiches: [] },
   { num: 5, titre: "L'avance AIS", examen: "PC5", quand: "fin août 2027", fiches: [] }
