@@ -2634,7 +2634,14 @@ const PAR_COEUR = [
       ["✏️ « Le résolveur DNS attend sur le port 80. » (28/11)", "53. Taper une adresse = deux voyages : d'abord le DNS (53), puis le serveur web (80 en http, 443 en https, jamais les deux)."],
       ["✏️ 169.254 : « je vérifie le serveur DHCP ». (28/11, deux fois)", "D'abord le PC témoin : lui seul, ou tout le monde ?"],
       ["✏️ « DHCP = UDP 67, parce qu'une poignée de main serait trop longue. » (02/12)", "UDP 67 (serveur) / 68 (client), parce que le client n'a pas encore d'IP et doit crier en diffusion, ce que TCP ne sait pas faire. Le « trop long », c'est la raison du DNS."],
-      ["✏️ « Après R1, la MAC source est celle de R1 côté réseau. » (02/12)", "Dire QUEL côté : R1 a une MAC dans chaque réseau. Après R1 = son interface côté réseau de destination ; avant R1 = son interface côté PC (la passerelle)."]
+      ["✏️ « Après R1, la MAC source est celle de R1 côté réseau. » (02/12)", "Dire QUEL côté : R1 a une MAC dans chaque réseau. Après R1 = son interface côté réseau de destination ; avant R1 = son interface côté PC (la passerelle)."],
+      ["✏️ ping 8.8.8.8 répond, ping d'un nom échoue : « panne d'Internet ». (PC1, 21/12, déjà raté à l'E1)", "Internet marche (l'IP publique répond) : c'est le DNS. Vérifier le serveur DNS dans ipconfig /all, puis nslookup."],
+      ["✏️ Case « première et dernière utilisables » : .0 et .63. (PC1, 21/12)", "Ce sont le réseau et la diffusion, jamais utilisables. En /26 depuis .0 : .1 à .62."],
+      ["✏️ DORA : « Answer » ; l'Offer « propose une plage ». (PC1, 21/12)", "Ack (accusé de réception). L'Offer propose UNE adresse, avec masque, passerelle, DNS et bail."],
+      ["✏️ 445 → RDP, 3389 → « SMP », 67 oublié, 443 pour http://. (PC1, 21/12)", "445 = SMB (fichiers), 3389 = RDP (écran), 67 = DHCP serveur, 80 = HTTP, 443 = HTTPS."],
+      ["✏️ show ipconfig brief ; cat /etc/host. (PC1, 21/12)", "show ip interface brief (Cisco) ; cat /etc/hosts (avec le s)."],
+      ["✏️ Caméras IP dans la compta : « un pirate pourrait éteindre les caméras ». (PC1, 21/12)", "À l'envers : c'est la CAMÉRA piratée (mot de passe par défaut, jamais mise à jour) qui ouvre la porte de la compta. Réseau à part ET filtre au routeur."],
+      ["✏️ Lire trop vite (PC1, 21/12 : « ton plan », « utilisables », http://).", "Avant de répondre, souligner les mots de la consigne ; avant de rendre, relire chaque réponse face à sa consigne."]
     ]
   },
   {
@@ -2861,7 +2868,7 @@ const REVISIONS = [
     liens: ["osi", "encapsulation", "dns", "http", "depanner", "pare-feu-vpn"]
   },
   {
-    id: "revision-PC1", examen: "PC1", titre: "Point de contrôle n° 1 : les fondations du réseau (E1 à E4)", quand: "lundi 21/12/2026 à 15 h 30, après Picard (environ 2 h, sans IA ni notes ; repli mercredi 23/12)", remise: "20/12/2026",
+    id: "revision-PC1", examen: "PC1", titre: "Point de contrôle n° 1 : les fondations du réseau (E1 à E4)", quand: "passé le lundi 21/12/2026 au soir : 14,75/20, porte franchie (pièges ajoutés au « Par cœur » du module 1)", remise: "20/12/2026",
     mot: "Ce n'est pas un examen de plus : c'est le « boss » du module réseau. Il reprend tout, de la box à la requête web, et rien de nouveau n'y tombe. Tu as franchi les quatre portes (13 puis 14, 16,75, 15,75, 16,25) et, le 19/12, trois de tes plus vieux pièges ont tenu à froid : DNS en couche 7, nom du site visible malgré HTTPS, MAC de destination = passerelle. Ce qui fera la différence lundi : la règle dite AVEC le mot exact, et « parce que… » à la fin de chaque réponse. La veille, pas de cours : le Mémo (dossier 🎯 PC1) et cette fiche, c'est tout.",
     essentiels: [
       ["Qui fait quoi (E1)", "Le PC DÉCIDE : avec SON masque, il compare son réseau à celui de la destination (direct ou passerelle). Le switch TRANSMET dans le même réseau, d'après la MAC. Le routeur relie deux réseaux. La box = routeur + NAT + switch + Wi-Fi + modem. La passerelle = l'adresse du routeur DANS mon réseau."],
