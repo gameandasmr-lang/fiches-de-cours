@@ -162,6 +162,8 @@ img.illus { display: block; width: 100%; height: auto; border-radius: 8px; borde
 .photo b { font-size: .9rem; }
 .photos.bd { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
 .photo small { font-size: .75rem; color: var(--doux); }
+details.animation iframe { display: block; width: 100%; height: min(1000px, 92vh); border: 0; border-top: 1px solid var(--trait); }
+.animation-lien { font-size: .9rem; }
 figcaption { font-size: .88rem; color: var(--doux); max-width: 70ch; }
 .liens { font-size: .9rem; color: var(--doux); border-top: 1px solid var(--trait); padding-top: 16px; }
 code { font: .9em var(--mono); background: var(--accent-fond); padding: 1px 5px; border-radius: 4px; }
@@ -2326,6 +2328,70 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
     ],
     liens: "TryHackMe · Pre Security, module 3 « Operating Systems Basics » → Operating Systems: Introduction et Windows Basics (faites le 27/11). Suite : Windows CLI Basics et Operating System Security (déjà faites), puis le module 3 de la formation (Windows Server, Active Directory)."
   },
+  {
+    id: "droits-linux", module: "2 · Linux", niveau: "M", titre: "Les droits : lire rwx et corriger avec chmod",
+    date: "24/12/2026",
+    regle: "Trois publics, toujours dans le même ordre : propriétaire, groupe, autres. Trois droits : r, w, x. Linux prend le premier public qui correspond à la personne, et s'arrête là. Sur un dossier, r permet de lister les noms (ls) et x permet d'entrer (cd).",
+    probleme: "Le mot de passe sert à vérifier que l'utilisateur est bien celui qu'il dit être : c'est l'authentification. Les droits disent ce qu'il peut faire ensuite : c'est l'autorisation. Tout le monde dans l'entreprise ne doit pas pouvoir lire, modifier ou exécuter la même chose : c'est le moindre privilège. Le stagiaire a un mot de passe valable, mais il ne doit pas lire les salaires.",
+    analogie: "Un dossier, c'est un immeuble. r, c'est lire les noms sur l'interphone ; x, c'est avoir la clé de la porte. On peut lire l'interphone sans pouvoir entrer.",
+    figures: [{ legende: "Lire une ligne de droits : un signe pour le type, puis trois blocs de trois. La ligne donne le nom du groupe, jamais la liste de ses membres.", svg: `<svg viewBox="0 0 700 250" role="img" aria-label="Lecture de la ligne d rwx r-x --- julie compta Comptabilite : d = dossier ; rwx = droits de julie, la propriétaire ; r-x = droits du groupe compta ; trois tirets = aucun droit pour les autres.">
+  <g font-family="IBM Plex Mono, Consolas, monospace" font-size="26" fill="currentColor">
+    <text x="30" y="60">d</text><text x="70" y="60" font-weight="700" style="fill:var(--accent)">rwx</text><text x="150" y="60" font-weight="700">r-x</text><text x="230" y="60" opacity=".6">---</text><text x="330" y="60" style="fill:var(--accent)">julie</text><text x="450" y="60">compta</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M38 72 V205 H60 M92 72 V170 H115 M172 72 V135 H195 M252 72 V100 H275"/></g>
+  <g fill="currentColor" font-size="14">
+    <text x="282" y="105">les autres (le stagiaire) : aucun droit</text>
+    <text x="202" y="140">le groupe compta (Sofia) : lister et entrer</text>
+    <text x="122" y="175">la propriétaire (Julie) : lister, modifier dedans, entrer</text>
+    <text x="67" y="210">le type : d = dossier, - = fichier</text>
+  </g>
+</svg>` },
+      { animation: "animations/droits-linux-bureau.html", titre: "Le ticket de Marc (3D, avec la voix)", legende: "Marc n'arrive pas à lire un fichier : le noyau pose ses questions dans l'ordre, puis l'administrateur corrige au plus juste." },
+      { animation: "animations/droits-linux.html", titre: "Les droits Linux pas à pas (2D)", legende: "La version courte, pour réviser." }],
+    schema:
+`<span class="p">ls -l fichier</span>        voir les droits (ls -ld pour un dossier)
+<span class="p">id</span>                   mon numéro (UID) et mes groupes ; id paul : ceux de Paul
+<span class="p">chmod</span>                qui + signe + droit + <span class="n">cible</span>
+  qui                  u propriétaire · g groupe · o autres
+  signe                + ajoute · - retire · = met exactement
+<span class="p">chmod g+w planning.txt</span>   le groupe peut modifier le fichier
+<span class="p">chmod o-x Direction</span>      les autres n'entrent plus dans le dossier`,
+    exemple:
+`<span class="p">Preuve du 23/12, dans son propre terminal</span>
+chmod u=r essai-droit   →  ls : le nom s'affiche · cd : Permission non accordée
+chmod u=x essai-droit   →  ls : Permission non accordée · cd : ça entre, cat note.txt marche
+<span class="p">Mission : les autres ne doivent plus lire salaire.txt</span>
+ls -l salaire.txt       →  -rw-r--r--
+chmod o-r salaire.txt
+ls -l salaire.txt       →  -rw-r-----     (réparé, puis prouvé)`,
+    exempleNote: "Quand un accès est refusé : 1. propriétaire, groupe ou autres ? 2. quels droits actuels ? 3. de quel droit a-t-il besoin pour sa mission ? 4. a-t-il x sur tous les dossiers du chemin ? 5. je corrige au plus juste, puis je prouve.",
+    tableaux: [
+      { titre: "Ce que chaque droit permet, sur un fichier et sur un dossier", contexte: "Les mêmes lettres n'ont pas le même effet selon la cible.",
+        colonnes: ["Droit", "Sur un fichier", "Sur un dossier"],
+        lignes: [["r", "lire son contenu (cat)", "lister les noms de ce qu'il contient (ls)"], ["w", "modifier son contenu", "créer, renommer, supprimer dedans (avec x)"], ["x", "le lancer comme un programme", "entrer dedans (cd)"]],
+        exemple: "drwxr----- julie compta : Sofia (groupe compta) a r--. Elle voit les noms, mais n'entre pas. Correction : chmod g+x.",
+        piege: "Pour supprimer un fichier, Linux regarde en général les droits du DOSSIER, pas ceux du fichier." },
+      { titre: "Chercher et enregistrer : grep, find, > et >>", contexte: "Salle Linux Fundamentals partie 1. Pour garder une trace d'un journal sans perdre ses notes.",
+        colonnes: ["Outil", "Ce qu'il fait"],
+        lignes: [["grep \"texte\" fichier", "affiche les lignes entières qui contiennent le texte"], ["find -name nom", "cherche un fichier par son nom"], [">", "envoie la sortie dans un fichier, en effaçant l'ancien contenu"], [">>", "envoie la sortie dans un fichier, à la suite"], ["&&", "lance la 2e commande seulement si la 1re a réussi"]],
+        exemple: "grep \"erreur\" /var/log/access.log >> preuves.txt",
+        piege: "echo n'est pas obligatoire : > et >> prennent la sortie de n'importe quelle commande." }
+    ],
+    pieges: [
+      ["✏️ 23/12 · « Pour cd, il faut r. »", "cd n'a pas besoin de r, mais de x : entrer = x, lister = r."],
+      ["✏️ 23/12 · Les journaux dans /etc/logs.", "Les journaux sont dans /var/log. /etc = les réglages."],
+      ["✏️ 24/12 · chmod o-r tout court.", "Il manque la cible : « opérande manquant »."],
+      ["✏️ 24/12 · /Direction pour un dossier placé là où je suis.", "Le / du début veut dire « à la racine ». Sinon : juste Direction."],
+      ["✏️ 24/12 · Lancer grep, puis echo \"résultat\" >> preuves.txt.", "Ça n'enregistre que la phrase. Une seule commande : grep … >> preuves.txt."]
+    ],
+    enplus: "<p><b>Comment le noyau reconnaît-il quelqu'un ?</b> Par des numéros. Chaque compte a un <b>UID</b>, chaque groupe un <b>GID</b> ; à la connexion, ils sont attachés à la session, comme un badge. Le fichier porte aussi l'UID de son propriétaire et le GID de son groupe : le noyau compare. root a toujours l'UID 0.</p><p><b>Deux façons de corriger.</b> Changer les droits (<b>chmod</b>), ou ajouter la personne au groupe si elle doit en faire partie (Marc, dans l'animation). Jamais rwx pour tout le monde : ça « répare », mais ça ouvre à tous.</p>",
+    questions: [
+      ["Un collègue voit un dossier avec ls, mais cd lui répond « Permission non accordée ». Que lui manque-t-il ?", "Le droit x sur ce dossier, dans le bloc de son public (propriétaire, groupe ou autres)."],
+      ["-rw-r----- julie compta : que peut faire le stagiaire, qui n'est pas dans compta ?", "Rien : il est dans les autres, son bloc est ---."],
+      ["Quelle différence entre authentification et autorisation ?", "Authentification : prouver qui l'on est (mot de passe). Autorisation : ce qu'on a le droit de faire ensuite (rwx)."]
+    ],
+    liens: "TryHackMe · Linux Fundamentals partie 1 (24/12). Fiche liée : {ch:linux-se-reperer}. Suite : les droits en chiffres (755), chown, root et sudo."
+  },
 ];
 // « À savoir par cœur » (demande d'Arnaud, 12/11/2026) : un intercalaire à part, avec un sous-dossier par module.
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
@@ -2645,7 +2711,7 @@ const PAR_COEUR = [
     ]
   },
   {
-    module: "2 · Linux", maj: "05/12/2026",
+    module: "2 · Linux", maj: "24/12/2026",
     themes: [
       { titre: "Se repérer", fiche: "linux-se-reperer", lignes: [
         ["/", "La racine de tout le système"],
@@ -2667,13 +2733,25 @@ const PAR_COEUR = [
         ["free -h · df -h", "La mémoire vive · l'espace des disques (-h = lisible)"],
         ["Disque plein ?", "df -h, puis chercher dans /var/log"],
         ["systemctl status apache2", "Le service tourne-t-il, et depuis quand ? (q pour sortir)"],
-        ["cat fichier | less", "Le tube | passe la sortie de gauche à droite ; less défile au clavier, q pour quitter"] ] }
+        ["cat fichier | less", "Le tube | passe la sortie de gauche à droite ; less défile au clavier, q pour quitter"] ] },
+      { titre: "Les droits", fiche: "droits-linux", lignes: [
+        ["Les 3 publics, dans l'ordre", "Propriétaire (u), groupe (g), autres (o)"],
+        ["Lister un dossier", "ls → il faut r"],
+        ["Entrer dans un dossier", "cd → il faut x"],
+        ["Créer ou supprimer dans un dossier", "Il faut w et x sur le DOSSIER"],
+        ["chmod", "Qui + signe (+ - =) + droit + CIBLE : chmod g+x Comptabilite"],
+        ["Authentification / autorisation", "Prouver qui l'on est / ce qu'on a le droit de faire"] ] },
+      { titre: "Chercher et enregistrer", fiche: "droits-linux", lignes: [
+        ["grep · find", "Un texte DANS un fichier · un fichier par son NOM"],
+        ["> · >>", "Remplace tout · ajoute à la fin"] ] }
     ],
     pieges: [
       ["✏️ /document/travail « relatif ». (29/11)", "Il commence par / : absolu."],
       ["✏️ « ~ = ma session ». (29/11)", "~ = mon dossier personnel."],
       ["✏️ « Root agit sur le noyau ». (29/11)", "Root est un utilisateur ; le noyau fait le lien avec le matériel."],
       ["✏️ cat etc/hosts (9 fois sur 12 au Mémo). (05/12)", "Sans le / du début, c'est un chemin relatif : depuis ~, il cherche /home/arnaud/etc/hosts. Écrire cat /etc/hosts."],
+      ["✏️ « cd a besoin de r ». (23/12)", "Entrer = x. Lister = r."],
+      ["✏️ /etc/logs. (23/12)", "Les journaux : /var/log."],
       ["✏️ « Le fichier /var ». (05/12)", "/var est un dossier. Et un .sh est un script (des commandes), pas une page HTML."]
     ]
   },
@@ -2925,7 +3003,7 @@ const PHASES = [
              "osi", "encapsulation", "pare-feu-vpn", "dns", "http"] },
   // Règle d'Arnaud (20/12/2026) : une notion « pilier » vue en avance se range dans la phase où elle sera évaluée, pas dans celle où on l'a vue.
   { num: 2, titre: "Systèmes, Active Directory et lab", examen: "PC2", quand: "fin février 2027",
-    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web"] },
+    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web", "droits-linux"] },
   { num: 3, titre: "L'admission", examen: "PC3", quand: "début mars 2027", fiches: [] },
   { num: 4, titre: "Sécurité et SOC", examen: "PC4", quand: "fin mai 2027", fiches: [] },
   { num: 5, titre: "L'avance AIS", examen: "PC5", quand: "fin août 2027", fiches: [] }
@@ -2938,7 +3016,7 @@ const phaseDe = f => PHASES.find(p => p.fiches.includes(f.id)) || PHASES.find(p 
 // Un id n'est donné qu'à une leçon déjà citée par un renvoi {ch:…} ; la fiche écrite reprendra cet id.
 const A_VENIR = [
   { module: "2 · Linux", phase: 2, titre: "Gérer les fichiers : cp, mv, rm, mkdir, cat, less", niveau: "M" },
-  { module: "2 · Linux", phase: 2, titre: "Les droits : rwx, chmod, chown, root et sudo", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "Les droits, suite : les chiffres (755), chown, root et sudo", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Utilisateurs et groupes", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Chercher dans les fichiers et les journaux : grep, find, tail -f", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Les services : systemctl", niveau: "M" },
@@ -3122,6 +3200,10 @@ const tableauFiche = t => `<div class="tab-fiche">
     ${t.piege ? `<p class="tab-piege"><b>Piège</b>${esc(t.piege)}</p>` : ""}
   </div>`;
 
+// Une figure animée : { animation: "animations/nom.html", titre, legende } ; le fichier est dans fiches/animations/.
+// La page ne se charge qu'à l'ouverture (iframe « lazy » dans un details fermé) : la fiche reste légère sur téléphone.
+const figureAnimation = g => `<details class="animation"><summary>Animation : ${esc(g.titre)}</summary><iframe src="${g.animation}" title="${esc(g.titre)}" loading="lazy" allow="autoplay; fullscreen"></iframe></details><a class="animation-lien" href="${g.animation}" target="_blank" rel="noopener">Ouvrir l'animation en pleine page</a>`;
+
 function afficher() {
   const id = location.hash.slice(1);
   if (id === "par-coeur" || id.startsWith("par-coeur-")) { sommaire(id); pageParCoeur(id); return; }
@@ -3142,7 +3224,7 @@ function afficher() {
       <section><h3><span class="num">02</span>L'analogie</h3><p>${esc(f.analogie)}</p></section>
     </div>
     <section><h3><span class="num">03</span>Le schéma</h3>
-      ${(f.figures || []).map(g => `<figure>${g.photos ? `<div class="photos${g.bd ? " bd" : ""}">${g.photos.map(p => `<div class="photo"><img class="zoomable" tabindex="0" src="${p.img}" alt="${esc(p.alt || p.titre)}" data-txt="${esc(p.titre + (p.texte ? " · " + p.texte : ""))}" loading="lazy"><b>${esc(p.titre)}</b>${p.texte ? `<span style="font-size:.88rem">${esc(p.texte)}</span>` : ""}${p.credit ? `<small>${esc(p.credit)}</small>` : ""}</div>`).join("")}</div>` : g.img ? `<img class="illus zoomable" tabindex="0" src="${g.img}" alt="${esc(g.alt)}" data-txt="${esc(g.legende)}" loading="lazy">` : `<div class="dessin zoomable" tabindex="0" data-txt="${esc(g.legende)}">${g.svg}</div>`}<figcaption>${esc(g.legende)}</figcaption></figure>`).join("")}
+      ${(f.figures || []).map(g => `<figure>${g.animation ? figureAnimation(g) : g.photos ? `<div class="photos${g.bd ? " bd" : ""}">${g.photos.map(p => `<div class="photo"><img class="zoomable" tabindex="0" src="${p.img}" alt="${esc(p.alt || p.titre)}" data-txt="${esc(p.titre + (p.texte ? " · " + p.texte : ""))}" loading="lazy"><b>${esc(p.titre)}</b>${p.texte ? `<span style="font-size:.88rem">${esc(p.texte)}</span>` : ""}${p.credit ? `<small>${esc(p.credit)}</small>` : ""}</div>`).join("")}</div>` : g.img ? `<img class="illus zoomable" tabindex="0" src="${g.img}" alt="${esc(g.alt)}" data-txt="${esc(g.legende)}" loading="lazy">` : `<div class="dessin zoomable" tabindex="0" data-txt="${esc(g.legende)}">${g.svg}</div>`}<figcaption>${esc(g.legende)}</figcaption></figure>`).join("")}
       <pre>${f.schema}</pre></section>
     ${f.tableaux ? `<section><h3><span class="num">03 bis</span>Les tableaux à recopier</h3>${f.tableaux.map(tableauFiche).join("")}</section>` : ""}
     <section><h3><span class="num">04</span>Testé dans mon terminal</h3><pre>${f.exemple}</pre><p>${f.exempleNote}</p></section>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Droits Linux animés</title>
+<meta name="claude:search" content="Animation explicative d'une minute et demie, en français, sur les droits des fichiers Linux : lecture de la ligne ls -l, lettres r w x, ordre propriétaire, groupe, autres suivi par le noyau, et piège du chmod 777. On la lance, on la met en pause et on passe d'une scène à l'autre. Terminal sombre et blocs de couleur.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Une colonne : titre, scène (terminal en haut, noyau en bas), légende, commandes, puis l'essentiel à retenir. */
+:root {
+  --bg: #eef1f4; --panel: #ffffff; --ink: #18222d; --soft: #52606e; --line: #cbd3db;
+  --owner: #1b62a5; --group: #96590a; --other: #7a4390;
+  --ok: #1d7442; --no: #b3292e;
+  --term: #14202b; --term-ink: #dbe5ee; --term-soft: #8fa3b5;
+  --t-owner: #7dbbf5; --t-group: #f2b75c; --t-other: #d6a2ea; --t-ok: #7fd6a0; --t-no: #ff9a97;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f161d; --panel: #1a242e; --ink: #e6ecf2; --soft: #a3b1be; --line: #364452;
+    --owner: #7dbbf5; --group: #f2b75c; --other: #d6a2ea; --ok: #7fd6a0; --no: #ff9a97;
+    --term: #080d12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f161d; --panel: #1a242e; --ink: #e6ecf2; --soft: #a3b1be; --line: #364452;
+  --owner: #7dbbf5; --group: #f2b75c; --other: #d6a2ea; --ok: #7fd6a0; --no: #ff9a97;
+  --term: #080d12; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--body); }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+main > * { min-width: 0; }
+h1 { font-size: clamp(24px, 5.5vw, 34px); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: 21px; margin: 16px 0 0; }
+p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+.o { --c: var(--owner); } .g { --c: var(--group); } .a { --c: var(--other); }
+
+/* Scène */
+.stage { display: grid; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 16px; }
+.scene { grid-area: 1 / 1; min-width: 0; visibility: hidden; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.scene.active { visibility: visible; }
+.scene:not(.active) * { visibility: hidden; }
+.caption { min-height: 4.6em; font-size: 19px; line-height: 1.45; }
+
+/* Terminal */
+.term { background: var(--term); color: var(--term-ink); border-radius: 6px; padding: 10px 12px; font: 13px/1.6 var(--mono); }
+.term .who { color: var(--term-soft); font-size: 12px; }
+.term .cmd, .term .out { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.6em; }
+.term .out.bad { color: var(--t-no); }
+.term .hl { transition: background .3s, color .3s; border-radius: 3px; }
+.term .hl.on.o { color: var(--t-owner); } .term .hl.on.g { color: var(--t-group); } .term .hl.on.a { color: var(--t-other); }
+.term .hl.on { background: #ffffff1c; font-weight: 700; }
+.typed-off { visibility: hidden !important; }
+
+[data-kernel] .term .out { min-height: 3.2em; }
+
+/* Scène 1 */
+.accounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.accounts .term { padding: 8px; font-size: 12px; min-width: 0; }
+.accounts b { display: block; overflow-wrap: anywhere; }
+.wires { min-height: 84px; flex: 1; max-height: 170px; }
+.server { border: 2px solid var(--ink); border-radius: 6px; padding: 12px; display: grid; gap: 10px; position: relative; }
+.server .name { font-size: 15px; color: var(--soft); }
+.file { font-family: var(--mono); font-weight: 700; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; background: var(--bg); overflow-wrap: anywhere; }
+.ask { font-size: 20px; font-weight: 700; }
+.dot { position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--ink); border: 4px solid var(--panel); box-shadow: 0 0 0 2px var(--ink); z-index: 2; }
+
+/* Scène 2 : les 10 caractères */
+.ten { display: grid; grid-template-columns: 1.4fr 3fr 3fr 3fr; gap: 6px; }
+.chunk { text-align: center; min-width: 0; }
+.chunk .cells { font: 700 clamp(22px, 7vw, 38px)/1 var(--mono); padding: 12px 0; border-radius: 6px; border: 2px solid var(--line); transition: border-color .3s, color .3s; }
+.chunk .cells { letter-spacing: .12em; padding-left: .12em; }
+.chunk.on .cells { border-color: var(--c, var(--ink)); color: var(--c, var(--ink)); }
+.chunk .lab { font-size: 14px; line-height: 1.3; padding-top: 8px; }
+.chunk .lab b { display: block; color: var(--c, var(--ink)); }
+
+/* Scène 3 */
+.rights { display: grid; grid-template-columns: 44px 1fr 1fr; gap: 0 12px; }
+.rights > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.3; }
+.rights > .head { border-top: 0; color: var(--soft); font-size: 15px; padding-top: 0; }
+.rights .l { font: 700 28px/1 var(--mono); }
+
+/* Noyau */
+.kernel { border: 2px solid var(--ink); border-radius: 6px; padding: 12px; display: grid; gap: 8px; }
+.kernel .title { font-weight: 700; }
+.q { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; border: 2px solid var(--line); border-radius: 6px; padding: 8px 10px 8px 34px; position: relative; transition: border-color .25s, opacity .25s; }
+.q .port { position: absolute; left: 17px; top: 50%; width: 0; height: 0; }
+.q .txt { font-size: 16px; line-height: 1.3; }
+.q .txt b { color: var(--c); font-family: var(--mono); font-size: .92em; }
+.q .ans { grid-column: 1; font-size: 14px; color: var(--soft); min-height: 1.4em; line-height: 1.4; }
+.q .bits { grid-column: 2; grid-row: 1 / 3; font: 700 26px/1 var(--mono); color: var(--c); letter-spacing: .06em; }
+.q .bits i { font-style: normal; border-radius: 4px; padding: 3px 1px; }
+.q.look { border-color: var(--ink); }
+.q.yes { border-color: var(--c); }
+.q.yes .ans { color: var(--c); font-weight: 700; }
+.q.skip, .q.nope { opacity: .5; }
+.q .bits i.need { background: var(--c); color: var(--panel); }
+.verdict { font-weight: 700; font-size: 18px; min-height: 1.5em; }
+.verdict.ok { color: var(--ok); } .verdict.no { color: var(--no); }
+.tport { display: inline-block; width: 0; height: 0; position: absolute; left: 17px; bottom: -7px; }
+.rel { position: relative; }
+
+/* Scène 6 */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fix { border: 2px solid var(--c); border-radius: 6px; padding: 12px; display: grid; gap: 8px; align-content: start; min-width: 0; font-size: 16px; line-height: 1.35; }
+.fix.bad { --c: var(--no); } .fix.good { --c: var(--ok); }
+.fix strong { color: var(--c); }
+.fix .perm { font: 700 clamp(18px, 4.6vw, 24px)/1.2 var(--mono); }
+.least { font-size: 19px; font-weight: 700; }
+@media (max-width: 520px) { .two { grid-template-columns: 1fr; } .fix { padding: 10px; gap: 5px; } .controls #play { order: -1; flex-basis: 100%; } .controls #prev, .controls #next { flex: 1; padding: 6px 8px; } }
+
+/* Commandes */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--soft); border-radius: 6px; min-height: 44px; padding: 6px 14px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+button:focus-visible { outline: 3px solid var(--owner); outline-offset: 2px; }
+#play { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; flex: 1 1 170px; }
+.steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.steps button { min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; color: var(--soft); display: grid; gap: 4px; align-content: center; }
+.steps .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.steps .bar i { display: block; height: 100%; width: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.steps [aria-current="step"] { color: var(--ink); font-weight: 700; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 65ch; }
+.foot { color: var(--soft); font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Qui a le droit d'ouvrir ce fichier ?</h1>
+
+  <div class="stage" id="stage">
+    <section class="scene" aria-label="Scène 1, le problème">
+      <div class="accounts">
+        <div class="term rel"><b>alice</b><span class="who">comptable</span><span class="from"></span></div>
+        <div class="term rel"><b>bob</b><span class="who">comptable</span><span class="from"></span></div>
+        <div class="term rel"><b>stagiaire</b><span class="who">atelier</span><span class="from"></span></div>
+      </div>
+      <div class="wires"></div>
+      <div class="server">
+        <span class="name">Serveur Linux de la PME</span>
+        <span class="file">/srv/compta/salaires.csv</span>
+      </div>
+      <p class="ask" data-a="5.5">Trois demandes identiques. Qui passe ?</p>
+    </section>
+
+    <section class="scene" aria-label="Scène 2, la ligne ls -l">
+      <div class="term">
+        <div class="cmd" data-type="0.4">$ ls -l salaires.csv</div>
+        <div class="out" data-a="1.7">-<span class="hl o" data-on="4.5">rw-</span><span class="hl g" data-on="7">r--</span><span class="hl a" data-on="9.5">---</span> 1 <span class="hl o" data-on="4.5">alice</span> <span class="hl g" data-on="7">compta</span> 2048 déc. 21 09:12 salaires.csv</div>
+      </div>
+      <div class="ten">
+        <div class="chunk" data-a="2.4" data-on="2.6"><div class="cells">-</div><div class="lab"><b>type</b>fichier</div></div>
+        <div class="chunk o" data-a="2.4" data-on="4.5"><div class="cells">rw-</div><div class="lab" data-a="4.5"><b>propriétaire</b>alice</div></div>
+        <div class="chunk g" data-a="2.4" data-on="7"><div class="cells">r--</div><div class="lab" data-a="7"><b>groupe</b>compta</div></div>
+        <div class="chunk a" data-a="2.4" data-on="9.5"><div class="cells">---</div><div class="lab" data-a="9.5"><b>autres</b>tout le reste</div></div>
+      </div>
+    </section>
+
+    <section class="scene" aria-label="Scène 3, les lettres r, w, x">
+      <div class="rights">
+        <div class="head"><span></span><span>Sur un fichier</span><span>Sur un dossier</span></div>
+        <div data-a="0.6"><span class="l">r</span><span>lire son contenu</span><span>lister les noms qu'il contient</span></div>
+        <div data-a="3"><span class="l">w</span><span>modifier son contenu</span><span>créer, renommer, supprimer dedans</span></div>
+        <div data-a="5.8"><span class="l">x</span><span>le lancer comme un programme</span><span>y entrer avec <code>cd</code></span></div>
+        <div data-a="8.6"><span class="l">-</span><span>droit refusé</span><span>droit refusé</span></div>
+      </div>
+      <p class="ask" data-a="10.4"><span class="mono">rw-</span> : lire oui, modifier oui, lancer non.</p>
+    </section>
+
+    <section class="scene" aria-label="Scène 4, la règle du noyau" data-kernel="rule"></section>
+    <section class="scene" aria-label="Scène 5, quatre essais" data-kernel="tries"></section>
+
+    <section class="scene" aria-label="Scène 6, le piège">
+      <div class="term">
+        <div class="who">marc, nouveau comptable</div>
+        <div class="cmd" data-type="0.4">$ cat salaires.csv</div>
+        <div class="out bad" data-a="1.6">cat: salaires.csv: Permission denied</div>
+      </div>
+      <div class="two">
+        <div class="fix bad" data-a="4"><strong>Le mauvais réflexe</strong><code>sudo chmod 777 salaires.csv</code><span class="perm">-rwxrwxrwx</span><span>Marc peut lire. Le stagiaire aussi, et il peut modifier les salaires.</span></div>
+        <div class="fix good" data-a="10"><strong>Le bon réflexe</strong><code>sudo usermod -aG compta marc</code><span class="perm">-rw-r-----</span><span>Marc entre dans le groupe. Les droits du fichier ne bougent pas.</span></div>
+      </div>
+      <p class="least" data-a="14.5">Moindre privilège : juste les droits nécessaires.</p>
+    </section>
+  </div>
+
+  <p class="caption" id="caption"></p>
+
+  <div class="steps" id="steps"></div>
+  <div class="controls">
+    <button id="prev" type="button">Scène précédente</button>
+    <button id="play" type="button">Lancer l'animation</button>
+    <button id="next" type="button">Scène suivante</button>
+    <button id="speed" type="button" aria-pressed="false">Ralentir</button>
+  </div>
+
+  <h2>À retenir</h2>
+  <ul>
+    <li>Le noyau cherche qui tu es, dans l'ordre : <b style="color:var(--owner)">propriétaire</b>, <b style="color:var(--group)">groupe</b>, <b style="color:var(--other)">autres</b>. Il applique le premier bloc qui correspond et ne regarde pas les suivants.</li>
+    <li>Exception : <code>root</code> lit et modifie le fichier même sans le droit. C'est pour cela qu'on protège ce compte.</li>
+    <li>Supprimer un fichier dépend des droits du <b>dossier</b> qui le contient, pas de ceux du fichier.</li>
+    <li>Après un ajout au groupe, Marc doit se reconnecter pour que le changement compte.</li>
+  </ul>
+  <p class="foot">Phase 2, brique 1 : Linux en ligne de commande. Ça pourrait tomber au point de contrôle n° 2.</p>
+</main>
+
+<script>
+/* Tout l'affichage se déduit du temps t : pause, retour et saut de scène marchent donc sans cas particulier. */
+const SCENES = [
+  { d: 10, name: "Problème", caps: [[0, "Sur le serveur d'une PME, tout le monde a un compte."], [3.5, "Mais le fichier des salaires ne doit être lu que par la comptabilité. Comment le serveur fait-il le tri ?"]] },
+  { d: 13, name: "ls -l", caps: [[0, "La réponse est écrite sur le fichier lui-même. ls -l l'affiche."], [2.6, "Le premier caractère donne le type : un tiret pour un fichier, d pour un dossier."], [4.5, "Ensuite, trois lettres pour le propriétaire : alice."], [7, "Trois lettres pour le groupe : compta."], [9.5, "Et trois lettres pour tous les autres."]] },
+  { d: 14, name: "r w x", caps: [[0, "r comme read : lire."], [3, "w comme write : écrire."], [5.8, "x comme execute. Sur un dossier, le sens change : c'est le droit d'y entrer."], [8.6, "Un tiret à la place d'une lettre : ce droit n'est pas donné."]] },
+  { d: 15, name: "Règle", caps: [[0, "Quand un programme veut ouvrir le fichier, c'est le noyau de Linux qui décide."], [3, "Il cherche d'abord qui demande, toujours dans le même ordre."], [10, "Dès qu'une réponse est oui, il applique ce bloc et s'arrête là. Il ne regarde pas les suivants."]] },
+  { d: 24, name: "Essais", caps: [[0, "alice veut lire. Elle est propriétaire : premier bloc, r est là."], [6, "bob veut lire. Il n'est pas propriétaire, mais il est dans le groupe compta : r est là."], [12, "bob veut maintenant écrire. Même bloc, mais il n'y a pas de w."], [18, "Le stagiaire n'est ni propriétaire, ni dans le groupe. Il reste le bloc des autres : rien."]] },
+  { d: 18, name: "Piège", caps: [[0, "Marc arrive à la comptabilité et ne peut pas lire le fichier. On demande à l'admin de régler ça."], [4, "chmod 777 donne tous les droits à tout le monde. Ça marche, et c'est une faille."], [10, "La bonne question : dans quel groupe Marc devrait-il être ?"], [14.5, "On donne à chacun ce qu'il lui faut pour travailler, et rien de plus."]] }
+];
+const TRIES = [
+  { who: "alice", cmd: "$ cat salaires.csv", out: "nom;salaire …", row: 0, bit: 0, ok: true, say: "Autorisé : lecture" },
+  { who: "bob (groupe compta)", cmd: "$ cat salaires.csv", out: "nom;salaire …", row: 1, bit: 0, ok: true, say: "Autorisé : lecture" },
+  { who: "bob (groupe compta)", cmd: '$ echo "bob;9000" >> salaires.csv', out: "bash: salaires.csv: Permission denied", row: 1, bit: 1, ok: false, say: "Refusé : pas de w" },
+  { who: "stagiaire", cmd: "$ cat salaires.csv", out: "cat: salaires.csv: Permission denied", row: 2, bit: 0, ok: false, say: "Refusé : pas de r" }
+];
+const ROWS = [
+  ["o", "Es-tu le propriétaire, <b>alice</b> ?", "rw-"],
+  ["g", "Sinon, es-tu dans le groupe <b>compta</b> ?", "r--"],
+  ["a", "Sinon, tu fais partie des <b>autres</b>.", "---"]
+];
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
+
+for (const s of $$("[data-kernel]")) {
+  s.innerHTML = `<div class="term rel"><div class="who"></div><div class="cmd"></div><div class="out"></div><span class="tport"></span></div>
+  <div class="kernel"><span class="title">Le noyau vérifie</span>${ROWS.map(([c, t, b]) =>
+    `<div class="q ${c}"><span class="port"></span><span class="txt">${t}</span><span class="ans"></span><span class="bits">${[...b].map(x => `<i>${x}</i>`).join("")}</span></div>`).join("")}
+  <div class="verdict"></div></div><span class="dot"></span>`;
+}
+const scenes = $$(".scene");
+$$(".accounts .term").forEach(() => scenes[0].insertAdjacentHTML("beforeend", '<span class="dot"></span>'));
+
+const starts = []; let TOTAL = 0;
+for (const s of SCENES) { starts.push(TOTAL); TOTAL += s.d; }
+SCENES.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.innerHTML = `<span class="bar"><i></i></span><span>${s.name}</span>`;
+  b.setAttribute("aria-label", `Aller à la scène ${i + 1} : ${s.name}`);
+  b.onclick = () => seek(starts[i]);
+  $("#steps").append(b);
+});
+const stepBtns = $$("#steps button");
+
+function typeInto(el, text, p) {
+  const n = still ? (p > 0 ? text.length : 0) : Math.floor(clamp(p) * text.length);
+  const key = text + n;
+  if (el.dataset.k === key) return;
+  el.dataset.k = key;
+  const off = document.createElement("span");
+  off.className = "typed-off"; off.textContent = text.slice(n);
+  el.replaceChildren(text.slice(0, n), off);
+}
+function setText(el, v) { if (el.textContent !== v) el.textContent = v; }
+/* Place le point entre deux repères de la scène. */
+function moveDot(dot, scene, from, to, p) {
+  const s = scene.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const k = still ? 1 : ease(clamp(p));
+  const mid = r => [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top];
+  const [x1, y1] = mid(a), [x2, y2] = mid(b);
+  dot.style.transform = `translate(${x1 + (x2 - x1) * k}px, ${y1 + (y2 - y1) * k}px)`;
+}
+function paintRow(q, state, ans, bit) {
+  q.className = `q ${q.classList[1]} ${state}`;
+  setText($(".ans", q), ans);
+  $$(".bits i", q).forEach((el, i) => el.classList.toggle("need", i === bit));
+}
+
+function drawProblem(s, l) {
+  const server = $(".server", s).getBoundingClientRect(), box = s.getBoundingClientRect();
+  $$(".dot", s).forEach((dot, i) => {
+    const c = $$(".accounts .term", s)[i].getBoundingClientRect();
+    const k = still ? 1 : ease(clamp((l - 3.6 - i * .35) / 1.4));
+    const y1 = c.bottom - box.top + 12, y2 = server.top - box.top - 14;
+    dot.style.transform = `translate(${c.left + c.width / 2 - box.left}px, ${y1 + (y2 - y1) * k}px)`;
+    dot.style.opacity = clamp((l - 3) / .4);
+  });
+}
+function drawRule(s, l) {
+  setText($(".who", s), "un programme");
+  typeInto($(".cmd", s), "$ cat salaires.csv", (l - .4) / 1);
+  const qs = $$(".q", s), on = [3, 5.2, 7.4], dot = $(".dot", s);
+  qs.forEach((q, i) => {
+    const seen = l >= on[i];
+    q.style.opacity = seen ? "" : .15;
+    if (l >= 10.6) paintRow(q, i ? "skip" : "yes", i ? "pas regardé" : "oui : ce bloc s'applique", -1);
+    else paintRow(q, seen && (i === 2 || l < on[i + 1]) ? "look" : "", "", -1);
+  });
+  dot.style.opacity = clamp((l - 1.6) / .3);
+  const tp = $(".tport", s), port = i => $(".port", qs[i]);
+  if (l < on[1]) moveDot(dot, s, tp, port(0), (l - 2.2) / .8);
+  else if (l < on[2]) moveDot(dot, s, port(0), port(1), (l - on[1]) / .5);
+  else if (l < 10) moveDot(dot, s, port(1), port(2), (l - on[2]) / .5);
+  else moveDot(dot, s, port(2), port(0), (l - 10) / .6);
+}
+function drawTries(s, l) {
+  const n = Math.min(3, Math.floor(l / 6)), T = TRIES[n], u = l - n * 6;
+  const qs = $$(".q", s), dot = $(".dot", s), v = $(".verdict", s), out = $(".out", s);
+  setText($(".who", s), T.who);
+  typeInto($(".cmd", s), T.cmd, u / .9);
+  const at = i => 1.7 + i * .85, hit = at(T.row) + .5, end = hit + .7;
+  qs.forEach((q, i) => {
+    q.style.opacity = "";
+    if (i < T.row) u >= at(i) + .5 ? paintRow(q, "nope", "non", -1) : paintRow(q, u >= at(i) ? "look" : "", "", -1);
+    else if (i === T.row) u >= hit ? paintRow(q, "yes", i === 2 ? "ce bloc s'applique" : "oui : ce bloc s'applique", T.bit) : paintRow(q, u >= at(i) ? "look" : "", "", -1);
+    else u >= hit ? paintRow(q, "skip", "pas regardé", -1) : paintRow(q, "", "", -1);
+  });
+  dot.style.opacity = clamp((u - .9) / .2);
+  let i = 0; while (i < T.row && u >= at(i + 1) - .35) i++;
+  if (i === 0) moveDot(dot, s, $(".tport", s), $(".port", qs[0]), (u - 1) / .7);
+  else moveDot(dot, s, $(".port", qs[i - 1]), $(".port", qs[i]), (u - at(i) + .35) / .35);
+  const done = u >= end;
+  v.className = "verdict " + (T.ok ? "ok" : "no");
+  setText(v, done ? T.say : "");
+  out.classList.toggle("bad", !T.ok);
+  setText(out, u >= end + .3 ? T.out : "");
+}
+
+let t = SCENES[0].d - .01, playing = false, fresh = true, rate = 1, last = 0;
+function sceneAt(x) { let i = SCENES.length - 1; while (i && x < starts[i]) i--; return i; }
+function render() {
+  const i = sceneAt(t), s = scenes[i], l = t - starts[i];
+  scenes.forEach((x, k) => x.classList.toggle("active", k === i));
+  for (const el of $$("[data-a]", s)) {
+    const p = clamp((l - el.dataset.a) / .45);
+    el.style.opacity = p;
+    el.style.transform = still || p === 1 ? "" : `translateY(${(1 - p) * 8}px)`;
+  }
+  for (const el of $$("[data-on]", s)) el.classList.toggle("on", l >= el.dataset.on);
+  for (const el of $$("[data-type]", s)) typeInto(el, el.dataset.full ??= el.textContent, (l - el.dataset.type) / 1);
+  if (i === 0) drawProblem(s, l);
+  if (i === 3) drawRule(s, l);
+  if (i === 4) drawTries(s, l);
+  setText($("#caption"), SCENES[i].caps.filter(c => l >= c[0]).pop()[1]);
+  stepBtns.forEach((b, k) => {
+    $("i", b).style.transform = `scaleX(${fresh ? 0 : clamp((t - starts[k]) / SCENES[k].d)})`;
+    k === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current");
+  });
+  setText($("#play"), playing ? "Pause" : fresh ? "Lancer l'animation" : t >= TOTAL - .02 ? "Revoir" : "Lecture");
+}
+function tick(now) {
+  if (!playing) return;
+  /* La 1re image peut être datée d'avant le clic : jamais d'écart negatif. */
+  t += Math.max(0, Math.min(.1, (now - last) / 1000)) * rate; last = now;
+  if (t >= TOTAL) { t = TOTAL - .01; playing = false; }
+  render();
+  if (playing) requestAnimationFrame(tick);
+}
+function play() { if (fresh || t >= TOTAL - .02) t = 0; fresh = false; playing = true; last = performance.now(); requestAnimationFrame(tick); }
+function seek(x) { t = Math.max(0, Math.min(TOTAL - .01, x)); fresh = false; render(); }
+function toggle() { playing ? (playing = false, render()) : play(); }
+function step(d) { const i = sceneAt(t); if (fresh && d < 0) return; seek(starts[Math.max(0, Math.min(5, d < 0 && t - starts[i] > 1.5 ? i : i + d))]); }
+
+$("#play").onclick = toggle;
+$("#prev").onclick = () => step(-1);
+$("#next").onclick = () => step(1);
+$("#speed").onclick = e => { rate = rate === 1 ? .65 : 1; e.currentTarget.setAttribute("aria-pressed", rate !== 1); setText(e.currentTarget, rate === 1 ? "Ralentir" : "Vitesse normale"); };
+addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+addEventListener("resize", render);
+document.fonts?.ready.then(render);
+render();
+</script>
+</body>
+</html>
