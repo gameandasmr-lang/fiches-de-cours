@@ -2382,7 +2382,9 @@ ls -l salaire.txt       →  -rw-r-----     (réparé, puis prouvé)`,
       ["✏️ 23/12 · Les journaux dans /etc/logs.", "Les journaux sont dans /var/log. /etc = les réglages."],
       ["✏️ 24/12 · chmod o-r tout court.", "Il manque la cible : « opérande manquant »."],
       ["✏️ 24/12 · /Direction pour un dossier placé là où je suis.", "Le / du début veut dire « à la racine ». Sinon : juste Direction."],
-      ["✏️ 24/12 · Lancer grep, puis echo \"résultat\" >> preuves.txt.", "Ça n'enregistre que la phrase. Une seule commande : grep … >> preuves.txt."]
+      ["✏️ 24/12 · Lancer grep, puis echo \"résultat\" >> preuves.txt.", "Ça n'enregistre que la phrase. Une seule commande : grep … >> preuves.txt."],
+      ["✏️ 25/12 · « L'autorisation, c'est le mot de passe. »", "Le mot de passe, c'est l'authentification. L'autorisation, c'est les droits qu'on a une fois authentifié."],
+      ["✏️ 25/12 · « x permet d'ouvrir le dossier. »", "Trop flou : x = entrer (cd), r = voir la liste (ls)."]
     ],
     enplus: "<p><b>Comment le noyau reconnaît-il quelqu'un ?</b> Par des numéros. Chaque compte a un <b>UID</b>, chaque groupe un <b>GID</b> ; à la connexion, ils sont attachés à la session, comme un badge. Le fichier porte aussi l'UID de son propriétaire et le GID de son groupe : le noyau compare. root a toujours l'UID 0.</p><p><b>Deux façons de corriger.</b> Changer les droits (<b>chmod</b>), ou ajouter la personne au groupe si elle doit en faire partie (Marc, dans l'animation). Jamais rwx pour tout le monde : ça « répare », mais ça ouvre à tous.</p>",
     questions: [
@@ -2391,6 +2393,81 @@ ls -l salaire.txt       →  -rw-r-----     (réparé, puis prouvé)`,
       ["Quelle différence entre authentification et autorisation ?", "Authentification : prouver qui l'on est (mot de passe). Autorisation : ce qu'on a le droit de faire ensuite (rwx)."]
     ],
     liens: "TryHackMe · Linux Fundamentals partie 1 (24/12). Fiche liée : {ch:linux-se-reperer}. Suite : les droits en chiffres (755), chown, root et sudo."
+  },
+  {
+    id: "fichiers-linux", module: "2 · Linux", niveau: "M", titre: "Gérer les fichiers : cp, mv, rm et les chemins",
+    date: "25/12/2026",
+    regle: "cp et mv : départ, puis arrivée. rm : relire la cible, il n'y a pas de corbeille. Un nom écrit tout seul est cherché dans le dossier où je suis ; un chemin qui commence par / part de la racine et marche de partout.",
+    probleme: "Sur un serveur, il n'y a souvent ni bureau, ni souris, ni corbeille. Avant de modifier un fichier de réglages, on en fait une copie de sauvegarde : si on se trompe, on remet la bonne version en quelques secondes.",
+    analogie: "cp, c'est la photocopie : tu gardes l'original. mv, c'est changer un carton d'étagère, ou son étiquette. rm, c'est la déchiqueteuse, pas la poubelle.",
+    figures: [{ legende: "La même arborescence, deux façons d'écrire. Sans le / du début, Linux ajoute ce que j'écris à l'endroit où je suis.", svg: `<svg viewBox="0 0 700 300" role="img" aria-label="Arborescence : la racine contient home, var et tmp. home contient arnaud, où je suis. var contient log, qui contient access.log. Le chemin absolu /var/log/access.log part de la racine ; le nom access.log seul est cherché dans /home/arnaud, où il n'existe pas.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M350 45 V65 M130 65 H570 M130 65 V85 M350 65 V85 M570 65 V85 M130 115 V145 M350 115 V145 M350 175 V205"/></g>
+  <g font-family="IBM Plex Mono, Consolas, monospace" font-size="17" fill="currentColor" text-anchor="middle">
+    <text x="350" y="36" font-weight="700">/</text>
+    <text x="130" y="105">home</text><text x="350" y="105" style="fill:var(--accent)" font-weight="700">var</text><text x="570" y="105">tmp</text>
+    <text x="130" y="165" font-weight="700">arnaud</text><text x="350" y="165" style="fill:var(--accent)" font-weight="700">log</text>
+    <text x="350" y="225" style="fill:var(--accent)" font-weight="700">access.log</text>
+  </g>
+  <g font-size="14" fill="currentColor" text-anchor="middle">
+    <text x="130" y="188">je suis ici (~)</text><text x="570" y="128">l'arrivée de la copie</text>
+    <text x="350" y="262">cp /var/log/access.log /tmp : départ, puis arrivée. Marche de partout.</text>
+    <text x="350" y="286">cp access.log /tmp : cherché dans /home/arnaud. Introuvable.</text>
+  </g>
+</svg>` }],
+    schema:
+`<span class="p">touch</span> notes.txt              créer un fichier vide
+<span class="p">mkdir</span> archives               créer un dossier (-p : avec les dossiers intermédiaires)
+<span class="p">cp</span> départ <span class="n">arrivée</span>            copier (dossier : cp -r)
+<span class="p">mv</span> départ <span class="n">arrivée</span>            déplacer ou renommer
+<span class="p">rm</span> <span class="n">cible</span>                     supprimer (dossier : rm -r)
+<span class="p">file</span> ./*                    dire ce que contient vraiment chaque fichier
+<span class="p">pwd</span>                         où suis-je ?`,
+    exemple:
+`<span class="p">Sauvegarder un journal avant d'y toucher (je suis dans /home/arnaud)</span>
+cp access.log /tmp            →  No such file or directory : il n'est pas ici
+cp /var/log/access.log /tmp   →  la copie est /tmp/access.log, l'original n'a pas bougé
+<span class="p">Protéger un fichier de mots de passe (25/12, dans son propre terminal)</span>
+touch bandit.txt
+chmod og-rwx bandit.txt
+ls -l bandit.txt              →  -rw-------`,
+    exempleNote: "Avant Entrée : quoi ? sur quoi ? départ, puis arrivée ? Le fichier est-il là où je suis ? Sinon, j'écris son chemin complet. La touche Tab complète le nom et évite les fautes.",
+    tableaux: [
+      { titre: "cp, mv, rm : que devient l'original ?", contexte: "Je sauvegarde un réglage avant de le modifier, je range et je fais le ménage.",
+        colonnes: ["", "cp (copier)", "mv (déplacer ou renommer)", "rm (supprimer)"],
+        lignes: [["Exemple", "cp site.conf site.conf.bak", "mv site.conf.bak archives/", "rm brouillon.txt"], ["L'original", "reste en place", "n'est plus à l'ancien chemin", "est supprimé"], ["Danger", "inversé : la sauvegarde est écrasée", "le service ne trouve plus son fichier", "c'est définitif"], ["Pour un dossier", "cp -r", "mv suffit", "rm -r"]],
+        exemple: "Réparer un réglage cassé : cp site.conf.bak site.conf",
+        piege: "cp et mv écrasent en général la destination sans rien demander." },
+      { titre: "Chemin absolu ou relatif", contexte: "Pour désigner un fichier sans se tromper de dossier.",
+        colonnes: ["", "Absolu", "Relatif"],
+        lignes: [["Commence par", "/", "un nom, ./ ou ../"], ["Départ", "la racine", "le dossier où je suis"], ["Exemple", "cd /var/log", "cd log"], ["Marche depuis", "n'importe où", "le bon dossier seulement"]],
+        exemple: "Dans /home/arnaud, écrire home/arnaud cherche /home/arnaud/home/arnaud.",
+        piege: "../nom = dans le dossier du dessus. .nom = un nom caché. ./nom = ici." },
+      { titre: "Les noms de fichiers difficiles", contexte: "Vu dans Bandit, sur un vrai serveur : cat refuse, ou reste bloqué.",
+        colonnes: ["Problème", "Solution", "Exemple"],
+        lignes: [["Le nom commence par un tiret", "./ ou le chemin complet", "cat ./-fichier"], ["Le nom contient des espaces", "des guillemets, ou Tab", "cat \"mon rapport.txt\""], ["Le nom commence par un point", "ls -a pour le voir", "ls -a"], ["Beaucoup de fichiers, un seul lisible", "file sur tous", "file ./*"]],
+        exemple: "file répond « ASCII text » pour du texte, « data » quand il ne reconnaît rien.",
+        piege: "Les guillemets protègent les espaces, pas le tiret." },
+      { titre: "Se connecter à un serveur en SSH", contexte: "Les serveurs Linux n'ont souvent pas d'écran : on les administre à distance.",
+        colonnes: ["Morceau", "Sens"],
+        lignes: [["ssh", "connecte-toi (chiffré)"], ["-p 2222", "au port 2222 ; sans -p, le port par défaut, 22"], ["arnaud@", "en tant qu'arnaud"], ["192.168.1.10", "sur ce serveur ; un nom marche aussi, le DNS le traduit"]],
+        exemple: "ssh -p 2222 arnaud@192.168.1.10. Ensuite, chaque commande s'exécute sur le serveur : l'invite le montre.",
+        piege: "Connection refused = la machine répond, mais refuse sur ce port : bon port ? service lancé ?" }
+    ],
+    pieges: [
+      ["✏️ 25/12 · cp access.log /tmp depuis mon dossier personnel.", "Un nom tout seul est cherché là où je suis. Le journal est dans /var/log : j'écris son chemin complet."],
+      ["✏️ 25/12 · Prendre /tmp pour le dossier d'origine.", "Départ, puis arrivée. /tmp était l'arrivée."],
+      ["✏️ 25/12 · mkdir bandit.txt pour créer un fichier.", "mkdir crée toujours un dossier. Un fichier vide : touch."],
+      ["✏️ 25/12 · chmod bandit.txt og-rwx.", "Les droits d'abord, la cible ensuite : chmod og-rwx bandit.txt."],
+      ["✏️ 25/12 · Oublier la cible (grep, chmod).", "Avant Entrée : quoi ? sur quoi ?"],
+      ["✏️ 25/12 · /home/var/log.", "home et var sont côte à côte sous la racine : /var/log."]
+    ],
+    enplus: "<p><b>Caché n'est pas protégé.</b> Un point au début du nom le retire d'un ls normal ; ls -a l'affiche. Ce sont les <b>droits</b> qui protègent.</p><p><b>Lire ou lancer ?</b> Le premier mot de la ligne est ce que Linux lance. ./treasure lance le programme ; cat ./treasure affiche son texte. Un script se lit <b>avant</b> d'être lancé ; un programme compilé est illisible avec cat.</p><p><b>Un port se choisit.</b> 22 et 80 sont des standards (liste de l'IANA), mais un admin peut en prendre un autre : 2222 et 8080 sont des habitudes. Un numéro de port est donc un indice, pas une preuve.</p>",
+    questions: [
+      ["Je suis dans /home/arnaud. Que cherche Linux si j'écris home/arnaud ?", "/home/arnaud/home/arnaud : sans / au début, le chemin est relatif."],
+      ["Comment lire un fichier dont le nom est juste un tiret ?", "cat ./- (ou son chemin complet) : cat - attendrait du texte au clavier."],
+      ["Quelle commande copie le journal access.log dans /tmp, depuis n'importe où ?", "cp /var/log/access.log /tmp"]
+    ],
+    liens: "TryHackMe · Linux Fundamentals partie 2 (25/12), OverTheWire Bandit (niveaux 0 à 5). Fiche liée : {ch:droits-linux}. Suite : find par type et par taille, puis les droits en chiffres."
   },
 ];
 // « À savoir par cœur » (demande d'Arnaud, 12/11/2026) : un intercalaire à part, avec un sous-dossier par module.
@@ -2711,7 +2788,7 @@ const PAR_COEUR = [
     ]
   },
   {
-    module: "2 · Linux", maj: "24/12/2026",
+    module: "2 · Linux", maj: "25/12/2026",
     themes: [
       { titre: "Se repérer", fiche: "linux-se-reperer", lignes: [
         ["/", "La racine de tout le système"],
@@ -2740,10 +2817,22 @@ const PAR_COEUR = [
         ["Entrer dans un dossier", "cd → il faut x"],
         ["Créer ou supprimer dans un dossier", "Il faut w et x sur le DOSSIER"],
         ["chmod", "Qui + signe (+ - =) + droit + CIBLE : chmod g+x Comptabilite"],
+        ["Lire un fichier", "x sur son dossier ET r sur le fichier"],
         ["Authentification / autorisation", "Prouver qui l'on est / ce qu'on a le droit de faire"] ] },
       { titre: "Chercher et enregistrer", fiche: "droits-linux", lignes: [
         ["grep · find", "Un texte DANS un fichier · un fichier par son NOM"],
-        ["> · >>", "Remplace tout · ajoute à la fin"] ] }
+        ["> · >>", "Remplace tout · ajoute à la fin"] ] },
+      { titre: "Gérer les fichiers", fiche: "fichiers-linux", lignes: [
+        ["cp · mv", "Copier · déplacer ou renommer : départ, puis arrivée"],
+        ["rm · rm -r", "Supprimer un fichier · un dossier et tout son contenu"],
+        ["touch · mkdir", "Créer un FICHIER vide · un DOSSIER"],
+        ["ls -a · ls -l", "Tout, même les cachés · le format long (droits, propriétaire)"],
+        ["./ · ../ · ~", "Ici · le dossier du dessus · mon dossier personnel"],
+        ["file", "Dit le vrai type d'un fichier, d'après son contenu"] ] },
+      { titre: "SSH", fiche: "fichiers-linux", lignes: [
+        ["ssh -p 2222 lea@serveur", "Port, puis utilisateur@machine (sans -p : port 22)"],
+        ["SSH · FTP", "Port 22, chiffré · port 21, en clair"],
+        ["scp", "Copier un fichier entre deux machines, par SSH"] ] }
     ],
     pieges: [
       ["✏️ /document/travail « relatif ». (29/11)", "Il commence par / : absolu."],
@@ -2752,6 +2841,8 @@ const PAR_COEUR = [
       ["✏️ cat etc/hosts (9 fois sur 12 au Mémo). (05/12)", "Sans le / du début, c'est un chemin relatif : depuis ~, il cherche /home/arnaud/etc/hosts. Écrire cat /etc/hosts."],
       ["✏️ « cd a besoin de r ». (23/12)", "Entrer = x. Lister = r."],
       ["✏️ /etc/logs. (23/12)", "Les journaux : /var/log."],
+      ["✏️ « L'autorisation, c'est le mot de passe ». (25/12)", "Prouver qui je suis, c'est l'authentification. Ce que j'ai le droit de faire ensuite, c'est l'autorisation."],
+      ["✏️ mkdir notes.txt pour un fichier. (25/12)", "mkdir = dossier. touch = fichier."],
       ["✏️ « Le fichier /var ». (05/12)", "/var est un dossier. Et un .sh est un script (des commandes), pas une page HTML."]
     ]
   },
@@ -3003,7 +3094,7 @@ const PHASES = [
              "osi", "encapsulation", "pare-feu-vpn", "dns", "http"] },
   // Règle d'Arnaud (20/12/2026) : une notion « pilier » vue en avance se range dans la phase où elle sera évaluée, pas dans celle où on l'a vue.
   { num: 2, titre: "Systèmes, Active Directory et lab", examen: "PC2", quand: "fin février 2027",
-    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web", "droits-linux"] },
+    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web", "droits-linux", "fichiers-linux"] },
   { num: 3, titre: "L'admission", examen: "PC3", quand: "début mars 2027", fiches: [] },
   { num: 4, titre: "Sécurité et SOC", examen: "PC4", quand: "fin mai 2027", fiches: [] },
   { num: 5, titre: "L'avance AIS", examen: "PC5", quand: "fin août 2027", fiches: [] }
@@ -3015,7 +3106,6 @@ const phaseDe = f => PHASES.find(p => p.fiches.includes(f.id)) || PHASES.find(p 
 // Quand une leçon devient une fiche : la retirer d'ici et ajouter l'id de la fiche à la fin de sa phase dans PHASES.
 // Un id n'est donné qu'à une leçon déjà citée par un renvoi {ch:…} ; la fiche écrite reprendra cet id.
 const A_VENIR = [
-  { module: "2 · Linux", phase: 2, titre: "Gérer les fichiers : cp, mv, rm, mkdir, cat, less", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Les droits, suite : les chiffres (755), chown, root et sudo", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Utilisateurs et groupes", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Chercher dans les fichiers et les journaux : grep, find, tail -f", niveau: "M" },
