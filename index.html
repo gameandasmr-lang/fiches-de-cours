@@ -2469,6 +2469,68 @@ ls -l bandit.txt              →  -rw-------`,
     ],
     liens: "TryHackMe · Linux Fundamentals partie 2 (25/12), OverTheWire Bandit (niveaux 0 à 5). Fiche liée : {ch:droits-linux}. Suite : find par type et par taille, puis les droits en chiffres."
   },
+  {
+    id: "find-sorties", module: "2 · Linux", niveau: "M", titre: "Chercher avec find, et trier les erreurs",
+    date: "26/12/2026",
+    regle: "find : où chercher, puis à quoi ça ressemble (type, nom, taille). Une commande a deux sorties : 1 pour les résultats, 2 pour les erreurs. > déplace la 1, 2> déplace la 2.",
+    probleme: "Le disque du serveur est plein, et un fichier énorme se cache quelque part dans des milliers de dossiers. Avec ls et cd, on y passerait la nuit. find fouille un dossier et tous ses sous-dossiers.",
+    analogie: "Fouiller une maison : par quelle pièce je commence (où), et ce que je cherche (un livre, pas une étagère ; plus lourd que tant).",
+    figures: [{ legende: "Les deux sorties d'une commande. Sans redirection, elles arrivent toutes les deux à l'écran.", svg: `<svg viewBox="0 0 700 230" role="img" aria-label="La commande find a deux sorties. La sortie 1, les résultats, va dans gros.txt avec le signe supérieur. La sortie 2, les erreurs, va dans /dev/null avec 2 supérieur, où elle est jetée.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="30" y="85" width="130" height="60" rx="6"/><path d="M160 100 H440 M160 130 H440" /><path d="M430 94 L442 100 L430 106 M430 124 L442 130 L430 136"/><rect x="450" y="40" width="220" height="68" rx="6"/><rect x="450" y="122" width="220" height="68" rx="6" stroke-dasharray="5 4"/></g>
+  <g font-family="IBM Plex Mono, Consolas, monospace" font-size="17" fill="currentColor" text-anchor="middle">
+    <text x="95" y="121" font-weight="700">find</text>
+    <text x="300" y="90" style="fill:var(--accent)" font-weight="700">1  &gt;</text><text x="300" y="156" style="fill:var(--accent)" font-weight="700">2  2&gt;</text>
+    <text x="560" y="70" font-weight="700">gros.txt</text><text x="560" y="152" font-weight="700">/dev/null</text>
+  </g>
+  <g font-size="14" fill="currentColor" text-anchor="middle"><text x="560" y="94">les résultats, gardés</text><text x="560" y="176">les erreurs, jetées</text></g>
+</svg>` }],
+    schema:
+`<span class="p">find</span> <span class="n">où</span> critères
+<span class="p">.</span>                 ici, et tous les sous-dossiers
+<span class="p">-type f</span>           seulement les fichiers (d : les dossiers)
+<span class="p">-name "*.conf"</span>    le nom finit par .conf
+<span class="p">-size +500M</span>       plus de 500 Mo (- : moins de ; c : octets)
+<span class="p">2> /dev/null</span>      jeter les erreurs`,
+    exemple:
+`<span class="p">Trouver ce qui remplit le disque</span>
+find /var -type f -size +500M
+find: « /var/lib/docker »: Permission non accordée   →  une erreur (sortie 2)
+/var/backups/base-2025.sql                           →  un résultat (sortie 1)
+<span class="p">Un écran propre</span>
+find /etc -type f -name "*.conf" 2> /dev/null`,
+    exempleNote: "« Permission non accordée » : sans le droit r sur un dossier, find ne peut pas lister ce qu'il contient.",
+    tableaux: [
+      { titre: "Les critères de find", contexte: "Retrouver un fichier sur un serveur sans savoir où il est.",
+        colonnes: ["Morceau", "Ce que ça répond"],
+        lignes: [["/etc ou .", "où chercher (. = ici)"], ["-type f / -type d", "fichier / dossier"], ["-name \"*.conf\"", "quel nom"], ["-size +500M", "plus de 500 Mo"], ["-size 15c", "exactement 15 octets"], ["2> /dev/null", "sans les erreurs"]],
+        exemple: "find /var -type f -size +500M",
+        piege: "Sans lettre, -size compte en blocs de 512 octets. Et le tiret va devant le critère : -type f, pas -type -f." },
+      { titre: "Les deux sorties d'une commande", contexte: "À l'écran, résultats et erreurs sont mélangés ; Linux sait les séparer.",
+        colonnes: ["Commande", "Résultats (1)", "Erreurs (2)"],
+        lignes: [["find …", "écran", "écran"], ["find … > gros.txt", "gros.txt", "écran"], ["find … 2> erreurs.txt", "écran", "erreurs.txt"], ["find … 2> /dev/null", "écran", "jetées"]],
+        exemple: "Je me demande : qu'est-ce que je veux enlever de mon écran, les résultats ou les erreurs ?",
+        piege: "Ne jeter que des erreurs qu'on connaît : dans un script de sauvegarde, l'erreur dit que la sauvegarde a échoué." },
+      { titre: "Copier d'une machine à l'autre", contexte: "Déposer ou récupérer un fichier sur un serveur.",
+        colonnes: ["Besoin", "Commande"],
+        lignes: [["Déposer", "scp devis.txt karim@192.168.1.50:/home/karim/"], ["Récupérer", "scp karim@192.168.1.50:/home/karim/facture.txt ."], ["Télécharger par HTTP", "wget http://192.168.1.50:8000/notice.pdf"]],
+        exemple: "@ se lit « chez » : qui @ où : dans quel dossier.",
+        piege: "L'arrivée est un seul bloc, sans espace. Sans compte écrit, SSH prend le nom de ma session." }
+    ],
+    pieges: [
+      ["✏️ 26/12 · touch a b « écrit a dans b ».", "Deux noms = deux cibles. touch crée du vide, cp copie du contenu."],
+      ["✏️ 26/12 · mkdir ~test-find.", "Sans le / après ~, Linux crée ici un dossier nommé « ~test-find »."],
+      ["✏️ 26/12 · find /etc -type -f … > resultats.txt pour cacher les erreurs.", "-type f, et 2> /dev/null : > déplace les résultats."],
+      ["✏️ 26/12 · Chercher dans /var/log au lieu de /var.", "Le point de départ limite ce que je peux trouver."],
+      ["✏️ 26/12 · ssh 192.168.1.50@karim.", "Toujours qui, puis où : karim@192.168.1.50."]
+    ],
+    enplus: "<p><b>Authentification et chiffrement.</b> python3 -m http.server partage un dossier sans demander de compte, et en clair. scp demande un compte (<b>authentification</b> : qui entre) et chiffre l'échange (<b>chiffrement</b> : ce qui circule est illisible).</p><p><b>Dans Mr. Robot</b>, l'écran de Tyrell se remplit de lignes « find: … Permission denied » : ce sont des erreurs, donc la sortie 2.</p>",
+    questions: [
+      ["find / -name notes.txt affiche des centaines d'erreurs. Comment les cacher ?", "Ajouter 2> /dev/null à la fin."],
+      ["Que garde > gros.txt : les résultats, les erreurs, ou les deux ?", "Seulement les résultats (sortie 1)."],
+      ["Comment récupérer /home/karim/facture.txt du serveur 192.168.1.50 dans le dossier où je suis ?", "scp karim@192.168.1.50:/home/karim/facture.txt ."]
+    ],
+    liens: "TryHackMe · Linux Fundamentals partie 3 (tâches 1 à 4, 26/12). Fiches liées : {ch:fichiers-linux}, {ch:droits-linux}. Suite : Bandit 5 → 6, puis les droits en chiffres."
+  },
 ];
 // « À savoir par cœur » (demande d'Arnaud, 12/11/2026) : un intercalaire à part, avec un sous-dossier par module.
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
@@ -2822,6 +2884,11 @@ const PAR_COEUR = [
       { titre: "Chercher et enregistrer", fiche: "droits-linux", lignes: [
         ["grep · find", "Un texte DANS un fichier · un fichier par son NOM"],
         ["> · >>", "Remplace tout · ajoute à la fin"] ] },
+      { titre: "find et les erreurs", fiche: "find-sorties", lignes: [
+        ["-type f · -type d", "Les fichiers · les dossiers"],
+        ["-size +500M · -size 15c", "Plus de 500 Mo · exactement 15 octets"],
+        ["Sortie 1 · sortie 2", "Les résultats (>) · les erreurs (2>)"],
+        ["2> /dev/null", "Jeter les erreurs"] ] },
       { titre: "Gérer les fichiers", fiche: "fichiers-linux", lignes: [
         ["cp · mv", "Copier · déplacer ou renommer : départ, puis arrivée"],
         ["rm · rm -r", "Supprimer un fichier · un dossier et tout son contenu"],
@@ -2832,7 +2899,7 @@ const PAR_COEUR = [
       { titre: "SSH", fiche: "fichiers-linux", lignes: [
         ["ssh -p 2222 lea@serveur", "Port, puis utilisateur@machine (sans -p : port 22)"],
         ["SSH · FTP", "Port 22, chiffré · port 21, en clair"],
-        ["scp", "Copier un fichier entre deux machines, par SSH"] ] }
+        ["scp", "Copier entre deux machines, par SSH : départ, puis qui@où:chemin"] ] }
     ],
     pieges: [
       ["✏️ /document/travail « relatif ». (29/11)", "Il commence par / : absolu."],
@@ -3094,7 +3161,7 @@ const PHASES = [
              "osi", "encapsulation", "pare-feu-vpn", "dns", "http"] },
   // Règle d'Arnaud (20/12/2026) : une notion « pilier » vue en avance se range dans la phase où elle sera évaluée, pas dans celle où on l'a vue.
   { num: 2, titre: "Systèmes, Active Directory et lab", examen: "PC2", quand: "fin février 2027",
-    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web", "droits-linux", "fichiers-linux"] },
+    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web", "droits-linux", "fichiers-linux", "find-sorties"] },
   { num: 3, titre: "L'admission", examen: "PC3", quand: "début mars 2027", fiches: [] },
   { num: 4, titre: "Sécurité et SOC", examen: "PC4", quand: "fin mai 2027", fiches: [] },
   { num: 5, titre: "L'avance AIS", examen: "PC5", quand: "fin août 2027", fiches: [] }
@@ -3108,7 +3175,7 @@ const phaseDe = f => PHASES.find(p => p.fiches.includes(f.id)) || PHASES.find(p 
 const A_VENIR = [
   { module: "2 · Linux", phase: 2, titre: "Les droits, suite : les chiffres (755), chown, root et sudo", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Utilisateurs et groupes", niveau: "M" },
-  { module: "2 · Linux", phase: 2, titre: "Chercher dans les fichiers et les journaux : grep, find, tail -f", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "Chercher dans les fichiers et les journaux : grep, tail -f", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Les services : systemctl", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "SSH : se connecter, le principe des clés", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Installer des paquets (apt)", niveau: "C" },
