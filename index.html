@@ -2590,9 +2590,14 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
         piege: "Sans lettre, -size compte en blocs de 512 octets. Et le tiret va devant le critère : -type f, pas -type -f." },
       { titre: "Les deux sorties d'une commande", contexte: "À l'écran, résultats et erreurs sont mélangés ; Linux sait les séparer.",
         colonnes: ["Commande", "Résultats (1)", "Erreurs (2)"],
-        lignes: [["find …", "écran", "écran"], ["find … > gros.txt", "gros.txt", "écran"], ["find … 2> erreurs.txt", "écran", "erreurs.txt"], ["find … 2> /dev/null", "écran", "jetées"]],
+        lignes: [["find …", "écran", "écran"], ["find … > gros.txt", "gros.txt", "écran"], ["find … 2> erreurs.txt", "écran", "erreurs.txt"], ["find … 2> /dev/null", "écran", "jetées"], ["find … > gros.txt 2> /dev/null", "gros.txt", "jetées"]],
         exemple: "Je me demande : qu'est-ce que je veux enlever de mon écran, les résultats ou les erreurs ?",
         piege: "Ne jeter que des erreurs qu'on connaît : dans un script de sauvegarde, l'erreur dit que la sauvegarde a échoué." },
+      { titre: "Fichier ou commande ?", contexte: "Envoyer les résultats d'une commande au bon endroit.",
+        colonnes: ["Symbole", "À droite", "Les résultats sont"],
+        lignes: [["> ou 2>", "un fichier", "rangés (ou jetés, avec /dev/null)"], ["| (le tube)", "une commande", "traités tout de suite"]],
+        exemple: "find /etc -type f -name \"*.conf\" 2> /dev/null | wc -l : compter les fichiers .conf (wc -l compte les lignes).",
+        piege: "2> | /dev/null est une erreur de syntaxe. Et le tube ne transmet que la sortie 1." },
       { titre: "Copier d'une machine à l'autre", contexte: "Déposer ou récupérer un fichier sur un serveur.",
         colonnes: ["Besoin", "Commande"],
         lignes: [["Déposer", "scp devis.txt karim@192.168.1.50:/home/karim/"], ["Récupérer", "scp karim@192.168.1.50:/home/karim/facture.txt ."], ["Télécharger par HTTP", "wget http://192.168.1.50:8000/notice.pdf"]],
@@ -2604,7 +2609,11 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
       ["✏️ 26/12 · mkdir ~test-find.", "Sans le / après ~, Linux crée ici un dossier nommé « ~test-find »."],
       ["✏️ 26/12 · find /etc -type -f … > resultats.txt pour cacher les erreurs.", "-type f, et 2> /dev/null : > déplace les résultats."],
       ["✏️ 26/12 · Chercher dans /var/log au lieu de /var.", "Le point de départ limite ce que je peux trouver."],
-      ["✏️ 26/12 · ssh 192.168.1.50@karim.", "Toujours qui, puis où : karim@192.168.1.50."]
+      ["✏️ 26/12 · ssh 192.168.1.50@karim.", "Toujours qui, puis où : karim@192.168.1.50."],
+      ["✏️ 27/12 · find … 2> /dev/null, en oubliant > gros.txt.", "Pour régler les deux sorties, je mets les deux redirections l'une à la suite de l'autre."],
+      ["✏️ 27/12 · 2> | /dev/null.", "Après > ou 2>, le fichier de destination ; après |, la commande suivante."],
+      ["✏️ 27/12 · scp … karim@192.168.1.50 /home/karim/.", "Un espace coupe l'arrivée en deux. Il faut un : entre la machine et le dossier."],
+      ["✏️ 27/12 · ssh karim@serveur:2220.", "serveur:port, c'est dans une URL. Avec ssh : -p 2220."]
     ],
     enplus: "<p><b>Authentification et chiffrement.</b> python3 -m http.server partage un dossier sans demander de compte, et en clair. scp demande un compte (<b>authentification</b> : qui entre) et chiffre l'échange (<b>chiffrement</b> : ce qui circule est illisible).</p><p><b>Dans Mr. Robot</b>, l'écran de Tyrell se remplit de lignes « find: … Permission denied » : ce sont des erreurs, donc la sortie 2.</p>",
     questions: [
@@ -2612,7 +2621,67 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
       ["Que garde > gros.txt : les résultats, les erreurs, ou les deux ?", "Seulement les résultats (sortie 1)."],
       ["Comment récupérer /home/karim/facture.txt du serveur 192.168.1.50 dans le dossier où je suis ?", "scp karim@192.168.1.50:/home/karim/facture.txt ."]
     ],
-    liens: "TryHackMe · Linux Fundamentals partie 3 (tâches 1 à 4, 26/12). Fiches liées : {ch:fichiers-linux}, {ch:droits-linux}. Suite : Bandit 5 → 6, puis les droits en chiffres."
+    liens: "TryHackMe · Linux Fundamentals partie 3 (tâches 1 à 4, 26/12). Fiches liées : {ch:fichiers-linux}, {ch:droits-linux}. OverTheWire Bandit 5 → 6 (27/12). Suite : {ch:processus}, puis les droits en chiffres."
+  },
+  {
+    id: "processus", module: "2 · Linux", niveau: "M", titre: "Les processus : voir et arrêter ce qui tourne",
+    date: "27/12/2026",
+    regle: "Un processus, c'est un programme en cours. Son PID sert à l'identifier. On lit la commande, on relève le PID, puis on demande l'arrêt avec kill.",
+    probleme: "Le serveur du magasin rame, la caisse met 30 secondes à répondre. Un programme prend toute la puissance : lequel, et comment l'arrêter sans redémarrer le serveur ?",
+    analogie: "Le programme est la recette dans le livre, le processus est le plat en train de cuire. Une recette peut donner trois plats, et jeter un plat n'efface pas la recette.",
+    figures: [{ legende: "Un seul programme sur le disque, trois processus en mémoire. kill 502 n'en arrête qu'un : les deux autres continuent, et le fichier reste.", svg: `<svg viewBox="0 0 700 270" role="img" aria-label="À gauche, le disque contient le fichier /usr/bin/sleep. Trois flèches partent vers la mémoire, où tournent trois processus sleep 600 avec les PID 501, 502 et 503. Le processus 502 est barré : kill 502 l'a arrêté.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="20" y="40" width="210" height="210" rx="8"/><rect x="380" y="40" width="300" height="210" rx="8"/><rect x="40" y="115" width="170" height="60" rx="6"/><path d="M210 135 L398 85 M210 145 H398 M210 155 L398 205"/><path d="M387 82 L399 85 L391 94 M388 139 L399 145 L388 151 M391 196 L399 205 L387 208"/><rect x="400" y="60" width="260" height="50" rx="6"/><rect x="400" y="120" width="260" height="50" rx="6" stroke-dasharray="5 4"/><rect x="400" y="180" width="260" height="50" rx="6"/></g>
+  <path d="M405 145 H655" style="stroke:var(--accent)" stroke-width="2.5"/>
+  <g font-size="15" fill="currentColor" text-anchor="middle"><text x="125" y="28">Disque : le programme</text><text x="530" y="28">Mémoire : les processus</text><text x="125" y="205">un seul fichier</text></g>
+  <g font-family="IBM Plex Mono, Consolas, monospace" font-size="15" fill="currentColor" text-anchor="middle"><text x="125" y="150">/usr/bin/sleep</text><text x="530" y="90">PID 501 · sleep 600</text><text x="530" y="139">PID 502 · sleep 600</text><text x="530" y="210">PID 503 · sleep 600</text></g>
+  <text x="530" y="163" font-size="14" text-anchor="middle" style="fill:var(--accent)" font-weight="700">kill 502</text>
+</svg>` }],
+    schema:
+`<span class="p">ps aux</span>             tous les processus, à cet instant
+<span class="p">top</span>                les mêmes, en direct (q pour quitter)
+<span class="p">ps aux | grep mot</span>  seulement les lignes qui contiennent le mot
+<span class="p">kill</span> <span class="n">PID</span>           demander l'arrêt, proprement
+<span class="p">kill -9</span> <span class="n">PID</span>        forcer l'arrêt, en dernier recours`,
+    exemple:
+`<span class="p">Trouver mon sleep, puis l'arrêter</span>
+ps aux | grep sleep
+karim     310  0.0  …  serveur-ia --sleep-idle-seconds 300   →  pas lui : le mot est dans une option
+karim     502  0.0  …  sleep 600                             →  le bon
+karim     517  0.0  …  grep sleep                            →  grep se trouve lui-même
+kill 502`,
+    exempleNote: "On lit d'abord la commande, au bout de la ligne, puis on remonte au PID de la même ligne.",
+    tableaux: [
+      { titre: "Programme, processus, service", contexte: "Trois mots proches, à ne pas confondre quand on dépanne un serveur.",
+        colonnes: ["Mot", "Ce que c'est", "Exemple"],
+        lignes: [["Programme", "un fichier sur le disque, qui ne fait rien", "/usr/bin/sleep"], ["Processus", "ce programme en cours, en mémoire, avec un PID", "sleep 600"], ["Service", "un processus qui tourne en fond, souvent lancé au démarrage", "le serveur web"]],
+        exemple: "Trois fenêtres avec sleep 600 : un programme, trois processus, trois PID.",
+        piege: "Un processus n'est pas forcément lancé au démarrage : ça, c'est un service." },
+      { titre: "Voir et arrêter", contexte: "Un serveur lent : on cherche le coupable, puis on l'arrête proprement.",
+        colonnes: ["Besoin", "Commande"],
+        lignes: [["Tout lister", "ps aux (lire %CPU, %MEM, le PID, la commande)"], ["Voir en direct", "top"], ["Demander l'arrêt (SIGTERM)", "kill 502"], ["Forcer l'arrêt (SIGKILL)", "kill -9 502"], ["Arrêter un service", "systemctl stop apache2"]],
+        exemple: "kill vise un processus par son PID ; systemctl gère un service par son nom.",
+        piege: "kill -9 coupe sans sauvegarde : jamais en premier, surtout sur une base de données." },
+      { titre: "Terminal ou shell ?", contexte: "Savoir qui fait quoi quand je tape une commande.",
+        colonnes: ["", "Terminal", "Shell"],
+        lignes: [["C'est", "une fenêtre", "un programme qui tourne dedans"], ["Son rôle", "transmettre ce que je tape, afficher", "comprendre la commande, lancer le programme"], ["Exemples", "Konsole, VS Code, Windows Terminal", "bash, PowerShell"]],
+        exemple: "« Commande introuvable » est une réponse du shell, affichée par le terminal.",
+        piege: "PowerShell est un shell, pas un terminal." }
+    ],
+    pieges: [
+      ["✏️ 27/12 · Prendre le premier PID de la liste.", "C'était l'IA locale, pas mon sleep. grep garde toute ligne qui contient le mot : lire la commande avant."],
+      ["✏️ 27/12 · kill PID 502.", "kill attend seulement le numéro : kill 502."],
+      ["✏️ 27/12 · « Aucun processus ayant ce numéro ».", "Il est déjà fini. Un PID est temporaire : relire la liste juste avant kill."],
+      ["✏️ 27/12 · « Un processus est exécuté dès le boot ».", "Ça, c'est un service. Un processus est un programme en cours, lancé par n'importe qui."],
+      ["✏️ 27/12 · « Le PID sert à l'authentifier ».", "À l'identifier : dire lequel. Authentifier, c'est prouver."],
+      ["✏️ 27/12 · Regarder seulement la mémoire.", "D'abord le processeur (%CPU), puis la mémoire (%MEM)."]
+    ],
+    enplus: "<p><b>Pourquoi un mot à part ?</b> Un processus a des choses que le fichier n'a pas : un PID, de la mémoire, et un propriétaire qui fixe ses droits. Un virus lancé par karim a les droits de karim.</p><p><b>Le premier de tous.</b> systemd est lancé au démarrage avec le PID 1 (ps -p 1 le montre). La salle TryHackMe écrit 0 : le manuel et la machine ont le dernier mot.</p><p><b>Ctrl + Z met en pause</b>, il ne fait pas continuer en arrière-plan : pour ça, bg ensuite, ou & dès le lancement. fg ramène au premier plan.</p>",
+    questions: [
+      ["Le serveur rame. Quels gestes, dans l'ordre ?", "ps aux (ou top), le plus fort %CPU ou %MEM, lire la commande, relever le PID, kill."],
+      ["Pourquoi pas kill -9 tout de suite ?", "Il coupe sans laisser enregistrer : données perdues ou abîmées."],
+      ["J'arrête un sleep sur trois. Que deviennent les autres, et le programme ?", "Les deux autres continuent, et le fichier reste sur le disque."]
+    ],
+    liens: "TryHackMe · Linux Fundamentals partie 3 (tâche 5, 27/12). Fiches liées : {ch:find-sorties}, {ch:linux-se-reperer}. Suite : les services avec systemctl, plus tard dans la préparation de l'E5."
   },
 ];
 // « À savoir par cœur » (demande d'Arnaud, 12/11/2026) : un intercalaire à part, avec un sous-dossier par module.
@@ -2933,7 +3002,7 @@ const PAR_COEUR = [
     ]
   },
   {
-    module: "2 · Linux", maj: "25/12/2026",
+    module: "2 · Linux", maj: "27/12/2026",
     themes: [
       { titre: "Se repérer", fiche: "linux-se-reperer", lignes: [
         ["/", "La racine de tout le système"],
@@ -2971,7 +3040,16 @@ const PAR_COEUR = [
         ["-type f · -type d", "Les fichiers · les dossiers"],
         ["-size +500M · -size 15c", "Plus de 500 Mo · exactement 15 octets"],
         ["Sortie 1 · sortie 2", "Les résultats (>) · les erreurs (2>)"],
-        ["2> /dev/null", "Jeter les erreurs"] ] },
+        ["2> /dev/null", "Jeter les erreurs"],
+        ["> fichier · | commande", "Ranger les résultats · les donner à la commande suivante"],
+        ["wc -l", "Compter les lignes reçues"] ] },
+      { titre: "Les processus", fiche: "processus", lignes: [
+        ["Programme · processus", "Un fichier sur le disque · ce programme en cours, avec un PID"],
+        ["Service", "Un processus en fond, souvent lancé au démarrage"],
+        ["ps aux · top", "La liste à cet instant · en direct (q pour quitter)"],
+        ["kill PID · kill -9 PID", "Arrêt propre (SIGTERM) · arrêt forcé (SIGKILL)"],
+        ["kill · systemctl", "Un processus, par son PID · un service, par son nom"],
+        ["Terminal · shell", "La fenêtre qui affiche · le programme qui comprend (bash)"] ] },
       { titre: "Gérer les fichiers", fiche: "fichiers-linux", lignes: [
         ["cp · mv", "Copier · déplacer ou renommer : départ, puis arrivée"],
         ["rm · rm -r", "Supprimer un fichier · un dossier et tout son contenu"],
@@ -3244,7 +3322,7 @@ const PHASES = [
              "osi", "encapsulation", "pare-feu-vpn", "dns", "http"] },
   // Règle d'Arnaud (20/12/2026) : une notion « pilier » vue en avance se range dans la phase où elle sera évaluée, pas dans celle où on l'a vue.
   { num: 2, titre: "Systèmes, Active Directory et lab", examen: "PC2", quand: "fin février 2027",
-    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web", "droits-linux", "fichiers-linux", "find-sorties"] },
+    fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web", "droits-linux", "fichiers-linux", "find-sorties", "processus"] },
   { num: 3, titre: "L'admission", examen: "PC3", quand: "début mars 2027", fiches: [] },
   { num: 4, titre: "Sécurité et SOC", examen: "PC4", quand: "fin mai 2027", fiches: [] },
   { num: 5, titre: "L'avance AIS", examen: "PC5", quand: "fin août 2027", fiches: [] }
