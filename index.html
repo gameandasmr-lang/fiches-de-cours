@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("classeur-theme")||"dark"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Classeur cyber d'Arnaud</title>
@@ -108,7 +109,7 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 5vw, 
   background: var(--accent-fond); border-left: 5px solid var(--accent); padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 0;
 }
 .regle span { display: block; font: 600 .72rem var(--texte); text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin-bottom: 6px; }
-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }   /* colonne bornée : un tableau large glisse dans son cadre au lieu d'élargir la page */
+section { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }   /* colonne bornée : un tableau large glisse dans son cadre au lieu d'élargir la page */
 h3 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; display: flex; gap: 10px; align-items: baseline; }
 h3 .num { font: 600 .8rem var(--mono); color: var(--accent); }
 p { margin: 0; max-width: 68ch; }
@@ -171,12 +172,17 @@ code { font: .9em var(--mono); background: var(--accent-fond); padding: 1px 5px;
 .zoomable { cursor: zoom-in; }
 dialog.loupe { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
 dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
-.loupe-in { width: 100%; height: 100%; display: grid; grid-template-rows: 1fr auto; gap: 10px; padding: max(16px, env(safe-area-inset-top, 0px)) 16px 16px; cursor: zoom-out; }
-.loupe-img { min-height: 0; display: grid; place-items: center; overflow: auto; }
-.loupe-img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; background: #fff; }
-.loupe-img .dessin { width: min(1400px, 100%); max-height: 100%; overflow: auto; }
-.loupe-img .dessin svg { min-width: 900px; }
-.loupe-txt { color: #eef0f6; font-size: .95rem; max-width: 80ch; margin: 0 auto; text-align: center; }
+.loupe-in { width: 100%; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: max(64px, env(safe-area-inset-top, 0px)) 12px 16px; cursor: zoom-out; }
+.loupe-img { min-height: 0; min-width: 0; position: relative; overflow: hidden; }   /* la taille exacte est calculée par ajusterLoupe() : toujours en entier (27/12/2026) */
+.loupe-img > * { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
+.loupe.tourne .loupe-img > * { transform: translate(-50%, -50%) rotate(90deg); }
+.loupe.tourne .loupe-txt { display: none; }
+.loupe-img img { border-radius: 8px; background: #fff; max-width: none; }
+.loupe-img .dessin { overflow: hidden; padding: 8px; }
+.loupe-img .dessin svg, .loupe-img .dessin svg.petit { min-width: 0; max-width: none; width: 100%; height: 100%; }
+.loupe-img pre { padding: 1em; overflow: hidden; }
+.loupe-tourner { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); left: 16px; min-height: 44px; border: 0; border-radius: 999px; padding: 0 18px; font: 600 .95rem var(--texte); background: #fff; color: #161e33; cursor: pointer; }
+.loupe-txt { color: #eef0f6; font-size: .95rem; max-width: 80ch; margin: 0 auto; text-align: center; max-height: 26vh; overflow-y: auto; }
 .loupe-fermer { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); right: 16px; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 22px; background: #fff; color: #161e33; cursor: pointer; }
 /* À savoir par cœur : un intercalaire à part, un sous-dossier par module (demande d'Arnaud, 12/11/2026) */
 .module.coeur { background: var(--ok-fond); border-radius: 8px; padding: 10px 8px 8px; }
@@ -235,18 +241,45 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 .voisines a small { color: var(--accent); font-weight: 600; }
 .voisines .suivante { grid-column: 2; text-align: right; }
 
-/* Téléphone (27/12/2026, demande d'Arnaud) : un seul écran à la fois, le sommaire OU la fiche, et une barre fixe en bas. */
-.barre-tel { display: none; }
+/* Accueil et pages de phase (27/12/2026, demande d'Arnaud) : on choisit la phase, puis la fiche ; pas de sommaire à côté. */
+body.vue-hub .classeur { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
+body.vue-hub .sommaire { display: none; }
+.hub-tete { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.hub-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
+.hub-cartes.liste { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.carte { display: grid; align-content: start; gap: 4px; padding: 16px 18px; border: 1px solid var(--trait); border-radius: 10px; background: var(--feuille); color: var(--encre); text-decoration: none; min-width: 0; }
+a.carte:hover, a.carte:focus-visible { border-color: var(--accent); background: var(--accent-fond); }
+.carte b { font-family: var(--display); font-size: 1.12rem; line-height: 1.3; }
+.carte small { color: var(--doux); font-size: .85rem; }
+.carte .num { font: 600 .8rem var(--mono); color: var(--accent); }
+.carte.derniere { border-color: var(--accent); }
+.carte.avenir { border-style: dashed; color: var(--doux); }
+.carte.avenir b { font: 400 1rem var(--texte); }
+.theme { flex: none; font: 600 .85rem var(--texte); min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--trait); background: var(--feuille); color: var(--encre); cursor: pointer; }
+.theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.marque a { color: inherit; text-decoration: none; }
+.marque a:hover { color: var(--accent); }
+
+/* Barre fixe en bas : précédente, sommaire de la phase, suivante (téléphone et PC, 27/12/2026) */
+.barre { position: fixed; inset: auto 0 0 0; z-index: 5; background: var(--feuille); border-top: 1px solid var(--trait); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.barre > div { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.barre a { display: flex; align-items: center; min-height: 52px; padding: 0 16px; color: var(--accent); font-weight: 600; font-size: .92rem; text-decoration: none; min-width: 0; }
+.barre a:hover, .barre a:active { background: var(--accent-fond); }
+.barre a:not([href]) { visibility: hidden; }
+.barre #b-suiv { justify-content: flex-end; }
+.barre span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barre .court { display: none; }
+body.accueil .barre { display: none; }
+body:not(.accueil) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.sommaire { max-height: calc(100vh - 92px); }
+
+/* Téléphone : la fiche seule en pleine largeur ; l'accueil et les pages de phase remplacent le sommaire. */
+@media (min-width: 781px) { .voisines { display: none; } }   /* sur PC, la barre montre déjà les titres */
 @media (max-width: 780px) {
-  body { padding: env(safe-area-inset-top, 0px) 0 calc(64px + env(safe-area-inset-bottom, 0px)); }
+  body { padding: env(safe-area-inset-top, 0px) 0 0; }
   .classeur { gap: 0; }
-  body.vue-sommaire .fiche, body:not(.vue-sommaire) .sommaire { display: none; }
-  .sommaire { padding: 18px 14px; }
-  .module a, .module span.avenir { min-height: 48px; padding: 10px 12px; font-size: 1rem; }
-  .module a.lien-coeur { font-size: 1rem; }
-  details.dossier > summary { min-height: 48px; }
-  .dossier-contenu { margin-left: 2px; padding-left: 6px; }
-  .fiche { border: 0; border-radius: 0; padding: 20px 16px 28px; gap: 26px; min-height: calc(100vh - 64px); }
+  .sommaire { display: none; }
+  .fiche { border: 0; border-radius: 0; padding: 20px 16px 28px; gap: 26px; min-height: calc(100vh - 76px); }
   h1 { font-size: 1.75rem; line-height: 1.15; }
   .meta { gap: 4px 12px; font-size: .75rem; }
   .regle { font-size: 1.1rem; padding: 14px 16px; }
@@ -257,14 +290,9 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
   .tab-fiche tbody th { white-space: normal; }
   .pieges-outils button { min-height: 44px; padding: 8px 14px; font-size: .88rem; }
   .loupe-fermer { width: 48px; height: 48px; }
-  .barre-tel {
-    position: fixed; inset: auto 0 0 0; z-index: 5; display: grid; grid-template-columns: 1fr 1.2fr 1fr;
-    padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--feuille); border-top: 1px solid var(--trait);
-  }
-  .barre-tel a { display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 6px; color: var(--accent); font-weight: 600; font-size: .92rem; text-decoration: none; }
-  .barre-tel a:active { background: var(--accent-fond); }
-  .barre-tel a:not([href]) { color: var(--doux); opacity: .45; }
-  body.vue-sommaire .barre-tel { display: none; }
+  .barre a { min-height: 60px; padding: 0 12px; }
+  .barre .long { display: none; }
+  .barre .court { display: inline; }
 }
 </style>
 
@@ -272,13 +300,13 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 <body>
 <div class="classeur">
   <nav class="sommaire" aria-label="Fiches">
-    <div class="marque">Classeur cyber<small>Les fiches de cours d'Arnaud · objectif AIS 2027</small></div>
+    <div class="marque"><a href="#accueil">Classeur cyber</a><small>Les fiches de cours d'Arnaud · objectif AIS 2027</small></div>
     <div id="intercalaires"></div>
   </nav>
   <main id="fiche" class="fiche"></main>
 </div>
-<nav class="barre-tel" aria-label="Navigation entre les fiches">
-  <a id="tel-prec">‹ Précédente</a><a id="tel-sommaire" href="#sommaire">☰ Sommaire</a><a id="tel-suiv">Suivante ›</a>
+<nav class="barre" aria-label="Navigation entre les fiches">
+  <div><a id="b-prec"></a><a id="b-sommaire"></a><a id="b-suiv"></a></div>
 </nav>
 
 <script>
@@ -3267,6 +3295,21 @@ document.addEventListener("click", e => {
   b.textContent = (ouvrir ? "Tout replier" : "Tout déplier") + ` (${tous.length})`;
 });
 
+// Thème : sombre par défaut partout (demande d'Arnaud, 27/12/2026 : il lit le soir), réglable, gardé sur l'appareil.
+const themeActuel = () => document.documentElement.dataset.theme || "dark";
+const boutonTheme = () => `<button type="button" class="theme">${themeActuel() === "dark" ? "☀ Mode clair" : "☾ Mode sombre"}</button>`;
+let themeGarde = "dark";
+try { themeGarde = localStorage.getItem("classeur-theme") || "dark"; } catch (e) {}
+document.documentElement.dataset.theme = themeGarde;
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button.theme");
+  if (!b) return;
+  const t = themeActuel() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("classeur-theme", t); } catch (err) {}
+  b.outerHTML = boutonTheme();
+});
+
 const nbPoints = m => m.themes.reduce((s, t) => s + t.lignes.length, 0);
 const cur = (id, actif) => id === actif ? ' aria-current="page"' : "";
 
@@ -3284,8 +3327,10 @@ function sommaire(actif) {
     const ouvert = contientActif || (cle in dossiersOuverts ? dossiersOuverts[cle] : ouvertParDefaut);
     return `<details class="dossier ${classe}" data-cle="${cle}"${ouvert ? " open" : ""}><summary><span class="dossier-titre">${titre}</span><span class="compte">${compte}</span></summary><div class="dossier-contenu">${contenu}</div></details>`;
   };
-  const reviser = REVISIONS.length ? `<div class="module coeur"><h2>Réviser un examen</h2>
-    ${REVISIONS.map(r => `<a href="#${revId(r)}"${cur(revId(r), actif)}><span>${esc(r.examen)} · ${esc(r.quand.split(" à ")[0])}</span><span class="niv">★</span></a>`).join("")}</div>` : "";
+  // Réviser un examen : un dossier fermé, tout en bas (demande d'Arnaud, 27/12/2026)
+  const reviser = REVISIONS.length ? dossier("reviser", "module", "Réviser un examen", `${REVISIONS.length}`,
+    REVISIONS.map(r => `<a href="#${revId(r)}"${cur(revId(r), actif)}><span>${esc(r.examen)} · ${esc(r.titre)}</span></a>`).join(""),
+    REVISIONS.some(r => revId(r) === actif), false) : "";
   // Par phase (20/12/2026) : les fiches faites dans l'ordre où on les a vues, puis les leçons à venir de la phase dans l'ordre d'A_VENIR.
   const phases = PHASES.map(p => {
     const faites = p.fiches.map(id => FICHES.find(f => f.id === id)).filter(Boolean).map(f => ({ ...f, pret: true }));
@@ -3293,12 +3338,12 @@ function sommaire(actif) {
     return { p, liste: [...faites, ...avenir] };
   });
   const orphelines = FICHES.filter(f => !PHASES.some(p => p.fiches.includes(f.id))).map(f => ({ ...f, pret: true }));   // filet : une fiche oubliée dans PHASES reste visible
-  document.getElementById("intercalaires").innerHTML = reviser + parCoeur + phases.map(({ p, liste }) => {
+  document.getElementById("intercalaires").innerHTML = parCoeur + phases.map(({ p, liste }) => {
     const prets = liste.filter(f => f.pret).length;
     const contenu = liste.length ? liste.map(lien).join("") : `<span class="avenir"><span>Les fiches s'écriront quand la phase s'ouvrira.</span></span>`;
     return dossier("ph" + p.num, "module", `Phase ${p.num} · ${esc(p.titre)} <small>→ ${esc(p.examen)}, ${esc(p.quand)}</small>`, `${prets}/${liste.length}`, contenu,
       liste.some(f => f.id === actif), prets > 0);
-  }).join("") + (orphelines.length ? dossier("ph-autres", "module", "Fiches à ranger", `${orphelines.length}`, orphelines.map(lien).join(""), orphelines.some(f => f.id === actif), true) : "");
+  }).join("") + (orphelines.length ? dossier("ph-autres", "module", "Fiches à ranger", `${orphelines.length}`, orphelines.map(lien).join(""), orphelines.some(f => f.id === actif), true) : "") + reviser;
 }
 
 // État des dossiers du sommaire (ouvert / fermé), gardé sur l'appareil
@@ -3403,10 +3448,14 @@ const tableauFiche = t => `<div class="tab-fiche">
 // La page ne se charge qu'à l'ouverture (iframe « lazy » dans un details fermé) : la fiche reste légère sur téléphone.
 const figureAnimation = g => `<details class="animation"><summary>Animation : ${esc(g.titre)}</summary><iframe src="${g.animation}" title="${esc(g.titre)}" loading="lazy" allow="autoplay; fullscreen"></iframe></details><a class="animation-lien" href="${g.animation}" target="_blank" rel="noopener">Ouvrir l'animation en pleine page</a>`;
 
-// Page précédente et suivante, dans la même famille : fiches (ordre des phases), par cœur, révisions.
+const phaseId = p => "phase-" + p.num;
+const fichesDe = p => p.fiches.map(i => FICHES.find(f => f.id === i)).filter(Boolean);
+
+// Page précédente et suivante, dans la même famille : phases, fiches (ordre des phases), par cœur, révisions.
 function voisines(id) {
   const familles = [
-    PHASES.flatMap(p => p.fiches).map(i => FICHES.find(f => f.id === i)).filter(Boolean).map(f => ({ id: f.id, titre: titreNum(f) })),
+    PHASES.map(p => ({ id: phaseId(p), titre: `Phase ${p.num} · ${p.titre}` })),
+    PHASES.flatMap(fichesDe).map(f => ({ id: f.id, titre: titreNum(f) })),
     [{ id: "par-coeur", titre: "Par cœur · tous les modules" }, ...PAR_COEUR.map(m => ({ id: pcId(m.module), titre: "Par cœur · " + m.module }))],
     REVISIONS.map(r => ({ id: revId(r), titre: r.examen + " · " + r.titre }))
   ];
@@ -3415,27 +3464,63 @@ function voisines(id) {
   return { prec: liste[i - 1], suiv: liste[i + 1] };
 }
 
-// Sur téléphone, « #sommaire » (ou l'adresse sans rien) montre le sommaire seul ; sur PC, le sommaire reste à côté de la fiche.
-let derniereVue = "";
+function pageAccueil() {
+  const total = PAR_COEUR.reduce((s, m) => s + nbPoints(m), 0);
+  document.getElementById("fiche").innerHTML = `
+    <header class="entete"><div class="hub-tete"><div class="meta"><span>Classeur cyber</span><span>Objectif <b>AIS 2027</b></span></div>${boutonTheme()}</div>
+      <h1>Quelle phase veux-tu ouvrir ?</h1></header>
+    <div class="hub-cartes">${PHASES.map(p => {
+      const n = fichesDe(p).length;
+      return `<a class="carte" href="#${phaseId(p)}"><span class="num">Phase ${p.num}</span><b>${esc(p.titre)}</b><small>${n ? `${n} fiche${n > 1 ? "s" : ""}` : "Pas encore de fiche"} · ${esc(p.examen)}, ${esc(p.quand)}</small></a>`;
+    }).join("")}</div>
+    <section><h3>À savoir par cœur</h3><div class="hub-cartes">
+      <a class="carte" href="#par-coeur"><b>Tous les modules</b><small>${total} points</small></a>
+      ${PAR_COEUR.map(m => `<a class="carte" href="#${pcId(m.module)}"><b>Module ${esc(m.module)}</b><small>${nbPoints(m)} points</small></a>`).join("")}</div></section>
+    ${REVISIONS.length ? `<section><h3>Réviser un examen</h3><div class="hub-cartes">${REVISIONS.map(r =>
+      `<a class="carte" href="#${revId(r)}"><span class="num">${esc(r.examen)}</span><b>${esc(r.titre)}</b></a>`).join("")}</div></section>` : ""}`;
+}
+function pagePhase(p) {
+  const avenir = A_VENIR.filter(f => f.phase === p.num);
+  document.getElementById("fiche").innerHTML = `
+    <header class="entete"><div class="hub-tete"><div class="meta"><span>Phase <b>${p.num}</b></span><span>Point de contrôle <b>${esc(p.examen)}</b> · ${esc(p.quand)}</span></div>${boutonTheme()}</div>
+      <h1>${esc(p.titre)}</h1></header>
+    <div class="hub-cartes liste">${fichesDe(p).map(f =>
+      `<a class="carte${f.id === derniereFiche ? " derniere" : ""}" href="#${f.id}"><span class="num">${numero(f)}</span><b>${esc(f.titre)}</b><small>Fiche du ${f.date}${f.id === derniereFiche ? " · dernière fiche ouverte" : ""}</small></a>`).join("")
+      || `<p>Les fiches s'écriront quand la phase s'ouvrira.</p>`}</div>
+    ${avenir.length ? `<section><h3>À venir</h3><div class="hub-cartes liste">${avenir.map(f => `<div class="carte avenir"><b>${esc(titreNum(f))}</b></div>`).join("")}</div></section>` : ""}`;
+}
+
+let derniereFiche = "";
 function afficher() {
-  const demande = location.hash.slice(1);
-  const vueSommaire = !demande || demande === "sommaire";
-  const id = vueSommaire ? derniereVue : demande;
-  document.body.classList.toggle("vue-sommaire", vueSommaire);
-  afficherPage(id);
-  const actif = document.querySelector('#intercalaires a[aria-current="page"]');
-  const { prec, suiv } = voisines(actif ? actif.hash.slice(1) : id);
-  for (const [bouton, page] of [["tel-prec", prec], ["tel-suiv", suiv]]) {
+  const id = location.hash.slice(1);
+  const phase = PHASES.find(p => phaseId(p) === id);
+  const accueil = !id || id === "accueil" || id === "sommaire";
+  document.body.classList.toggle("vue-hub", accueil || !!phase);
+  document.body.classList.toggle("accueil", accueil);
+  if (accueil) { pageAccueil(); window.scrollTo(0, 0); return; }
+  if (phase) pagePhase(phase); else afficherPage(id);
+  const actif = phase ? null : document.querySelector('#intercalaires a[aria-current="page"]');
+  const page = actif ? actif.hash.slice(1) : id;   // adresse inconnue : c'est la dernière fiche qui s'affiche
+  const { prec, suiv } = voisines(page);
+  const f = FICHES.find(x => x.id === page), sa = f && phaseDe(f);
+  if (f) derniereFiche = f.id;
+  const poser = (bouton, cible, court, long) => {
     const a = document.getElementById(bouton);
-    if (page) { a.href = "#" + page.id; a.setAttribute("aria-label", (bouton === "tel-prec" ? "Précédente : " : "Suivante : ") + page.titre); }
-    else { a.removeAttribute("href"); a.removeAttribute("aria-label"); }
-  }
-  if (prec || suiv) document.getElementById("fiche").insertAdjacentHTML("beforeend", `<nav class="voisines" aria-label="Fiches voisines">${
+    if (cible) a.href = "#" + cible; else a.removeAttribute("href");
+    a.innerHTML = cible ? `<span class="court">${court}</span><span class="long">${esc(long)}</span>` : "";
+    if (cible) a.setAttribute("aria-label", long); else a.removeAttribute("aria-label");
+  };
+  poser("b-prec", prec && prec.id, "‹ Précédente", prec && "‹ " + prec.titre);
+  poser("b-suiv", suiv && suiv.id, "Suivante ›", suiv && suiv.titre + " ›");
+  if (sa) poser("b-sommaire", phaseId(sa), "☰ Phase " + sa.num, "☰ Fiches de la phase " + sa.num);
+  else poser("b-sommaire", "accueil", "⌂ Accueil", "⌂ Accueil");
+  if (!phase && (prec || suiv)) document.getElementById("fiche").insertAdjacentHTML("beforeend", `<nav class="voisines" aria-label="Fiches voisines">${
     prec ? `<a href="#${prec.id}"><small>‹ Précédente</small>${esc(prec.titre)}</a>` : ""}${
     suiv ? `<a class="suivante" href="#${suiv.id}"><small>Suivante ›</small>${esc(suiv.titre)}</a>` : ""}</nav>`);
-  // Retour au sommaire du téléphone : on retombe sur la fiche qu'on vient de lire, pas tout en haut.
-  if (vueSommaire && derniereVue && actif && matchMedia("(max-width: 780px)").matches) actif.scrollIntoView({ block: "center" });
-  if (!vueSommaire) derniereVue = demande;
+  window.scrollTo(0, 0);
+  // Retour à la liste d'une phase : on retombe sur la fiche qu'on vient de lire.
+  const lue = phase && document.querySelector(".carte.derniere");
+  if (lue) lue.scrollIntoView({ block: "center" });
 }
 function afficherPage(id) {
   if (id === "par-coeur" || id.startsWith("par-coeur-")) { sommaire(id); pageParCoeur(id); return; }
@@ -3457,7 +3542,7 @@ function afficherPage(id) {
     </div>
     <section><h3><span class="num">03</span>Le schéma</h3>
       ${(f.figures || []).map(g => `<figure>${g.animation ? figureAnimation(g) : g.photos ? `<div class="photos${g.bd ? " bd" : ""}">${g.photos.map(p => `<div class="photo"><img class="zoomable" tabindex="0" src="${p.img}" alt="${esc(p.alt || p.titre)}" data-txt="${esc(p.titre + (p.texte ? " · " + p.texte : ""))}" loading="lazy"><b>${esc(p.titre)}</b>${p.texte ? `<span style="font-size:.88rem">${esc(p.texte)}</span>` : ""}${p.credit ? `<small>${esc(p.credit)}</small>` : ""}</div>`).join("")}</div>` : g.img ? `<img class="illus zoomable" tabindex="0" src="${g.img}" alt="${esc(g.alt)}" data-txt="${esc(g.legende)}" loading="lazy">` : `<div class="dessin zoomable" tabindex="0" data-txt="${esc(g.legende)}">${g.svg}</div>`}<figcaption>${esc(g.legende)}</figcaption></figure>`).join("")}
-      <pre>${f.schema}</pre></section>
+      <pre class="zoomable" tabindex="0">${f.schema}</pre></section>
     ${f.tableaux ? `<section><h3><span class="num">03 bis</span>Les tableaux à recopier</h3>${f.tableaux.map(tableauFiche).join("")}</section>` : ""}
     <section><h3><span class="num">04</span>Testé dans mon terminal</h3><pre>${f.exemple}</pre><p>${f.exempleNote}</p></section>
     <section><h3><span class="num">05</span>Les pièges</h3>
@@ -3481,11 +3566,34 @@ loupe.className = "loupe";
 loupe.setAttribute("aria-label", "Image agrandie");
 document.body.appendChild(loupe);
 function ouvrirLoupe(el) {
-  const contenu = el.tagName === "IMG" ? `<img src="${el.getAttribute("src")}" alt="${esc(el.alt)}">` : `<div class="dessin">${el.innerHTML}</div>`;
-  loupe.innerHTML = `<button class="loupe-fermer" aria-label="Fermer">×</button><div class="loupe-in"><div class="loupe-img">${contenu}</div>${el.dataset.txt ? `<p class="loupe-txt">${esc(el.dataset.txt)}</p>` : ""}</div>`;
+  const contenu = el.tagName === "IMG" ? `<img src="${el.getAttribute("src")}" alt="${esc(el.alt)}">` : el.tagName === "PRE" ? `<pre>${el.innerHTML}</pre>` : `<div class="dessin">${el.innerHTML}</div>`;
+  loupe.classList.remove("tourne");
+  loupe.innerHTML = `<button class="loupe-tourner" hidden>⟳ Tourner</button><button class="loupe-fermer" aria-label="Fermer">×</button><div class="loupe-in"><div class="loupe-img">${contenu}</div>${el.dataset.txt ? `<p class="loupe-txt">${esc(el.dataset.txt)}</p>` : ""}</div>`;
   loupe.showModal();
+  const img = loupe.querySelector("img");
+  if (img && !img.complete) img.onload = ajusterLoupe;
+  ajusterLoupe();
 }
+// Donne au contenu la plus grande taille qui tient en entier dans l'écran (jamais de défilement).
+// « Tourner » : sur un téléphone tenu droit, un schéma large se lit bien mieux couché.
+function ajusterLoupe() {
+  if (!loupe.open) return;
+  const cadre = loupe.querySelector(".loupe-img"), el = cadre.firstElementChild, svg = el.querySelector("svg");
+  const tourne = loupe.classList.contains("tourne");
+  const l = tourne ? cadre.clientHeight : cadre.clientWidth, h = tourne ? cadre.clientWidth : cadre.clientHeight;
+  let L, H, max = Infinity;
+  if (el.tagName === "PRE") { el.style.cssText = "width:max-content;font-size:20px"; L = el.offsetWidth; H = el.offsetHeight; max = 1.1; }
+  else if (svg) { L = svg.viewBox.baseVal.width; H = svg.viewBox.baseVal.height; }
+  else { L = el.naturalWidth; H = el.naturalHeight; max = 2; }
+  if (!L || !H) return;
+  const k = Math.min(l / L, h / H, max);
+  if (el.tagName === "PRE") el.style.fontSize = Math.floor(20 * k * 100) / 100 + "px";
+  else { el.style.width = Math.floor(L * k) + "px"; el.style.height = Math.floor(H * k) + "px"; }
+  loupe.querySelector(".loupe-tourner").hidden = !tourne && !(innerHeight > innerWidth && L > H * 1.2);
+}
+window.addEventListener("resize", ajusterLoupe);
 document.addEventListener("click", e => {
+  if (loupe.open && e.target.closest(".loupe-tourner")) { loupe.classList.toggle("tourne"); ajusterLoupe(); return; }
   if (loupe.open) { loupe.close(); return; }
   const z = e.target.closest(".zoomable"); if (z) ouvrirLoupe(z);
 });
