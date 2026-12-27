@@ -241,6 +241,19 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 .voisines a small { color: var(--accent); font-weight: 600; }
 .voisines .suivante { grid-column: 2; text-align: right; }
 
+/* Code couleur (27/12/2026, demande d'Arnaud) : phases = bleu, par cœur = vert, révisions = rose. Une famille redéfinit l'accent, tout ce qu'elle contient suit. */
+:root { --rose: #b0246f; --rose-fond: #fde8f2; --bleu: #2547d0; --bleu-fond: #e8edff; }
+:root[data-theme="dark"] { --rose: #f58ac0; --rose-fond: #351a2a; --bleu: #8ea6ff; --bleu-fond: #1f2848; }
+.fam-coeur { --accent: var(--ok); --accent-fond: var(--ok-fond); }
+.fam-revision { --accent: var(--rose); --accent-fond: var(--rose-fond); }
+.hub-famille > h3 { color: var(--accent); font-size: 1.3rem; }
+.hub-famille .carte { background: var(--accent-fond); border-left: 5px solid var(--accent); }
+.hub-famille a.carte:hover, .hub-famille a.carte:focus-visible { border-color: var(--accent); }
+body.fam-coeur .sommaire details.module:not(.fam-revision), body.fam-revision .sommaire details.module:not(.fam-revision) { --accent: var(--bleu); --accent-fond: var(--bleu-fond); }
+.sommaire details.module { border-left: 4px solid var(--accent); }
+.sommaire details.module > summary .dossier-titre { color: var(--accent); }
+.sommaire .module.coeur { border-left: 4px solid var(--ok); }
+
 /* Accueil et pages de phase (27/12/2026, demande d'Arnaud) : on choisit la phase, puis la fiche ; pas de sommaire à côté. */
 body.vue-hub .classeur { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
 body.vue-hub .sommaire { display: none; }
@@ -3328,7 +3341,7 @@ function sommaire(actif) {
     return `<details class="dossier ${classe}" data-cle="${cle}"${ouvert ? " open" : ""}><summary><span class="dossier-titre">${titre}</span><span class="compte">${compte}</span></summary><div class="dossier-contenu">${contenu}</div></details>`;
   };
   // Réviser un examen : un dossier fermé, tout en bas (demande d'Arnaud, 27/12/2026)
-  const reviser = REVISIONS.length ? dossier("reviser", "module", "Réviser un examen", `${REVISIONS.length}`,
+  const reviser = REVISIONS.length ? dossier("reviser", "module fam-revision", "Réviser un examen", `${REVISIONS.length}`,
     REVISIONS.map(r => `<a href="#${revId(r)}"${cur(revId(r), actif)}><span>${esc(r.examen)} · ${esc(r.titre)}</span></a>`).join(""),
     REVISIONS.some(r => revId(r) === actif), false) : "";
   // Par phase (20/12/2026) : les fiches faites dans l'ordre où on les a vues, puis les leçons à venir de la phase dans l'ordre d'A_VENIR.
@@ -3468,15 +3481,15 @@ function pageAccueil() {
   const total = PAR_COEUR.reduce((s, m) => s + nbPoints(m), 0);
   document.getElementById("fiche").innerHTML = `
     <header class="entete"><div class="hub-tete"><div class="meta"><span>Classeur cyber</span><span>Objectif <b>AIS 2027</b></span></div>${boutonTheme()}</div>
-      <h1>Quelle phase veux-tu ouvrir ?</h1></header>
-    <div class="hub-cartes">${PHASES.map(p => {
+      <h1>Que veux-tu ouvrir ?</h1></header>
+    <section class="hub-famille"><h3>Phases d'apprentissage</h3><div class="hub-cartes">${PHASES.map(p => {
       const n = fichesDe(p).length;
       return `<a class="carte" href="#${phaseId(p)}"><span class="num">Phase ${p.num}</span><b>${esc(p.titre)}</b><small>${n ? `${n} fiche${n > 1 ? "s" : ""}` : "Pas encore de fiche"} · ${esc(p.examen)}, ${esc(p.quand)}</small></a>`;
-    }).join("")}</div>
-    <section><h3>À savoir par cœur</h3><div class="hub-cartes">
+    }).join("")}</div></section>
+    <section class="hub-famille fam-coeur"><h3>À savoir par cœur</h3><div class="hub-cartes">
       <a class="carte" href="#par-coeur"><b>Tous les modules</b><small>${total} points</small></a>
       ${PAR_COEUR.map(m => `<a class="carte" href="#${pcId(m.module)}"><b>Module ${esc(m.module)}</b><small>${nbPoints(m)} points</small></a>`).join("")}</div></section>
-    ${REVISIONS.length ? `<section><h3>Réviser un examen</h3><div class="hub-cartes">${REVISIONS.map(r =>
+    ${REVISIONS.length ? `<section class="hub-famille fam-revision"><h3>Réviser un examen</h3><div class="hub-cartes">${REVISIONS.map(r =>
       `<a class="carte" href="#${revId(r)}"><span class="num">${esc(r.examen)}</span><b>${esc(r.titre)}</b></a>`).join("")}</div></section>` : ""}`;
 }
 function pagePhase(p) {
@@ -3484,7 +3497,7 @@ function pagePhase(p) {
   document.getElementById("fiche").innerHTML = `
     <header class="entete"><div class="hub-tete"><div class="meta"><span>Phase <b>${p.num}</b></span><span>Point de contrôle <b>${esc(p.examen)}</b> · ${esc(p.quand)}</span></div>${boutonTheme()}</div>
       <h1>${esc(p.titre)}</h1></header>
-    <div class="hub-cartes liste">${fichesDe(p).map(f =>
+    <div class="hub-cartes liste hub-famille">${fichesDe(p).map(f =>
       `<a class="carte${f.id === derniereFiche ? " derniere" : ""}" href="#${f.id}"><span class="num">${numero(f)}</span><b>${esc(f.titre)}</b><small>Fiche du ${f.date}${f.id === derniereFiche ? " · dernière fiche ouverte" : ""}</small></a>`).join("")
       || `<p>Les fiches s'écriront quand la phase s'ouvrira.</p>`}</div>
     ${avenir.length ? `<section><h3>À venir</h3><div class="hub-cartes liste">${avenir.map(f => `<div class="carte avenir"><b>${esc(titreNum(f))}</b></div>`).join("")}</div></section>` : ""}`;
@@ -3497,6 +3510,9 @@ function afficher() {
   const accueil = !id || id === "accueil" || id === "sommaire";
   document.body.classList.toggle("vue-hub", accueil || !!phase);
   document.body.classList.toggle("accueil", accueil);
+  // La page et la barre prennent la couleur de leur famille
+  document.body.classList.toggle("fam-coeur", id.startsWith("par-coeur"));
+  document.body.classList.toggle("fam-revision", REVISIONS.some(r => revId(r) === id));
   if (accueil) { pageAccueil(); window.scrollTo(0, 0); return; }
   if (phase) pagePhase(phase); else afficherPage(id);
   const actif = phase ? null : document.querySelector('#intercalaires a[aria-current="page"]');
