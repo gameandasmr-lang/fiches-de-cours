@@ -108,7 +108,7 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 5vw, 
   background: var(--accent-fond); border-left: 5px solid var(--accent); padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 0;
 }
 .regle span { display: block; font: 600 .72rem var(--texte); text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin-bottom: 6px; }
-section { display: grid; gap: 12px; min-width: 0; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }   /* colonne bornée : un tableau large glisse dans son cadre au lieu d'élargir la page */
 h3 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; display: flex; gap: 10px; align-items: baseline; }
 h3 .num { font: 600 .8rem var(--mono); color: var(--accent); }
 p { margin: 0; max-width: 68ch; }
@@ -227,6 +227,45 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
 .tab-piege { background: var(--piege-fond); }
 .tab-exemple b, .tab-piege b { display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
 .tab-exemple b { color: var(--ok); } .tab-piege b { color: var(--piege); }
+
+/* Fiche précédente / suivante, en bas de page (27/12/2026) */
+.voisines { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.voisines a { display: grid; align-content: start; gap: 2px; padding: 12px 14px; border: 1px solid var(--trait); border-radius: 8px; background: var(--feuille); color: var(--encre); text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.voisines a:hover { border-color: var(--accent); background: var(--accent-fond); }
+.voisines a small { color: var(--accent); font-weight: 600; }
+.voisines .suivante { grid-column: 2; text-align: right; }
+
+/* Téléphone (27/12/2026, demande d'Arnaud) : un seul écran à la fois, le sommaire OU la fiche, et une barre fixe en bas. */
+.barre-tel { display: none; }
+@media (max-width: 780px) {
+  body { padding: env(safe-area-inset-top, 0px) 0 calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .classeur { gap: 0; }
+  body.vue-sommaire .fiche, body:not(.vue-sommaire) .sommaire { display: none; }
+  .sommaire { padding: 18px 14px; }
+  .module a, .module span.avenir { min-height: 48px; padding: 10px 12px; font-size: 1rem; }
+  .module a.lien-coeur { font-size: 1rem; }
+  details.dossier > summary { min-height: 48px; }
+  .dossier-contenu { margin-left: 2px; padding-left: 6px; }
+  .fiche { border: 0; border-radius: 0; padding: 20px 16px 28px; gap: 26px; min-height: calc(100vh - 64px); }
+  h1 { font-size: 1.75rem; line-height: 1.15; }
+  .meta { gap: 4px 12px; font-size: .75rem; }
+  .regle { font-size: 1.1rem; padding: 14px 16px; }
+  .deux { grid-template-columns: minmax(0, 1fr); }
+  pre { font-size: .8rem; padding: 14px; }
+  .dessin { padding: 8px; }
+  .tab-fiche { padding: 12px; }
+  .tab-fiche tbody th { white-space: normal; }
+  .pieges-outils button { min-height: 44px; padding: 8px 14px; font-size: .88rem; }
+  .loupe-fermer { width: 48px; height: 48px; }
+  .barre-tel {
+    position: fixed; inset: auto 0 0 0; z-index: 5; display: grid; grid-template-columns: 1fr 1.2fr 1fr;
+    padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--feuille); border-top: 1px solid var(--trait);
+  }
+  .barre-tel a { display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 6px; color: var(--accent); font-weight: 600; font-size: .92rem; text-decoration: none; }
+  .barre-tel a:active { background: var(--accent-fond); }
+  .barre-tel a:not([href]) { color: var(--doux); opacity: .45; }
+  body.vue-sommaire .barre-tel { display: none; }
+}
 </style>
 
 </head>
@@ -238,6 +277,9 @@ dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
   </nav>
   <main id="fiche" class="fiche"></main>
 </div>
+<nav class="barre-tel" aria-label="Navigation entre les fiches">
+  <a id="tel-prec">‹ Précédente</a><a id="tel-sommaire" href="#sommaire">☰ Sommaire</a><a id="tel-suiv">Suivante ›</a>
+</nav>
 
 <script>
 // Une fiche = un objet. Pour ajouter une leçon : ajouter un objet ici et republier.
@@ -3361,8 +3403,41 @@ const tableauFiche = t => `<div class="tab-fiche">
 // La page ne se charge qu'à l'ouverture (iframe « lazy » dans un details fermé) : la fiche reste légère sur téléphone.
 const figureAnimation = g => `<details class="animation"><summary>Animation : ${esc(g.titre)}</summary><iframe src="${g.animation}" title="${esc(g.titre)}" loading="lazy" allow="autoplay; fullscreen"></iframe></details><a class="animation-lien" href="${g.animation}" target="_blank" rel="noopener">Ouvrir l'animation en pleine page</a>`;
 
+// Page précédente et suivante, dans la même famille : fiches (ordre des phases), par cœur, révisions.
+function voisines(id) {
+  const familles = [
+    PHASES.flatMap(p => p.fiches).map(i => FICHES.find(f => f.id === i)).filter(Boolean).map(f => ({ id: f.id, titre: titreNum(f) })),
+    [{ id: "par-coeur", titre: "Par cœur · tous les modules" }, ...PAR_COEUR.map(m => ({ id: pcId(m.module), titre: "Par cœur · " + m.module }))],
+    REVISIONS.map(r => ({ id: revId(r), titre: r.examen + " · " + r.titre }))
+  ];
+  const liste = familles.find(l => l.some(x => x.id === id)) || [];
+  const i = liste.findIndex(x => x.id === id);
+  return { prec: liste[i - 1], suiv: liste[i + 1] };
+}
+
+// Sur téléphone, « #sommaire » (ou l'adresse sans rien) montre le sommaire seul ; sur PC, le sommaire reste à côté de la fiche.
+let derniereVue = "";
 function afficher() {
-  const id = location.hash.slice(1);
+  const demande = location.hash.slice(1);
+  const vueSommaire = !demande || demande === "sommaire";
+  const id = vueSommaire ? derniereVue : demande;
+  document.body.classList.toggle("vue-sommaire", vueSommaire);
+  afficherPage(id);
+  const actif = document.querySelector('#intercalaires a[aria-current="page"]');
+  const { prec, suiv } = voisines(actif ? actif.hash.slice(1) : id);
+  for (const [bouton, page] of [["tel-prec", prec], ["tel-suiv", suiv]]) {
+    const a = document.getElementById(bouton);
+    if (page) { a.href = "#" + page.id; a.setAttribute("aria-label", (bouton === "tel-prec" ? "Précédente : " : "Suivante : ") + page.titre); }
+    else { a.removeAttribute("href"); a.removeAttribute("aria-label"); }
+  }
+  if (prec || suiv) document.getElementById("fiche").insertAdjacentHTML("beforeend", `<nav class="voisines" aria-label="Fiches voisines">${
+    prec ? `<a href="#${prec.id}"><small>‹ Précédente</small>${esc(prec.titre)}</a>` : ""}${
+    suiv ? `<a class="suivante" href="#${suiv.id}"><small>Suivante ›</small>${esc(suiv.titre)}</a>` : ""}</nav>`);
+  // Retour au sommaire du téléphone : on retombe sur la fiche qu'on vient de lire, pas tout en haut.
+  if (vueSommaire && derniereVue && actif && matchMedia("(max-width: 780px)").matches) actif.scrollIntoView({ block: "center" });
+  if (!vueSommaire) derniereVue = demande;
+}
+function afficherPage(id) {
   if (id === "par-coeur" || id.startsWith("par-coeur-")) { sommaire(id); pageParCoeur(id); return; }
   const rev = REVISIONS.find(r => r.id === id);
   if (rev) { sommaire(id); pageRevision(rev); return; }
