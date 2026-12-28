@@ -344,22 +344,14 @@ body:not(.accueil) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px
   .schema-tel > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
   .schema-tel b, .schema-tel b * { color: #8ea6ff; }
   #fiche .schema-tel::after { color: #8ea6ff; }
-  .blocs th, .blocs td { overflow-wrap: anywhere !important; }
   .schema-tel .n { color: var(--terminal-note); }
   .schema-tel hr { width: 100%; margin: 0; border: 0; border-top: 1px solid #2a3142; }
 
-  /* Tableaux : une ligne = un bloc quand le tableau est trop large (classe posée par ajusterTableaux) */
-  .tab-fiche { padding: 14px 12px; margin: 0; }
-  .tab-fiche table { min-width: 0; font-size: .95rem; }
-  .tab-fiche th, .tab-fiche td { padding: 9px 10px; overflow-wrap: break-word; }
+  /* Tableaux entiers dans la largeur : ajusterTableaux règle la taille du texte, les marges suivent (em) */
+  .tab-fiche { padding: 14px 8px; margin: 0; }
+  .tab-fiche table { min-width: 0; font-size: 15px; line-height: 1.45; }
+  .tab-fiche th, .tab-fiche td { padding: .5em; }
   .tab-fiche tbody th { white-space: normal; }
-  #fiche table.blocs, .blocs tbody { display: grid; gap: 14px; font-size: 1rem; }
-  .blocs thead { display: none; }
-  .blocs tr { display: block; border: 1px solid var(--trait); border-radius: 10px; overflow: hidden; }
-  .tab-fiche .blocs th, .tab-fiche .blocs td { display: block; border: 0; padding: 10px 14px; }
-  .tab-fiche .blocs th { background: var(--accent-fond); font-size: 1.08rem; }
-  .blocs td + td { border-top: 1px dashed var(--trait) !important; }
-  .blocs [data-col]::before { content: attr(data-col); display: block; font: 600 .78rem/1.5 var(--texte); color: var(--accent); }
 
   /* Agrandissement : fond opaque, boutons en bas sous le pouce, page bloquée derrière */
   .loupe-ouverte, .loupe-ouverte body { overflow: hidden; overscroll-behavior: none; }
@@ -3653,7 +3645,7 @@ const tableauFiche = t => `<div class="tab-fiche">
     <h4>${esc(t.titre)}</h4>
     <p class="tab-contexte">${esc(t.contexte)}</p>
     <div class="tab-defile"><table><thead><tr>${t.colonnes.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${t.lignes.map(l => `<tr>${l.map((c, k) => k ? `<td data-col="${esc(t.colonnes[k] || "")}">${esc(c)}</td>` : `<th scope="row" data-col="${esc(t.colonnes[0])}">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <tbody>${t.lignes.map(l => `<tr>${l.map((c, k) => k ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>
     <p class="tab-exemple"><b>Exemple</b>${esc(t.exemple)}</p>
     ${t.piege ? `<p class="tab-piege"><b>Piège</b>${esc(t.piege)}</p>` : ""}
   </div>`;
@@ -3778,7 +3770,7 @@ function afficherPage(id) {
 }
 window.addEventListener("hashchange", afficher);
 
-// ---- Téléphone (28/12/2026, demande d'Arnaud) : parties repliées, tableaux en blocs, schémas en texte ligne par ligne ----
+// ---- Téléphone (28/12/2026, demande d'Arnaud) : parties repliées, tableaux entiers, schémas en texte ligne par ligne ----
 // « Téléphone » = écran étroit, ou tactile et bas (téléphone couché). MÊME condition que les @media du style : changer les deux ensemble.
 const ecranTel = matchMedia("(max-width: 780px), (max-height: 500px) and (pointer: coarse)");
 
@@ -3817,16 +3809,14 @@ function schemaTel(html) {
   return blocs.map(b => !b ? "<hr>" : `<div>${b.length > 1 ? `<b>${b[0]}</b>${b.slice(1).map(c => `<span>${c.replace(/^((?:<[^>]+>)*)│\s*/, "$1")}</span>`).join("")}` : `<span>${b[0]}</span>`}</div>`).join("");
 }
 
-// Un tableau qui tient sur l'écran reste un tableau (2 colonnes : même en allant à la ligne) ; sinon, une ligne = un bloc.
+// Sur téléphone, un tableau garde sa forme (retour d'Arnaud, 28/12/2026 : une ligne = un bloc, on ne se représente plus le tableau).
+// Il tient en entier dans la largeur : le texte rétrécit juste assez pour ne couper aucun mot, et on touche pour agrandir.
 function ajusterTableaux() {
   document.querySelectorAll("#fiche .tab-fiche table").forEach(t => {
-    t.classList.remove("blocs");
+    t.style.fontSize = "";
     const place = t.parentElement.clientWidth;
-    if (!ecranTel.matches || !place || (t.rows[0].cells.length < 3 && t.offsetWidth <= place)) return;   // place = 0 : partie repliée, on mesurera à l'ouverture
-    t.style.width = "max-content";
-    const large = t.offsetWidth > place;
-    t.style.width = "";
-    t.classList.toggle("blocs", large);
+    if (!ecranTel.matches || !place) return;   // place = 0 : partie repliée, on mesurera à l'ouverture
+    for (let px = 15; px >= 7 && t.offsetWidth > place; px -= .5) t.style.fontSize = px + "px";
   });
 }
 
@@ -3923,16 +3913,19 @@ function ajusterLoupe() {
   const l = tourne ? cadre.clientHeight : cadre.clientWidth, h = tourne ? cadre.clientWidth : cadre.clientHeight;
   let L, H, max = Infinity;
   if (el.querySelector("table")) {   // un tableau se replie : on garde la largeur qui donne le plus gros texte
-    let mieux = 0;
-    for (let w = 360; w <= 1500; w += 60) {
-      el.style.cssText = `width:${w}px;font-size:20px`;
-      if (el.scrollWidth > el.clientWidth) continue;
-      const k = Math.min(l / w, h / el.offsetHeight, 1.1);
-      if (k > mieux) { mieux = k; L = w; }
-    }
-    if (!L) L = 1500;
-    el.style.width = Math.floor(L * mieux) + "px"; el.style.fontSize = 20 * mieux + "px";
-    large = false;
+    const essayer = (l, h) => {
+      let k = 0, w = 1500;
+      for (let x = 360; x <= 1500; x += 60) {
+        el.style.cssText = `width:${x}px;font-size:20px`;
+        if (el.scrollWidth > el.clientWidth) continue;
+        const essai = Math.min(l / x, h / el.offsetHeight, 1.1);
+        if (essai > k) { k = essai; w = x; }
+      }
+      return { k: k || l / w, w };
+    };
+    const ici = essayer(l, h), autre = essayer(h, l);
+    el.style.cssText = `width:${Math.floor(ici.w * ici.k)}px;font-size:${20 * ici.k}px`;
+    large = tourne ? ici.k > autre.k * 1.15 : autre.k > ici.k * 1.15;   // « Tourner » seulement si le texte y gagne vraiment
   } else {
     if (el.tagName === "PRE") { el.style.cssText = "width:max-content;font-size:20px"; L = el.offsetWidth; H = el.offsetHeight; max = 1.1; }
     else if (svg) { L = svg.viewBox.baseVal.width; H = svg.viewBox.baseVal.height; }
