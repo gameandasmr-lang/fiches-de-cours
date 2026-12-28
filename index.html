@@ -364,7 +364,7 @@ const FICHES = [
       ["✏️ 20/12 · RDP : « c'est absolument pas sécurisé ».", "RDP n'est pas dangereux en soi (il est chiffré) : c'est RDP OUVERT SUR INTERNET qui l'est (robots, force brute). Exemple réel : le prestataire installe une mise à jour sur le serveur Windows de la boutique, à distance, par le VPN."],
       ["✏️ 20/12 · « Avec le VPN, le serveur de fichiers doit avoir le 445 ouvert vers Internet. »", "Seul le port du VPN est ouvert. Le paquet SMB voyage chiffré DANS le paquet VPN : le pare-feu ne voit même pas le 445, qui n'existe qu'après le déballage, à l'intérieur du réseau."],
       ["✏️ 20/12 · « Changer de port ou passer en HTTP pour exposer SMB. »", "Changer de port ne protège rien (sécurité par l'obscurité : les robots testent tous les ports). Le partage par le web existe, mais en HTTPS avec identifiants (OneDrive, SharePoint, Nextcloud) ; en entreprise, le classique reste le VPN."],
-      ["✏️ 20/12 · TLS (aperçu, phase 4) : « le serveur renvoie une clé symétrique ».", "Modèle simplifié : c'est le NAVIGATEUR qui invente la clé de session, la ferme avec la clé publique du serveur ; le serveur l'ouvre avec sa clé privée. Ensuite les deux ont la même clé entière et chiffrent tout avec, dans les deux sens (chiffrement hybride). En TLS 1.3, ils la calculent ensemble (Diffie-Hellman). On dit chiffrer, pas « crypter »."],
+      ["✏️ 20/12 · TLS (aperçu, phase 4) : « le serveur renvoie une clé symétrique ».", "La clé de session n'est jamais envoyée. Chacun garde un nombre secret, envoie un nombre public (Client Hello, Server Hello), et les deux calculent la même clé entière ; elle chiffre ensuite tout, dans les deux sens. La clé privée du serveur sert à signer, donc à prouver que c'est bien lui. L'ancienne méthode (le navigateur invente la clé et l'envoie fermée avec la clé publique) a disparu avec TLS 1.3. Animation dans la fiche {ch:http}. On dit chiffrer, pas « crypter »."],
       ["« Évolutif »", "Le mot exact est dynamique : la page est fabriquée à la demande, pour ce client-là."],
       ["« Statique = ne change jamais »", "Il change quand l'admin modifie les fichiers ; il est simplement le même pour tout le monde."],
       ["« Serveur = PC sans interface »", "Ce n'est pas ce qui le définit : c'est une machine ou un logiciel qui répond aux requêtes."],
@@ -1036,7 +1036,8 @@ Passerelle par défaut. . . .: fe80::2266:…%13  <span class="n">← ma box, en
         { img: "images/bd-http-4.jpg", titre: "4. Le bon de livraison tamponné", texte: "200 OK et les en-têtes : le magasinier répond « livré OK ». Une réponse vient toujours après la question.", credit: "Nano Banana Pro", alt: "Dans l'entrepôt, le magasinier tamponne un bon 200 OK et le tend à l'employée ; une bulle avec une coche verte ; un carton fermé sur le comptoir." },
         { img: "images/bd-http-5.jpg", titre: "5. Le planogramme dans le carton", texte: "Le HTML arrive dans le corps de la réponse : elle le lit et met en rayon. Le navigateur affiche la page.", credit: "Nano Banana Pro", alt: "De retour au magasin, l'employée ouvre le carton, tient un plan coloré marqué HTML et range des produits surgelés ; le bon 200 OK est collé sur le carton." }
       ]
-    }],
+    },
+      { animation: "animations/tls-poignee-de-main.html", titre: "Le secret jamais envoyé : TLS, le S de HTTPS (3D, avec la voix)", legende: "TCP ouvre la connexion, TLS calcule la clé et vérifie l'identité, puis HTTP demande la page. L'espion copie tout, sans jamais avoir la clé." }],
     probleme: "Pour afficher une page qui se trouve sur un autre ordinateur, il faut une règle commune pour demander (« donne-moi cette page ») et pour répondre (« la voici » ou « je ne l'ai pas »). Sans HTTP, chaque site inventerait sa façon de faire, et aucun navigateur ne pourrait parler à tous les serveurs.",
     analogie: "Le planogramme de Picard : il donne la position des éléments, mais c'est l'employé qui les range. HTTP = le camion et le bon de livraison (« livré OK » ou « introuvable ») ; HTML = le planogramme dans le carton ; le navigateur = l'employé qui lit le plan et met en rayon. Version Godot : HTML = le .tscn (chargé), CSS = le Theme, JS = le .gd (exécuté).",
     schema:
@@ -2635,7 +2636,8 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
   <g font-size="15" fill="currentColor" text-anchor="middle"><text x="125" y="28">Disque : le programme</text><text x="530" y="28">Mémoire : les processus</text><text x="125" y="205">un seul fichier</text></g>
   <g font-family="IBM Plex Mono, Consolas, monospace" font-size="15" fill="currentColor" text-anchor="middle"><text x="125" y="150">/usr/bin/sleep</text><text x="530" y="90">PID 501 · sleep 600</text><text x="530" y="139">PID 502 · sleep 600</text><text x="530" y="210">PID 503 · sleep 600</text></g>
   <text x="530" y="163" font-size="14" text-anchor="middle" style="fill:var(--accent)" font-weight="700">kill 502</text>
-</svg>` }],
+</svg>` },
+      { animation: "animations/processus.html", titre: "La caisse qui rame (3D, avec la voix)", legende: "Un programme sur le disque, trois processus en mémoire : on trouve le coupable avec ps aux, puis on l'arrête avec kill, et kill -9 en dernier recours." }],
     schema:
 `<span class="p">ps aux</span>             tous les processus, à cet instant
 <span class="p">top</span>                les mêmes, en direct (q pour quitter)
