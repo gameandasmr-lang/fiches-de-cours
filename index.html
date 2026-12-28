@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("classeur-theme")||"dark"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Classeur cyber d'Arnaud</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -55,7 +59,7 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 24px 48px;
 }
-.classeur { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+.classeur { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
 @media (max-width: 780px) { .classeur { grid-template-columns: minmax(0, 1fr); } }
 
 /* Intercalaires */
@@ -170,18 +174,23 @@ figcaption { font-size: .88rem; color: var(--doux); max-width: 70ch; }
 code { font: .9em var(--mono); background: var(--accent-fond); padding: 1px 5px; border-radius: 4px; }
 /* Agrandir une image ou un schéma (demande d'Arnaud, 11/11/2026 : les détails sont difficiles à lire sur la fiche) */
 .zoomable { cursor: zoom-in; }
-dialog.loupe { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
-dialog.loupe::backdrop { background: rgba(10, 12, 20, .88); }
+.loupe { position: fixed; inset: 0; z-index: 20; background: rgba(10, 12, 20, .88); }
+.loupe[hidden] { display: none; }
 .loupe-in { width: 100%; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: max(64px, env(safe-area-inset-top, 0px)) 12px 16px; cursor: zoom-out; }
 .loupe-img { min-height: 0; min-width: 0; position: relative; overflow: hidden; }   /* la taille exacte est calculée par ajusterLoupe() : toujours en entier (27/12/2026) */
-.loupe-img > * { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
-.loupe.tourne .loupe-img > * { transform: translate(-50%, -50%) rotate(90deg); }
+.loupe-zoom { position: absolute; inset: 0; }
+.loupe-zoom > * { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
+.loupe.tourne .loupe-zoom > * { transform: translate(-50%, -50%) rotate(90deg); }
 .loupe.tourne .loupe-txt { display: none; }
 .loupe-img img { border-radius: 8px; background: #fff; max-width: none; }
 .loupe-img .dessin { overflow: hidden; padding: 8px; }
 .loupe-img .dessin svg, .loupe-img .dessin svg.petit { min-width: 0; max-width: none; width: 100%; height: 100%; }
 .loupe-img pre { padding: 1em; overflow: hidden; }
 .loupe-tourner { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); left: 16px; min-height: 44px; border: 0; border-radius: 999px; padding: 0 18px; font: 600 .95rem var(--texte); background: #fff; color: #161e33; cursor: pointer; }
+.loupe-img .tab-fiche { margin: 0; padding: .5em; max-width: none; }
+.loupe-img .tab-fiche table { min-width: 0; font-size: 1em; }
+.loupe-img .tab-fiche th, .loupe-img .tab-fiche td { padding: .35em .5em; }
+.loupe-fermer .mot { display: none; }
 .loupe-txt { color: #eef0f6; font-size: .95rem; max-width: 80ch; margin: 0 auto; text-align: center; max-height: 26vh; overflow-y: auto; }
 .loupe-fermer { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); right: 16px; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 22px; background: #fff; color: #161e33; cursor: pointer; }
 /* À savoir par cœur : un intercalaire à part, un sous-dossier par module (demande d'Arnaud, 12/11/2026) */
@@ -255,7 +264,7 @@ body.fam-coeur .sommaire details.module:not(.fam-revision), body.fam-revision .s
 .sommaire .module.coeur { border-left: 4px solid var(--ok); }
 
 /* Accueil et pages de phase (27/12/2026, demande d'Arnaud) : on choisit la phase, puis la fiche ; pas de sommaire à côté. */
-body.vue-hub .classeur { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
+body.vue-hub .classeur { grid-template-columns: minmax(0, 1fr); max-width: 1500px; }
 body.vue-hub .sommaire { display: none; }
 .hub-tete { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .hub-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
@@ -275,7 +284,7 @@ a.carte:hover, a.carte:focus-visible { border-color: var(--accent); background: 
 
 /* Barre fixe en bas : précédente, sommaire de la phase, suivante (téléphone et PC, 27/12/2026) */
 .barre { position: fixed; inset: auto 0 0 0; z-index: 5; background: var(--feuille); border-top: 1px solid var(--trait); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.barre > div { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.barre > div { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 .barre a { display: flex; align-items: center; min-height: 52px; padding: 0 16px; color: var(--accent); font-weight: 600; font-size: .92rem; text-decoration: none; min-width: 0; }
 .barre a:hover, .barre a:active { background: var(--accent-fond); }
 .barre a:not([href]) { visibility: hidden; }
@@ -286,26 +295,90 @@ body.accueil .barre { display: none; }
 body:not(.accueil) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 .sommaire { max-height: calc(100vh - 92px); }
 
-/* Téléphone : la fiche seule en pleine largeur ; l'accueil et les pages de phase remplacent le sommaire. */
-@media (min-width: 781px) { .voisines { display: none; } }   /* sur PC, la barre montre déjà les titres */
-@media (max-width: 780px) {
-  body { padding: env(safe-area-inset-top, 0px) 0 0; }
-  .classeur { gap: 0; }
+/* Téléphone : la fiche seule en pleine largeur ; l'accueil et les pages de phase remplacent le sommaire.
+   Même condition que ecranTel dans le script (étroit, ou tactile et bas = téléphone couché). */
+.schema-tel, .tout-ouvrir { display: none; }
+@media not all and (max-width: 780px) { .voisines { display: none; } }   /* sur PC, la barre montre déjà les titres */
+@media (max-width: 780px), (max-height: 500px) and (pointer: coarse) {
+  body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); font-size: 17.5px; line-height: 1.7; }
+  .classeur { gap: 0; grid-template-columns: minmax(0, 1fr); }
   .sommaire { display: none; }
-  .fiche { border: 0; border-radius: 0; padding: 20px 16px 28px; gap: 26px; min-height: calc(100vh - 76px); }
-  h1 { font-size: 1.75rem; line-height: 1.15; }
+  .fiche { border: 0; border-radius: 0; padding: 22px 16px 36px; gap: 22px; min-height: calc(100vh - 76px); }
+  h1 { font-size: 1.8rem; line-height: 1.15; }
   .meta { gap: 4px 12px; font-size: .75rem; }
-  .regle { font-size: 1.1rem; padding: 14px 16px; }
-  .deux { grid-template-columns: minmax(0, 1fr); }
-  pre { font-size: .8rem; padding: 14px; }
-  .dessin { padding: 8px; }
-  .tab-fiche { padding: 12px; }
-  .tab-fiche tbody th { white-space: normal; }
+  .regle { font-size: 1.2rem; line-height: 1.5; padding: 18px; }
+  .deux { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .pieges-outils button { min-height: 44px; padding: 8px 14px; font-size: .88rem; }
-  .loupe-fermer { width: 48px; height: 48px; }
   .barre a { min-height: 60px; padding: 0 12px; }
   .barre .long { display: none; }
   .barre .court { display: inline; }
+
+  /* Parties repliables : la règle ouverte, le reste à toucher */
+  .tout-ouvrir { display: block; justify-self: end; min-height: 44px; padding: 8px 16px; border: 1px solid var(--trait); border-radius: 8px; background: var(--feuille); color: var(--accent); font: 600 .95rem var(--texte); margin-bottom: -8px; }
+  .partie-tel { gap: 20px; border: 1px solid var(--trait); border-radius: 12px; background: var(--feuille); padding: 0 14px; }
+  .partie-tel > :first-child { display: flex; align-items: center; gap: 10px; min-height: 62px; margin: 0 -14px; padding: 10px 16px; cursor: pointer; font: 600 1.2rem/1.3 var(--display); color: var(--encre); text-transform: none; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+  .partie-tel > :first-child::after { content: ""; flex: none; width: 10px; height: 10px; margin-left: auto; border-right: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); transform: rotate(45deg); transition: transform .15s; }
+  .partie-tel > :first-child:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px; }
+  .partie-tel:not(.ouverte) > :not(:first-child) { display: none; }
+  .partie-tel.ouverte { padding-bottom: 20px; }
+  .partie-tel.ouverte > :first-child { border-bottom: 1px solid var(--trait); }
+  .partie-tel.ouverte > :first-child::after { transform: rotate(-135deg); }
+  figure { gap: 12px; }
+  figure + figure { margin-top: 12px; }
+  .photos, .photos.bd { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 26px; }
+  .photo { gap: 8px; }
+  .photo b { font-size: 1.05rem; }
+  .photo span { font-size: 1rem !important; }
+  figcaption { font-size: .95rem; }
+  .pieges, .questions { gap: 14px; }
+  summary { padding: 14px; }
+
+  /* Schémas entiers dans la largeur, à toucher pour agrandir */
+  .dessin { padding: 6px; }
+  .dessin svg, .dessin svg.petit { min-width: 0; }
+  #fiche .dessin::after, #fiche .tab-defile::after, .schema-tel::after { content: "⤢ Toucher pour agrandir"; display: block; text-align: right; color: var(--accent); font: 600 .82rem var(--texte); padding: 8px 4px 2px; }
+  #fiche pre { font-size: .84rem; line-height: 1.65; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #fiche pre .vide { display: none; }
+  #fiche pre.schema { display: none; }
+  .schema-tel { display: grid; gap: 14px; background: var(--terminal); color: var(--terminal-texte); border-radius: 8px; padding: 16px 14px; }
+  .schema-tel > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+  .schema-tel b, .schema-tel b * { color: #8ea6ff; }
+  #fiche .schema-tel::after { color: #8ea6ff; }
+  .blocs th, .blocs td { overflow-wrap: anywhere !important; }
+  .schema-tel .n { color: var(--terminal-note); }
+  .schema-tel hr { width: 100%; margin: 0; border: 0; border-top: 1px solid #2a3142; }
+
+  /* Tableaux : une ligne = un bloc quand le tableau est trop large (classe posée par ajusterTableaux) */
+  .tab-fiche { padding: 14px 12px; margin: 0; }
+  .tab-fiche table { min-width: 0; font-size: .95rem; }
+  .tab-fiche th, .tab-fiche td { padding: 9px 10px; overflow-wrap: break-word; }
+  .tab-fiche tbody th { white-space: normal; }
+  #fiche table.blocs, .blocs tbody { display: grid; gap: 14px; font-size: 1rem; }
+  .blocs thead { display: none; }
+  .blocs tr { display: block; border: 1px solid var(--trait); border-radius: 10px; overflow: hidden; }
+  .tab-fiche .blocs th, .tab-fiche .blocs td { display: block; border: 0; padding: 10px 14px; }
+  .tab-fiche .blocs th { background: var(--accent-fond); font-size: 1.08rem; }
+  .blocs td + td { border-top: 1px dashed var(--trait) !important; }
+  .blocs [data-col]::before { content: attr(data-col); display: block; font: 600 .78rem/1.5 var(--texte); color: var(--accent); }
+
+  /* Agrandissement : fond opaque, boutons en bas sous le pouce, page bloquée derrière */
+  .loupe-ouverte, .loupe-ouverte body { overflow: hidden; overscroll-behavior: none; }
+  .loupe { background: #0a0c14; }
+  .loupe-in { grid-template-rows: minmax(0, 1fr) auto auto; gap: 8px; cursor: default;
+    padding: max(8px, env(safe-area-inset-top, 0px)) 6px max(12px, env(safe-area-inset-bottom, 0px)); }
+  .loupe-img, .loupe-boutons { touch-action: none; }
+  .loupe-boutons { display: flex; gap: 10px; }
+  .loupe-tourner, .loupe-fermer { position: static; flex: 1; width: auto; height: auto; min-height: 58px; border-radius: 12px; font: 600 1.1rem var(--texte); }
+  .loupe-tourner { background: #2a3142; color: #fff; }
+  .loupe-fermer .croix { display: none; }
+  .loupe-fermer .mot { display: inline; }
+}
+/* Téléphone couché : les boutons passent sur le côté pour laisser toute la hauteur au schéma */
+@media (max-height: 500px) and (pointer: coarse) and (orientation: landscape) {
+  .loupe-in { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  .loupe-boutons { flex-direction: column; justify-content: flex-end; }
+  .loupe-tourner, .loupe-fermer { flex: none; padding: 0 16px; }
+  .loupe-txt { display: none; }
 }
 </style>
 
@@ -406,6 +479,21 @@ const FICHES = [
  320  TCP        [FIN, ACK]                            serveur → PC
  321  TCP        [ACK]                                 PC → serveur    <span class="c">← connexion fermée</span>
 <span class="c">Absents : DHCP (IP déjà obtenue) et ARP (MAC de la box déjà dans la table ARP)</span>`,
+    schemaTel:   // téléphone : une ligne = un bloc, deux espaces séparent les morceaux (à tenir à jour avec schema)
+`Capture de « curl -4 -I https://example.com » (14/12/2026)
+287 · DNS  Standard query A example.com  PC → box (résolveur)
+289 · DNS  Standard query response A 104…, 172…  box → PC  <span class="n">← lisible</span>
+290 · TCP  [SYN]  PC → serveur :443
+293 · TCP  [SYN, ACK]  serveur → PC
+294 · TCP  [ACK]  PC → serveur  <span class="n">← connexion établie</span>
+295 · TLS  Client Hello (SNI=example.com)  PC → serveur  <span class="n">← le nom en clair !</span>
+301 · TLS  Server Hello, Change Cipher Spec  serveur → PC  <span class="n">← bascule en chiffré</span>
+303… · TLS  Application Data (×9)  dans les 2 sens  <span class="n">← GET et 200 cachés</span>
+312 · TCP  [FIN, ACK]  PC → serveur  ← curl ferme le premier
+320 · TCP  [FIN, ACK]  serveur → PC
+321 · TCP  [ACK]  PC → serveur  ← connexion fermée
+
+Absents : DHCP (IP déjà obtenue) et ARP (MAC de la box déjà dans la table ARP)`,
     exemple:
 `<span class="p">terminal 1 $</span> sudo tcpdump -i enp9s0 -Z $USER -w ~/capture-web.pcap   <span class="n">← enregistre (Ctrl+C pour arrêter)</span>
 <span class="p">terminal 2 $</span> sudo resolvectl flush-caches                              <span class="n">← vide le cache DNS : on verra la question</span>
@@ -482,6 +570,15 @@ server: cloudflare
 1   toutes             serveur web      443   TCP    <span class="n">Autoriser</span> (le site, public)
 2   sous-réseau du VPN 192.168.10.20    3389  TCP    <span class="n">Autoriser</span> (Karim, une fois dans le VPN)
 3   toutes             toutes           tous  tous   <span class="n">Refuser</span>   (refus par défaut)
+
+<span class="p">Redirection</span>  un port de l'IP publique → une machine (IP privée + port) · pour un service public
+<span class="p">VPN</span>          tunnel chiffré · identifiants + MFA · le serveur VPN donne une IP privée · pour les employés
+<span class="p">Sans état</span>    chaque paquet jugé seul, règles fixes · rapide, « bête »
+<span class="p">Avec état</span>    règles pour les nouvelles connexions (SYN), puis il se souvient des conversations (comme la table NAT)`,
+    schemaTel:   // téléphone : une ligne = un bloc, deux espaces séparent les morceaux (à tenir à jour avec schema)
+`Règle 1  Source : toutes  Destination : serveur web  Port : 443 · TCP  <span class="n">Autoriser</span> (le site, public)
+Règle 2  Source : sous-réseau du VPN  Destination : 192.168.10.20  Port : 3389 · TCP  <span class="n">Autoriser</span> (Karim, une fois dans le VPN)
+Règle 3  Source : toutes  Destination : toutes  Port : tous · tous protocoles  <span class="n">Refuser</span> (refus par défaut)
 
 <span class="p">Redirection</span>  un port de l'IP publique → une machine (IP privée + port) · pour un service public
 <span class="p">VPN</span>          tunnel chiffré · identifiants + MFA · le serveur VPN donne une IP privée · pour les employés
@@ -676,6 +773,17 @@ server: cloudflare
 <span class="p">TCP</span>  connexion SYN (PC) → SYN-ACK (serveur) → ACK (PC) · renvoie le segment sans ACK · ERP, mails, web
 <span class="p">UDP</span>  pas de connexion · ne renvoie rien · visio, voix, jeu, DNS
 <span class="p">Ports</span> SSH 22 · Telnet 23 (en clair) · DNS 53 UDP · HTTP 80 · HTTPS 443 · RDP 3389 TCP
+Vers le serveur : destination = 443 (le guichet), source = port client éphémère (le ticket).`,
+    schemaTel:   // téléphone : une ligne = un bloc, deux espaces séparent les morceaux (à tenir à jour avec schema)
+`Données · couches 7-5  la demande HTTP  <span class="n">quoi ?</span>
+Segment · couche 4  ports source / destination (+ séq., ACK)  <span class="n">quel programme ?</span>
+Paquet · couche 3  IP source / destination  <span class="n">quelle machine ?</span>
+Trame · couche 2  MAC source / destination + FCS à la fin  <span class="n">quelle carte, sur ce tronçon ?</span>
+Bits · couche 1  le câble, le Wi-Fi
+
+<span class="p">TCP</span>  connexion SYN (PC) → SYN-ACK (serveur) → ACK (PC) · renvoie le segment sans ACK · ERP, mails, web
+<span class="p">UDP</span>  pas de connexion · ne renvoie rien · visio, voix, jeu, DNS
+<span class="p">Ports</span>  SSH 22 · Telnet 23 (en clair) · DNS 53 UDP · HTTP 80 · HTTPS 443 · RDP 3389 TCP
 Vers le serveur : destination = 443 (le guichet), source = port client éphémère (le ticket).`,
     exemple:
 `<span class="p">arnaud@bazzite:~$</span> ss -tn
@@ -946,6 +1054,15 @@ Address:  51.91.60.233           <span class="n">← LA RÉPONSE : l'IP de picar
     schema:
 `<span class="p">192 . 168 . 1 . 94</span>      4 nombres de 0 à 255 (8 bits chacun = 256 valeurs)
  └──── réseau ────┘ └ machine    ← coupure donnée par le masque 255.255.255.0
+
+IPv4 : environ 4,3 milliards d'adresses → pas assez pour tout le monde
+  → <span class="n">IP privées</span>  (192.168.x.x…) : réutilisées dans chaque maison, ne sortent jamais
+  → <span class="n">IP publique</span> : une seule par box, unique au monde (NAT)
+  → <span class="n">IPv6</span> (fe80::…) : la version moderne, des adresses beaucoup plus longues`,
+    schemaTel:   // téléphone : une ligne = un bloc, deux espaces séparent les morceaux (à tenir à jour avec schema)
+`<span class="p">192 . 168 . 1 . 94</span>  4 nombres de 0 à 255 (8 bits chacun = 256 valeurs)
+Réseau  192 . 168 . 1
+Machine  94  ← coupure donnée par le masque 255.255.255.0
 
 IPv4 : environ 4,3 milliards d'adresses → pas assez pour tout le monde
   → <span class="n">IP privées</span>  (192.168.x.x…) : réutilisées dans chaque maison, ne sortent jamais
@@ -3391,14 +3508,18 @@ document.addEventListener("click", e => {
 // Thème : sombre par défaut partout (demande d'Arnaud, 27/12/2026 : il lit le soir), réglable, gardé sur l'appareil.
 const themeActuel = () => document.documentElement.dataset.theme || "dark";
 const boutonTheme = () => `<button type="button" class="theme">${themeActuel() === "dark" ? "☀ Mode clair" : "☾ Mode sombre"}</button>`;
+// La barre du haut du téléphone prend la couleur du fond (balise posée par deployer-classeur.js)
+const couleurBarre = t => { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#10141d" : "#f6f7f9"; };
 let themeGarde = "dark";
 try { themeGarde = localStorage.getItem("classeur-theme") || "dark"; } catch (e) {}
 document.documentElement.dataset.theme = themeGarde;
+couleurBarre(themeGarde);
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("button.theme");
   if (!b) return;
   const t = themeActuel() === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = t;
+  couleurBarre(t);
   try { localStorage.setItem("classeur-theme", t); } catch (err) {}
   b.outerHTML = boutonTheme();
 });
@@ -3532,7 +3653,7 @@ const tableauFiche = t => `<div class="tab-fiche">
     <h4>${esc(t.titre)}</h4>
     <p class="tab-contexte">${esc(t.contexte)}</p>
     <div class="tab-defile"><table><thead><tr>${t.colonnes.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${t.lignes.map(l => `<tr>${l.map((c, k) => k ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <tbody>${t.lignes.map(l => `<tr>${l.map((c, k) => k ? `<td data-col="${esc(t.colonnes[k] || "")}">${esc(c)}</td>` : `<th scope="row" data-col="${esc(t.colonnes[0])}">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>
     <p class="tab-exemple"><b>Exemple</b>${esc(t.exemple)}</p>
     ${t.piege ? `<p class="tab-piege"><b>Piège</b>${esc(t.piege)}</p>` : ""}
   </div>`;
@@ -3595,6 +3716,7 @@ function afficher() {
   document.body.classList.toggle("fam-revision", REVISIONS.some(r => revId(r) === id));
   if (accueil) { pageAccueil(); window.scrollTo(0, 0); return; }
   if (phase) pagePhase(phase); else afficherPage(id);
+  preparerParties();
   const actif = phase ? null : document.querySelector('#intercalaires a[aria-current="page"]');
   const page = actif ? actif.hash.slice(1) : id;   // adresse inconnue : c'est la dernière fiche qui s'affiche
   const { prec, suiv } = voisines(page);
@@ -3638,9 +3760,9 @@ function afficherPage(id) {
     </div>
     <section><h3><span class="num">03</span>Le schéma</h3>
       ${(f.figures || []).map(g => `<figure>${g.animation ? figureAnimation(g) : g.photos ? `<div class="photos${g.bd ? " bd" : ""}">${g.photos.map(p => `<div class="photo"><img class="zoomable" tabindex="0" src="${p.img}" alt="${esc(p.alt || p.titre)}" data-txt="${esc(p.titre + (p.texte ? " · " + p.texte : ""))}" loading="lazy"><b>${esc(p.titre)}</b>${p.texte ? `<span style="font-size:.88rem">${esc(p.texte)}</span>` : ""}${p.credit ? `<small>${esc(p.credit)}</small>` : ""}</div>`).join("")}</div>` : g.img ? `<img class="illus zoomable" tabindex="0" src="${g.img}" alt="${esc(g.alt)}" data-txt="${esc(g.legende)}" loading="lazy">` : `<div class="dessin zoomable" tabindex="0" data-txt="${esc(g.legende)}">${g.svg}</div>`}<figcaption>${esc(g.legende)}</figcaption></figure>`).join("")}
-      <pre class="zoomable" tabindex="0">${f.schema}</pre></section>
+      <pre class="schema zoomable" tabindex="0">${f.schema}</pre><div class="schema-tel">${schemaTel(f.schemaTel || f.schema)}</div></section>
     ${f.tableaux ? `<section><h3><span class="num">03 bis</span>Les tableaux à recopier</h3>${f.tableaux.map(tableauFiche).join("")}</section>` : ""}
-    <section><h3><span class="num">04</span>Testé dans mon terminal</h3><pre>${f.exemple}</pre><p>${f.exempleNote}</p></section>
+    ${f.exemple ? `<section><h3><span class="num">04</span>Testé dans mon terminal</h3><pre>${f.exemple.replace(/ {2,}(?=(?:<[^>]+>)?←)/g, m => ` <span class="vide">${m.slice(1)}</span>`)}</pre><p>${f.exempleNote}</p></section>` : ""}
     <section><h3><span class="num">05</span>Les pièges</h3>
       <p style="color:var(--doux)">Lis le piège, dis la correction à voix haute, puis ouvre pour vérifier.</p>
       ${listePieges(f.pieges)}
@@ -3656,48 +3778,241 @@ function afficherPage(id) {
 }
 window.addEventListener("hashchange", afficher);
 
-// La loupe : un clic (ou Entrée) sur une image ou un schéma l'ouvre en grand ; un clic n'importe où, ou Échap, la ferme.
-const loupe = document.createElement("dialog");
+// ---- Téléphone (28/12/2026, demande d'Arnaud) : parties repliées, tableaux en blocs, schémas en texte ligne par ligne ----
+// « Téléphone » = écran étroit, ou tactile et bas (téléphone couché). MÊME condition que les @media du style : changer les deux ensemble.
+const ecranTel = matchMedia("(max-width: 780px), (max-height: 500px) and (pointer: coarse)");
+
+// Un schéma en texte tient sur PC grâce à ses colonnes d'espaces ; sur téléphone, chaque ligne devient un petit bloc :
+// le début de la ligne en gras, la suite dessous. Calculé depuis le même texte : rien à écrire en double dans la fiche.
+function schemaTel(html) {
+  const brut = html.replace(/<[^>]+>/g, "").replace(/&\w+;/g, "x").split("\n");
+  // Colonne où commence le plus souvent la 2e partie : sert quand un seul espace la sépare du début (« Borne Wi-Fi un switch »).
+  const debuts = {};
+  brut.forEach(l => { const m = l.match(/^\S.*?\s{2,}(?=\S)/); if (m) debuts[m[0].length] = (debuts[m[0].length] || 0) + 1; });
+  const [col, nb] = Object.entries(debuts).sort((a, b) => b[1] - a[1])[0] || [0, 0];
+  let ouverts = [];   // couleurs (<span>) encore ouvertes : refermées et rouvertes à chaque coupure
+  const blocs = [];
+  html.split("\n").forEach((ligne, n) => {
+    const retrait = brut[n].search(/\S/);
+    if (retrait < 0) { blocs.push(null); return; }
+    const cases = [ouverts.join("")];
+    let pos = 0, espaces = 0;
+    for (const [bout] of ligne.matchAll(/<[^>]+>|&\w+;|[^]/gu)) {
+      if (bout[0] === "<") {
+        if (bout[1] === "/") ouverts.pop(); else ouverts.push(bout);
+        cases[cases.length - 1] += bout;
+        continue;
+      }
+      if (bout === " ") { espaces++; pos++; continue; }
+      const coupe = pos > retrait && (espaces > 1 || (espaces === 1 && nb > 2 && pos === +col && cases.length === 1));
+      if (coupe) { cases[cases.length - 1] += "</span>".repeat(ouverts.length); cases.push(ouverts.join("")); }
+      else if (espaces && pos > retrait) cases[cases.length - 1] += " ";
+      cases[cases.length - 1] += bout;
+      espaces = 0; pos++;
+    }
+    cases[cases.length - 1] += "</span>".repeat(ouverts.length);
+    const dernier = blocs[blocs.length - 1];
+    if (retrait > 7 && dernier) dernier.push(...cases); else blocs.push(cases);   // très en retrait = suite de la ligne d'avant
+  });
+  return blocs.map(b => !b ? "<hr>" : `<div>${b.length > 1 ? `<b>${b[0]}</b>${b.slice(1).map(c => `<span>${c.replace(/^((?:<[^>]+>)*)│\s*/, "$1")}</span>`).join("")}` : `<span>${b[0]}</span>`}</div>`).join("");
+}
+
+// Un tableau qui tient sur l'écran reste un tableau (2 colonnes : même en allant à la ligne) ; sinon, une ligne = un bloc.
+function ajusterTableaux() {
+  document.querySelectorAll("#fiche .tab-fiche table").forEach(t => {
+    t.classList.remove("blocs");
+    const place = t.parentElement.clientWidth;
+    if (!ecranTel.matches || !place || (t.rows[0].cells.length < 3 && t.offsetWidth <= place)) return;   // place = 0 : partie repliée, on mesurera à l'ouverture
+    t.style.width = "max-content";
+    const large = t.offsetWidth > place;
+    t.style.width = "";
+    t.classList.toggle("blocs", large);
+  });
+}
+
+// Parties repliables : la règle reste ouverte, chaque partie s'ouvre en touchant son titre. Sur PC, tout reste ouvert.
+const parties = () => document.querySelectorAll("body:not(.vue-hub) #fiche > section, #fiche > .deux > section, #fiche > .enplus");
+function ouvrirPartie(s, oui) {
+  s.classList.toggle("ouverte", oui);
+  s.firstElementChild.setAttribute("aria-expanded", oui);
+}
+function preparerParties() {
+  const tel = ecranTel.matches;
+  parties().forEach(s => {
+    const titre = s.firstElementChild;
+    s.classList.add("partie-tel");
+    if (tel) { titre.setAttribute("role", "button"); titre.tabIndex = 0; titre.setAttribute("aria-expanded", s.classList.contains("ouverte")); }
+    else ["role", "tabindex", "aria-expanded"].forEach(a => titre.removeAttribute(a));
+  });
+  const regle = document.querySelector("#fiche > .regle");
+  if (regle && parties().length && !document.querySelector(".tout-ouvrir")) regle.insertAdjacentHTML("afterend", `<button type="button" class="tout-ouvrir">Tout ouvrir</button>`);
+  ajusterTableaux();
+}
+document.addEventListener("click", e => {
+  if (!ecranTel.matches || !e.target.closest) return;
+  const titre = e.target.closest(".partie-tel > :first-child"), tout = e.target.closest(".tout-ouvrir");
+  if (titre) ouvrirPartie(titre.parentElement, !titre.parentElement.classList.contains("ouverte"));
+  if (tout) {
+    const ouvrir = [...parties()].some(s => !s.classList.contains("ouverte"));
+    parties().forEach(s => ouvrirPartie(s, ouvrir));
+    tout.textContent = ouvrir ? "Tout replier" : "Tout ouvrir";
+  }
+  if (titre || tout) ajusterTableaux();
+});
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".partie-tel > [role=button]")) { e.preventDefault(); e.target.click(); }
+});
+ecranTel.addEventListener("change", preparerParties);
+window.addEventListener("resize", ajusterTableaux);
+
+// ---- La loupe : toucher (ou Entrée) une image, un schéma ou, sur téléphone, un tableau l'ouvre en grand ----
+// PC : un clic n'importe où ou Échap la ferme. Téléphone : plein écran, zoom à deux doigts, bouton « Fermer » en bas ou bouton Retour.
+// Un <div> et pas un <dialog> : le navigateur refuse le plein écran à un <dialog>.
+const loupe = document.createElement("div");
 loupe.className = "loupe";
+loupe.hidden = true;
+loupe.setAttribute("role", "dialog");
+loupe.setAttribute("aria-modal", "true");
 loupe.setAttribute("aria-label", "Image agrandie");
 document.body.appendChild(loupe);
+const derriere = [document.querySelector(".classeur"), document.querySelector(".barre")];
+let origine = null;   // l'élément touché, pour y revenir
 function ouvrirLoupe(el) {
-  const contenu = el.tagName === "IMG" ? `<img src="${el.getAttribute("src")}" alt="${esc(el.alt)}">` : el.tagName === "PRE" ? `<pre>${el.innerHTML}</pre>` : `<div class="dessin">${el.innerHTML}</div>`;
+  const tel = ecranTel.matches;
+  const contenu = el.tagName === "IMG" ? `<img src="${el.getAttribute("src")}" alt="${esc(el.alt)}">` : el.tagName === "PRE" ? `<pre>${el.innerHTML}</pre>`
+    : el.tagName === "TABLE" ? `<div class="tab-fiche"><table>${el.innerHTML}</table></div>` : `<div class="dessin">${el.innerHTML}</div>`;
+  origine = el;
   loupe.classList.remove("tourne");
-  loupe.innerHTML = `<button class="loupe-tourner" hidden>⟳ Tourner</button><button class="loupe-fermer" aria-label="Fermer">×</button><div class="loupe-in"><div class="loupe-img">${contenu}</div>${el.dataset.txt ? `<p class="loupe-txt">${esc(el.dataset.txt)}</p>` : ""}</div>`;
-  loupe.showModal();
+  loupe.innerHTML = `<div class="loupe-in"><div class="loupe-img"><div class="loupe-zoom">${contenu}</div></div>${el.dataset.txt ? `<p class="loupe-txt">${esc(el.dataset.txt)}</p>` : ""}
+    <div class="loupe-boutons"><button type="button" class="loupe-tourner" hidden>⟳ Tourner</button><button type="button" class="loupe-fermer" aria-label="Fermer"><span class="croix">×</span><span class="mot">✕ Fermer</span></button></div></div>`;
+  loupe.hidden = false;
+  derriere.forEach(x => { x.inert = true; });
+  document.documentElement.classList.add("loupe-ouverte");
+  loupe.querySelector(".loupe-fermer").focus({ preventScroll: true });
+  if (tel) {
+    history.pushState({ loupe: true }, "");   // le bouton Retour ferme la loupe au lieu de quitter la fiche
+    if (loupe.requestFullscreen) loupe.requestFullscreen({ navigationUI: "hide" }).catch(() => {});   // refusé (iPhone) : la loupe couvre quand même la page
+  }
   const img = loupe.querySelector("img");
-  if (img && !img.complete) img.onload = ajusterLoupe;
-  ajusterLoupe();
+  const poser = () => { ajusterLoupe(); if (tel && tournable()) { loupe.classList.add("tourne"); ajusterLoupe(); } };
+  if (img && !img.complete) img.onload = poser; else poser();
 }
+function fermerLoupe() {
+  if (loupe.hidden) return;
+  loupe.hidden = true;
+  loupe.innerHTML = "";
+  derriere.forEach(x => { x.inert = false; });
+  document.documentElement.classList.remove("loupe-ouverte");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (history.state && history.state.loupe) history.back();
+  if (origine) origine.focus({ preventScroll: true });
+}
+window.addEventListener("popstate", fermerLoupe);
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) fermerLoupe(); });   // Retour ou Échap quitte d'abord le plein écran
+
 // Donne au contenu la plus grande taille qui tient en entier dans l'écran (jamais de défilement).
 // « Tourner » : sur un téléphone tenu droit, un schéma large se lit bien mieux couché.
+let large = false;   // le contenu est-il nettement plus large que haut ?
+const tournable = () => large && innerHeight > innerWidth;
 function ajusterLoupe() {
-  if (!loupe.open) return;
-  const cadre = loupe.querySelector(".loupe-img"), el = cadre.firstElementChild, svg = el.querySelector("svg");
+  if (loupe.hidden) return;
+  zoomer(1, 0, 0);
+  if (innerWidth > innerHeight) loupe.classList.remove("tourne");   // téléphone couché : le contenu est déjà dans le bon sens
+  const cadre = loupe.querySelector(".loupe-img"), el = loupe.querySelector(".loupe-zoom").firstElementChild, svg = el.querySelector("svg");
   const tourne = loupe.classList.contains("tourne");
   const l = tourne ? cadre.clientHeight : cadre.clientWidth, h = tourne ? cadre.clientWidth : cadre.clientHeight;
   let L, H, max = Infinity;
-  if (el.tagName === "PRE") { el.style.cssText = "width:max-content;font-size:20px"; L = el.offsetWidth; H = el.offsetHeight; max = 1.1; }
-  else if (svg) { L = svg.viewBox.baseVal.width; H = svg.viewBox.baseVal.height; }
-  else { L = el.naturalWidth; H = el.naturalHeight; max = 2; }
-  if (!L || !H) return;
-  const k = Math.min(l / L, h / H, max);
-  if (el.tagName === "PRE") el.style.fontSize = Math.floor(20 * k * 100) / 100 + "px";
-  else { el.style.width = Math.floor(L * k) + "px"; el.style.height = Math.floor(H * k) + "px"; }
-  loupe.querySelector(".loupe-tourner").hidden = !tourne && !(innerHeight > innerWidth && L > H * 1.2);
+  if (el.querySelector("table")) {   // un tableau se replie : on garde la largeur qui donne le plus gros texte
+    let mieux = 0;
+    for (let w = 360; w <= 1500; w += 60) {
+      el.style.cssText = `width:${w}px;font-size:20px`;
+      if (el.scrollWidth > el.clientWidth) continue;
+      const k = Math.min(l / w, h / el.offsetHeight, 1.1);
+      if (k > mieux) { mieux = k; L = w; }
+    }
+    if (!L) L = 1500;
+    el.style.width = Math.floor(L * mieux) + "px"; el.style.fontSize = 20 * mieux + "px";
+    large = false;
+  } else {
+    if (el.tagName === "PRE") { el.style.cssText = "width:max-content;font-size:20px"; L = el.offsetWidth; H = el.offsetHeight; max = 1.1; }
+    else if (svg) { L = svg.viewBox.baseVal.width; H = svg.viewBox.baseVal.height; }
+    else { L = el.naturalWidth; H = el.naturalHeight; max = 2; }
+    if (!L || !H) return;
+    const k = Math.min(l / L, h / H, max);
+    if (el.tagName === "PRE") el.style.fontSize = Math.floor(20 * k * 100) / 100 + "px";
+    else { el.style.width = Math.floor(L * k) + "px"; el.style.height = Math.floor(H * k) + "px"; }
+    large = L > H * 1.2;
+  }
+  loupe.querySelector(".loupe-tourner").hidden = !tournable();
 }
 window.addEventListener("resize", ajusterLoupe);
+
+// Zoom à deux doigts, déplacement à un doigt une fois zoomé, double toucher = zoom / retour. x et y partent du centre du cadre.
+const zoom = { z: 1, x: 0, y: 0 }, doigts = new Map();
+let depart = null, dernierToucher = null;
+function zoomer(z, x, y) {
+  const cadre = loupe.querySelector(".loupe-img");
+  if (!cadre) return;
+  z = Math.min(8, Math.max(1, z));
+  const mx = (z - 1) * cadre.clientWidth / 2, my = (z - 1) * cadre.clientHeight / 2;
+  Object.assign(zoom, { z, x: Math.min(mx, Math.max(-mx, x)), y: Math.min(my, Math.max(-my, y)) });
+  loupe.querySelector(".loupe-zoom").style.transform = z === 1 ? "" : `translate(${zoom.x}px, ${zoom.y}px) scale(${z})`;
+}
+function mesurerDoigts() {
+  const r = loupe.querySelector(".loupe-img").getBoundingClientRect(), p = [...doigts.values()], n = p.length;
+  return { x: p.reduce((s, a) => s + a.x, 0) / n - r.left - r.width / 2, y: p.reduce((s, a) => s + a.y, 0) / n - r.top - r.height / 2,
+    ecart: n > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0 };
+}
+const repartir = () => { depart = doigts.size ? { ...mesurerDoigts(), zoom: { ...zoom } } : null; };
+loupe.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" || !e.target.closest(".loupe-img")) return;
+  doigts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+  repartir();
+});
+loupe.addEventListener("pointermove", e => {
+  const d = doigts.get(e.pointerId);
+  if (!d || !depart) return;
+  d.x = e.clientX; d.y = e.clientY;
+  const m = mesurerDoigts(), z = Math.min(8, Math.max(1, depart.zoom.z * (depart.ecart ? m.ecart / depart.ecart : 1))), k = z / depart.zoom.z;
+  zoomer(z, m.x - (depart.x - depart.zoom.x) * k, m.y - (depart.y - depart.zoom.y) * k);   // le point sous les doigts reste sous les doigts
+});
+const leverDoigt = e => {
+  const d = doigts.get(e.pointerId);
+  if (!d) return;
+  const seul = doigts.size === 1, m = seul && !loupe.hidden ? mesurerDoigts() : null;
+  doigts.delete(e.pointerId);
+  repartir();
+  if (!m || e.type === "pointercancel" || Math.hypot(d.x - d.x0, d.y - d.y0) > 10) { dernierToucher = null; return; }
+  if (dernierToucher && e.timeStamp - dernierToucher.t < 320 && Math.hypot(m.x - dernierToucher.x, m.y - dernierToucher.y) < 40) {
+    dernierToucher = null;
+    if (zoom.z > 1) zoomer(1, 0, 0); else zoomer(2.5, -m.x * 1.5, -m.y * 1.5);
+  } else dernierToucher = { t: e.timeStamp, x: m.x, y: m.y };
+};
+window.addEventListener("pointerup", leverDoigt);
+window.addEventListener("pointercancel", leverDoigt);
+
+// Ce qu'on peut agrandir à cet endroit : partout les images et les schémas ; sur téléphone, aussi les tableaux et les terminaux.
+function agrandissable(cible) {
+  if (!cible.closest) return null;
+  const st = cible.closest(".schema-tel");
+  if (st) return st.previousElementSibling;
+  return cible.closest(".zoomable") || (ecranTel.matches ? cible.closest(".tab-fiche table, #fiche pre") : null);
+}
 document.addEventListener("click", e => {
-  if (loupe.open && e.target.closest(".loupe-tourner")) { loupe.classList.toggle("tourne"); ajusterLoupe(); return; }
-  if (loupe.open) { loupe.close(); return; }
-  const z = e.target.closest(".zoomable"); if (z) ouvrirLoupe(z);
+  if (!loupe.hidden) {
+    if (e.target.closest(".loupe-tourner")) { loupe.classList.toggle("tourne"); ajusterLoupe(); }
+    else if (e.target.closest(".loupe-fermer") || !ecranTel.matches) fermerLoupe();
+    return;
+  }
+  const z = agrandissable(e.target); if (z) ouvrirLoupe(z);
 });
 document.addEventListener("keydown", e => {
+  if (!loupe.hidden) { if (e.key === "Escape") fermerLoupe(); return; }
   const z = e.target.closest && e.target.closest(".zoomable");
   if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ouvrirLoupe(z); }
 });
 afficher();
+document.fonts.ready.then(ajusterTableaux);
 </script>
 
 </body>
