@@ -429,7 +429,7 @@ const FICHES = [
       ["✏️ 20/12 · RDP : « c'est absolument pas sécurisé ».", "RDP n'est pas dangereux en soi (il est chiffré) : c'est RDP OUVERT SUR INTERNET qui l'est (robots, force brute). Exemple réel : le prestataire installe une mise à jour sur le serveur Windows de la boutique, à distance, par le VPN."],
       ["✏️ 20/12 · « Avec le VPN, le serveur de fichiers doit avoir le 445 ouvert vers Internet. »", "Seul le port du VPN est ouvert. Le paquet SMB voyage chiffré DANS le paquet VPN : le pare-feu ne voit même pas le 445, qui n'existe qu'après le déballage, à l'intérieur du réseau."],
       ["✏️ 20/12 · « Changer de port ou passer en HTTP pour exposer SMB. »", "Changer de port ne protège rien (sécurité par l'obscurité : les robots testent tous les ports). Le partage par le web existe, mais en HTTPS avec identifiants (OneDrive, SharePoint, Nextcloud) ; en entreprise, le classique reste le VPN."],
-      ["✏️ 20/12 · TLS (aperçu, phase 4) : « le serveur renvoie une clé symétrique ».", "La clé de session n'est jamais envoyée. Chacun garde un nombre secret, envoie un nombre public (Client Hello, Server Hello), et les deux calculent la même clé entière ; elle chiffre ensuite tout, dans les deux sens. La clé privée du serveur sert à signer, donc à prouver que c'est bien lui. L'ancienne méthode (le navigateur invente la clé et l'envoie fermée avec la clé publique) a disparu avec TLS 1.3. Animation dans la fiche {ch:http}. On dit chiffrer, pas « crypter »."],
+      ["✏️ 20/12 · TLS (aperçu, phase 4) : « le serveur renvoie une clé symétrique ».", "La clé de session n'est jamais envoyée. Chacun garde un nombre secret, envoie un nombre public (Client Hello, Server Hello), et les deux calculent la même clé entière ; elle chiffre ensuite tout, dans les deux sens. La clé privée du serveur sert à signer, donc à prouver que c'est bien lui. L'ancienne méthode (le navigateur invente la clé et l'envoie fermée avec la clé publique) a disparu avec TLS 1.3. Animations dans la fiche {ch:tls}. On dit chiffrer, pas « crypter »."],
       ["« Évolutif »", "Le mot exact est dynamique : la page est fabriquée à la demande, pour ce client-là."],
       ["« Statique = ne change jamais »", "Il change quand l'admin modifie les fichiers ; il est simplement le même pour tout le monde."],
       ["« Serveur = PC sans interface »", "Ce n'est pas ce qui le définit : c'est une machine ou un logiciel qui répond aux requêtes."],
@@ -1145,8 +1145,7 @@ Passerelle par défaut. . . .: fe80::2266:…%13  <span class="n">← ma box, en
         { img: "images/bd-http-4.jpg", titre: "4. Le bon de livraison tamponné", texte: "200 OK et les en-têtes : le magasinier répond « livré OK ». Une réponse vient toujours après la question.", credit: "Nano Banana Pro", alt: "Dans l'entrepôt, le magasinier tamponne un bon 200 OK et le tend à l'employée ; une bulle avec une coche verte ; un carton fermé sur le comptoir." },
         { img: "images/bd-http-5.jpg", titre: "5. Le planogramme dans le carton", texte: "Le HTML arrive dans le corps de la réponse : elle le lit et met en rayon. Le navigateur affiche la page.", credit: "Nano Banana Pro", alt: "De retour au magasin, l'employée ouvre le carton, tient un plan coloré marqué HTML et range des produits surgelés ; le bon 200 OK est collé sur le carton." }
       ]
-    },
-      { animation: "animations/tls-poignee-de-main.html", titre: "Le secret jamais envoyé : TLS, le S de HTTPS (3D, avec la voix)", legende: "TCP ouvre la connexion, TLS calcule la clé et vérifie l'identité, puis HTTP demande la page. L'espion copie tout, sans jamais avoir la clé." }],
+    }],
     probleme: "Pour afficher une page qui se trouve sur un autre ordinateur, il faut une règle commune pour demander (« donne-moi cette page ») et pour répondre (« la voici » ou « je ne l'ai pas »). Sans HTTP, chaque site inventerait sa façon de faire, et aucun navigateur ne pourrait parler à tous les serveurs.",
     analogie: "Le planogramme de Picard : il donne la position des éléments, mais c'est l'employé qui les range. HTTP = le camion et le bon de livraison (« livré OK » ou « introuvable ») ; HTML = le planogramme dans le carton ; le navigateur = l'employé qui lit le plan et met en rayon. Version Godot : HTML = le .tscn (chargé), CSS = le Theme, JS = le .gd (exécuté).",
     schema:
@@ -1232,7 +1231,67 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
       ["Piège : un serveur répond 500. C'est la faute de qui ? Et pour un 403 ?",
        "500 : la faute du serveur (5xx = il a planté). 403 : la requête est refusée, l'accès est interdit (4xx = côté client)."]
     ],
-    liens: "TryHackMe · Pre Security, module 2 « Computer Fundamentals » → Client-Server Basics ; module 6 « How The Web Works » (à venir). Fiches liées : Le DNS, L'adresse IP. La poignée de main TCP (schéma Packet Tracer) a déménagé dans la fiche 1.9."
+    liens: "TryHackMe · Pre Security, module 2 « Computer Fundamentals » → Client-Server Basics ; module 6 « How The Web Works » (à venir). Fiches liées : Le DNS, L'adresse IP, et TLS (le S de HTTPS) : {ch:tls}. La poignée de main TCP (schéma Packet Tracer) a déménagé dans la fiche 1.9."
+  },
+  {
+    id: "tls", module: "1 · Réseau", niveau: "M", titre: "TLS : à qui je parle, et qui peut lire",
+    date: "29/12/2026",
+    regle: "Le serveur signe avec sa clé privée, le navigateur vérifie avec la clé publique trouvée dans le certificat. La clé de session, elle, est calculée des deux côtés, jamais envoyée, et chiffre la conversation.",
+    probleme: "Sur le Wi-Fi d'un café, j'ouvre le site de ma banque. Deux dangers : un pirate peut lire la conversation, ou se placer au milieu et répondre à la place de la banque. TLS bloque les deux.",
+    analogie: "Marc vient chercher un colis. Sa carte d'identité (le certificat) montre son nom et un modèle de signature (la clé publique). Il signe le bon du jour avec sa main (la clé privée), et je compare. Un voleur peut photocopier la carte : il lui manque la main.",
+    figures: [{ legende: "Ce qui voyage et ce qui reste chez soi. L'espion voit 25 et 125, jamais les secrets 2 et 3, donc jamais la clé.", svg: `<svg viewBox="0 0 700 290" role="img" aria-label="Le navigateur garde le secret 2 et envoie 25. Le serveur garde le secret 3 et sa clé privée, et envoie 125, son certificat et sa signature. Les deux calculent la même clé de session, 15 625.">
+  <g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="15" y="40" width="190" height="235" rx="8"/><rect x="495" y="40" width="190" height="235" rx="8"/><path d="M205 85 H493 M495 125 H207 M495 175 H207"/><path d="M483 79 L494 85 L483 91 M217 119 L206 125 L217 131 M217 169 L206 175 L217 181"/></g>
+  <g font-size="16" font-weight="700" fill="currentColor" text-anchor="middle"><text x="110" y="28">Navigateur</text><text x="590" y="28">Serveur</text></g>
+  <g font-size="15" fill="currentColor" text-anchor="middle"><text x="350" y="28">vu par l'espion</text><text x="110" y="78">secret : 2</text><text x="590" y="78">secret : 3</text><text x="350" y="76">nombre public : 25</text><text x="350" y="116">nombre public : 125</text><text x="350" y="166">certificat + signature</text><text x="110" y="178">vérifie avec la</text><text x="110" y="198">clé publique</text><text x="590" y="178">signe avec sa</text><text x="590" y="198">clé privée</text></g>
+  <g font-size="15" text-anchor="middle" font-weight="700" style="fill:var(--accent)"><text x="110" y="122">125² = 15 625</text><text x="590" y="122">25³ = 15 625</text><text x="350" y="240">même clé de session, jamais envoyée</text></g>
+</svg>` },
+      { animation: "animations/certificat-signature.html", titre: "Le colis de Marc : certificat et signature (3D, avec la voix)", legende: "Au guichet, puis en TLS : pourquoi une copie du certificat ne suffit pas au pirate." },
+      { animation: "animations/tls-poignee-de-main.html", titre: "Le secret jamais envoyé : la clé de session (3D, avec la voix)", legende: "TCP ouvre la connexion, TLS calcule la clé et vérifie l'identité, puis HTTP demande la page. L'espion copie tout, sans jamais avoir la clé." }],
+    schema:
+`<span class="p">1 · TCP</span>           la connexion s'ouvre (SYN, SYN-ACK, ACK)
+<span class="p">2 · Hello</span>         les nombres publics sont échangés
+<span class="p">3 · Calcul</span>        chacun calcule la clé de session avec son secret
+<span class="p">4 · Certificat</span>    le serveur l'envoie, avec sa signature
+<span class="p">5 · Vérification</span>  nom de domaine, autorité de certification, signature
+<span class="p">6 · HTTP</span>          la requête part, chiffrée`,
+    tableaux: [
+      { titre: "Les deux clés du serveur", contexte: "Elles sont fabriquées ensemble : l'une vérifie ce que l'autre a signé.",
+        colonnes: ["", "Clé privée", "Clé publique"],
+        lignes: [["Au guichet", "la main de Marc", "le modèle de signature"], ["Où ?", "dans le serveur, n'en sort jamais", "dans le certificat"], ["Qui l'a ?", "le serveur seul", "tout le monde"], ["Sert à", "SIGNER", "VÉRIFIER"]],
+        exemple: "Le serveur signe les messages de cette connexion, le navigateur vérifie.",
+        piege: "Le navigateur n'a aucune clé à lui dans cette vérification : il ne signe rien." },
+      { titre: "Paire de clés ou clé de session ?", contexte: "Deux outils différents, à ne pas mélanger.",
+        colonnes: ["", "Paire de clés du serveur", "Clé de session"],
+        lignes: [["Sert à", "prouver qui est le serveur", "chiffrer et déchiffrer la conversation"], ["Durée", "des semaines ou des mois", "cette connexion seulement"], ["Qui l'a ?", "privée : le serveur ; publique : tous", "le navigateur et le serveur, la même"]],
+        exemple: "Secrets 2 et 3, base 5 : 125² = 25³ = 15 625 (le calcul est hors examen).",
+        piege: "La clé de session n'est pas échangée : elle est calculée de chaque côté." },
+      { titre: "Le navigateur face à un pirate", contexte: "Le client tape monentreprise.fr et un pirate répond à la place du serveur. Il faut réussir les deux contrôles.",
+        colonnes: ["Le pirate envoie", "Nom ?", "Signature ?", "Résultat"],
+        lignes: [["son propre certificat", "non", "oui", "bloqué"], ["une copie du nôtre, sans la clé privée", "oui", "non", "bloqué"], ["le nôtre et la clé privée volée", "oui", "oui", "rien ne l'arrête"]],
+        exemple: "Clé privée volée : révoquer le certificat, en refaire un avec une nouvelle paire de clés.",
+        piege: "Le pirate n'a pas besoin de posséder le nom de domaine : il est écrit dans le certificat volé." },
+      { titre: "Les deux signatures de TLS", contexte: "Laquelle trahit le pirate qui a copié le certificat ?",
+        colonnes: ["", "Du certificat", "De la connexion"],
+        lignes: [["Faite par", "l'autorité de certification", "le serveur, avec sa clé privée"], ["Quand ?", "une fois, à la création", "à chaque connexion"], ["Le pirate la passe ?", "oui, copiée avec", "non"]],
+        exemple: "Au guichet : la marque de l'État sur la carte, et la signature sur le bon du jour.",
+        piege: "C'est la signature de la connexion qui le trahit, pas celle du certificat." }
+    ],
+    pieges: [
+      ["✏️ 29/12 · « La clé privée est dans le certificat ».", "Jamais. On y trouve la clé publique, le nom de domaine et la signature de l'autorité de certification."],
+      ["✏️ 29/12 · « Le navigateur signe » ou « vérifie avec la clé privée ».", "PRIVÉE → SIGNE (le serveur). PUBLIQUE → VÉRIFIE (le navigateur)."],
+      ["✏️ 29/12 · « La signature publique ».", "Ce sont les clés qui sont publiques ou privées. La clé est l'outil (la main), la signature est la trace sur le papier."],
+      ["✏️ 29/12 · « La clé de session sert à confirmer ».", "Une clé sert à fermer et ouvrir : elle chiffre et déchiffre."],
+      ["✏️ 29/12 · Vérifier avant d'avoir reçu le certificat.", "On ne peut utiliser que ce qu'on a déjà reçu : certificat d'abord, vérification ensuite."],
+      ["Chiffré = bon interlocuteur.", "Non : un site de hameçonnage peut avoir un vrai certificat, pour son propre nom."]
+    ],
+    enplus: "<p><b>En entreprise.</b> Lundi matin, « Votre connexion n'est pas privée », alors que personne n'a touché au serveur et qu'il répond au ping : regarder la date de fin du certificat. Il a expiré. On le renouvelle, puis on automatise le renouvellement avec une alerte avant l'échéance.</p><p><b>Pourquoi l'espion ne remonte pas au secret ?</b> Avec de petits nombres, il les essaie tous. Avec les vrais, il y a trop de possibilités : c'est infaisable en pratique.</p><p><b>Et l'intégrité ?</b> TLS repère aussi un message modifié en route.</p>",
+    questions: [
+      ["Un pirate a copié le certificat de la banque. Pourquoi est-il bloqué ?", "Il n'a pas la clé privée : il ne peut pas signer les messages de cette connexion."],
+      ["Qui signe, qui vérifie, avec quelle clé ?", "Le serveur signe avec sa clé privée, le navigateur vérifie avec la clé publique du certificat."],
+      ["Comment les deux côtés ont-ils la même clé de session ?", "Chacun combine son secret avec le nombre public de l'autre. La clé n'est jamais envoyée."],
+      ["La clé privée du site a été volée. Que fais-tu ?", "Je révoque le certificat et j'en refais un avec une nouvelle paire de clés."]
+    ],
+    liens: "Fiches liées : {ch:http}, {ch:wireshark}, {ch:serveur-web}. Suite : la cryptographie en détail, phase 4."
   },
   {
     id: "box", module: "1 · Réseau", niveau: "M", titre: "Le matériel : box, switch, routeur",
@@ -2799,7 +2858,7 @@ kill 502`,
 // Pour ajouter un module : un objet ici (module = le même libellé que dans FICHES). Pour ajouter un point : une ligne dans un thème.
 const PAR_COEUR = [
   {
-    module: "1 · Réseau", maj: "21/12/2026",
+    module: "1 · Réseau", maj: "29/12/2026",
     figures: [{
       legende: "Les trois plages privées. Seuls ces débuts-là sont privés : tout le reste est public. Le piège est au milieu : en 172, seulement de 172.16 à 172.31.",
       svg: `<svg viewBox="0 0 660 250" role="img" aria-label="Les trois plages d'adresses privées : 10 point n'importe quoi ; 172 point 16 à 31 ; 192 point 168. Tout le reste est public, par exemple 8.8.8.8 ou 172.40.1.1.">
@@ -2825,6 +2884,11 @@ const PAR_COEUR = [
         ["172.16 → 172.31", "Privée, seulement de 16 à 31 (ex. 172.20.5.5). Piège : 172.40.1.1 est publique"],
         ["192.168.x.x", "Privée : celle de ta box (ex. 192.168.1.94)"],
         ["Tout le reste", "Public : 8.8.8.8 (DNS de Google), 51.91.60.233 (picard.fr), 192.212.x.x…"] ] },
+      { titre: "TLS : qui fait quoi, avec quelle clé", fiche: "tls", lignes: [
+        ["Clé privée", "SIGNE : le serveur seul, elle ne sort jamais"],
+        ["Clé publique", "VÉRIFIE : le navigateur, elle est dans le certificat"],
+        ["Clé de session", "Chiffre et déchiffre ; calculée des deux côtés, jamais envoyée"],
+        ["Dans le certificat", "Nom de domaine, clé publique, signature de l'autorité de certification"] ] },
       { titre: "Je tape https://picard.fr : l'ordre des 6 étapes", fiche: "http", lignes: [
         ["1 · DHCP", "IP, masque, passerelle, serveur DNS"],
         ["2 · ARP", "la MAC de la passerelle"],
@@ -3430,7 +3494,7 @@ const revId = r => r.id;
 const PHASES = [
   { num: 1, titre: "Les fondations du réseau", examen: "PC1", quand: "21/12/2026",
     fiches: ["box", "ip", "routeur", "depanner", "arp", "dhcp", "binaire", "sous-reseaux",
-             "osi", "encapsulation", "pare-feu-vpn", "dns", "http"] },
+             "osi", "encapsulation", "pare-feu-vpn", "dns", "http", "tls"] },
   // Règle d'Arnaud (20/12/2026) : une notion « pilier » vue en avance se range dans la phase où elle sera évaluée, pas dans celle où on l'a vue.
   { num: 2, titre: "Systèmes, Active Directory et lab", examen: "PC2", quand: "fin février 2027",
     fiches: ["windows-bases", "linux-se-reperer", "wireshark", "serveur-web", "droits-linux", "fichiers-linux", "find-sorties", "processus"] },
