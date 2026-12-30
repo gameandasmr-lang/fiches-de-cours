@@ -2905,7 +2905,9 @@ const PAR_COEUR = [
         ["Clé privée", "SIGNE : le serveur seul, elle ne sort jamais"],
         ["Clé publique", "VÉRIFIE : le navigateur, elle est dans le certificat"],
         ["Clé de session", "Chiffre et déchiffre ; calculée des deux côtés, jamais envoyée"],
-        ["Dans le certificat", "Nom de domaine, clé publique, signature de l'autorité de certification"] ] },
+        ["Dans le certificat", "Nom de domaine, clé publique, date de fin, signature de l'autorité de certification"],
+        ["Qui signe quoi ?", "L'autorité signe le CERTIFICAT · le serveur signe la CONNEXION"],
+        ["CSR", "La demande de certificat : nom de domaine et clé publique, jamais la clé privée"] ] },
       { titre: "Je tape https://picard.fr : l'ordre des 6 étapes", fiche: "http", lignes: [
         ["1 · DHCP", "IP, masque, passerelle, serveur DNS"],
         ["2 · ARP", "la MAC de la passerelle"],
@@ -3234,7 +3236,9 @@ const PAR_COEUR = [
         ["Sortie 1 · sortie 2", "Les résultats (>) · les erreurs (2>)"],
         ["2> /dev/null", "Jeter les erreurs"],
         ["> fichier · | commande", "Ranger les résultats · les donner à la commande suivante"],
-        ["wc -l", "Compter les lignes reçues"] ] },
+        ["wc -l", "Compter les lignes reçues"],
+        ["-user · -group", "À quel propriétaire · à quel groupe"],
+        ["sort | uniq -u", "Trier, puis garder les lignes sans doublon (uniq -c : les compter)"] ] },
       { titre: "Les processus", fiche: "processus", lignes: [
         ["Programme · processus", "Un fichier sur le disque · ce programme en cours, avec un PID"],
         ["Service", "Un processus en fond, souvent lancé au démarrage"],
