@@ -1238,14 +1238,14 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
     date: "29/12/2026",
     regle: "Le serveur signe avec sa clé privée, le navigateur vérifie avec la clé publique trouvée dans le certificat. La clé de session, elle, est calculée des deux côtés, jamais envoyée, et chiffre la conversation.",
     probleme: "Sur le Wi-Fi d'un café, j'ouvre le site de ma banque. Deux dangers : un pirate peut lire la conversation, ou se placer au milieu et répondre à la place de la banque. TLS bloque les deux.",
-    analogie: "Marc vient chercher un colis. Sa carte d'identité (le certificat) montre son nom et un modèle de signature (la clé publique). Il signe le bon du jour avec sa main (la clé privée), et je compare. Un voleur peut photocopier la carte : il lui manque la main.",
+    analogie: "Marc sonne, et je suis derrière la porte. Il me montre son cadenas (la clé publique) avec une étiquette tamponnée par la mairie (le certificat, signé par l'autorité de certification). Je ferme le cadenas et je le lui passe : il le rend ouvert. C'est bien lui, car lui seul a la petite clé (la clé privée), et je ne l'ai jamais vue.",
     figures: [{ legende: "Ce qui voyage et ce qui reste chez soi. L'espion voit 25 et 125, jamais les secrets 2 et 3, donc jamais la clé.", svg: `<svg viewBox="0 0 700 290" role="img" aria-label="Le navigateur garde le secret 2 et envoie 25. Le serveur garde le secret 3 et sa clé privée, et envoie 125, son certificat et sa signature. Les deux calculent la même clé de session, 15 625.">
   <g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="15" y="40" width="190" height="235" rx="8"/><rect x="495" y="40" width="190" height="235" rx="8"/><path d="M205 85 H493 M495 125 H207 M495 175 H207"/><path d="M483 79 L494 85 L483 91 M217 119 L206 125 L217 131 M217 169 L206 175 L217 181"/></g>
   <g font-size="16" font-weight="700" fill="currentColor" text-anchor="middle"><text x="110" y="28">Navigateur</text><text x="590" y="28">Serveur</text></g>
   <g font-size="15" fill="currentColor" text-anchor="middle"><text x="350" y="28">vu par l'espion</text><text x="110" y="78">secret : 2</text><text x="590" y="78">secret : 3</text><text x="350" y="76">nombre public : 25</text><text x="350" y="116">nombre public : 125</text><text x="350" y="166">certificat + signature</text><text x="110" y="178">vérifie avec la</text><text x="110" y="198">clé publique</text><text x="590" y="178">signe avec sa</text><text x="590" y="198">clé privée</text></g>
   <g font-size="15" text-anchor="middle" font-weight="700" style="fill:var(--accent)"><text x="110" y="122">125² = 15 625</text><text x="590" y="122">25³ = 15 625</text><text x="350" y="240">même clé de session, jamais envoyée</text></g>
 </svg>` },
-      { animation: "animations/certificat-signature.html", titre: "Le colis de Marc : certificat et signature (3D, avec la voix)", legende: "Au guichet, puis en TLS : pourquoi une copie du certificat ne suffit pas au pirate." },
+      { animation: "animations/cadenas-de-marc.html", titre: "Marc et le cadenas (3D, avec la voix)", legende: "L'histoire d'abord, puis la même chose en vrai, côte à côte : clé publique, clé privée, certificat, autorité de certification, date de fin." },
       { animation: "animations/tls-poignee-de-main.html", titre: "Le secret jamais envoyé : la clé de session (3D, avec la voix)", legende: "TCP ouvre la connexion, TLS calcule la clé et vérifie l'identité, puis HTTP demande la page. L'espion copie tout, sans jamais avoir la clé." }],
     schema:
 `<span class="p">1 · TCP</span>           la connexion s'ouvre (SYN, SYN-ACK, ACK)
@@ -1255,9 +1255,14 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
 <span class="p">5 · Vérification</span>  nom de domaine, autorité de certification, signature
 <span class="p">6 · HTTP</span>          la requête part, chiffrée`,
     tableaux: [
+      { titre: "L'histoire de Marc, et en vrai", contexte: "Pour retrouver le mot exact à partir de l'histoire.",
+        colonnes: ["Dans l'histoire", "En vrai"],
+        lignes: [["Moi, derrière la porte", "le navigateur"], ["Marc", "le serveur"], ["Le cadenas", "la clé publique"], ["La petite clé, dans sa poche", "la clé privée"], ["Le cadenas rendu ouvert", "la signature du serveur"], ["L'étiquette tamponnée", "le certificat"], ["La mairie", "l'autorité de certification (CA)"], ["Le tampon", "la signature de la CA"], ["La date sur l'étiquette", "la date de fin"], ["L'étiquette annulée", "le certificat révoqué"]],
+        exemple: "Un voleur recopie le cadenas et l'étiquette : sans la petite clé, il ne peut pas rendre le cadenas ouvert.",
+        piege: "En vrai, rien n'est fermé puis ouvert : le serveur signe, et le navigateur vérifie avec la clé publique." },
       { titre: "Les deux clés du serveur", contexte: "Elles sont fabriquées ensemble : l'une vérifie ce que l'autre a signé.",
         colonnes: ["", "Clé privée", "Clé publique"],
-        lignes: [["Au guichet", "la main de Marc", "le modèle de signature"], ["Où ?", "dans le serveur, n'en sort jamais", "dans le certificat"], ["Qui l'a ?", "le serveur seul", "tout le monde"], ["Sert à", "SIGNER", "VÉRIFIER"]],
+        lignes: [["Dans l'histoire", "la petite clé de Marc", "le cadenas"], ["Où ?", "dans le serveur, n'en sort jamais", "dans le certificat"], ["Qui l'a ?", "le serveur seul", "tout le monde"], ["Sert à", "SIGNER", "VÉRIFIER"]],
         exemple: "Le serveur signe les messages de cette connexion, le navigateur vérifie.",
         piege: "Le navigateur n'a aucune clé à lui dans cette vérification : il ne signe rien." },
       { titre: "Paire de clés ou clé de session ?", contexte: "Deux outils différents, à ne pas mélanger.",
@@ -1273,22 +1278,27 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
       { titre: "Les deux signatures de TLS", contexte: "Laquelle trahit le pirate qui a copié le certificat ?",
         colonnes: ["", "Du certificat", "De la connexion"],
         lignes: [["Faite par", "l'autorité de certification", "le serveur, avec sa clé privée"], ["Quand ?", "une fois, à la création", "à chaque connexion"], ["Le pirate la passe ?", "oui, copiée avec", "non"]],
-        exemple: "Au guichet : la marque de l'État sur la carte, et la signature sur le bon du jour.",
+        exemple: "Dans l'histoire : le tampon de la mairie sur l'étiquette, et le cadenas que Marc rend ouvert.",
         piege: "C'est la signature de la connexion qui le trahit, pas celle du certificat." }
     ],
     pieges: [
       ["✏️ 29/12 · « La clé privée est dans le certificat ».", "Jamais. On y trouve la clé publique, le nom de domaine et la signature de l'autorité de certification."],
       ["✏️ 29/12 · « Le navigateur signe » ou « vérifie avec la clé privée ».", "PRIVÉE → SIGNE (le serveur). PUBLIQUE → VÉRIFIE (le navigateur)."],
-      ["✏️ 29/12 · « La signature publique ».", "Ce sont les clés qui sont publiques ou privées. La clé est l'outil (la main), la signature est la trace sur le papier."],
+      ["✏️ 29/12 · « La signature publique ».", "Ce sont les clés qui sont publiques ou privées. La clé est l'outil (la petite clé), la signature est la preuve qu'elle a servi (le cadenas ouvert)."],
       ["✏️ 29/12 · « La clé de session sert à confirmer ».", "Une clé sert à fermer et ouvrir : elle chiffre et déchiffre."],
       ["✏️ 29/12 · Vérifier avant d'avoir reçu le certificat.", "On ne peut utiliser que ce qu'on a déjà reçu : certificat d'abord, vérification ensuite."],
+      ["✏️ 30/12 · « Le serveur signe le certificat ».", "C'est l'autorité de certification. Le serveur, lui, signe la connexion."],
+      ["✏️ 30/12 · « Le serveur envoie la clé de session ».", "Jamais envoyée : chacun la calcule de son côté."],
+      ["✏️ 30/12 · Vérifier « avec la clé de session ».", "On vérifie avec la clé publique du serveur. La clé de session chiffre la conversation."],
+      ["✏️ 30/12 · « L'autorité connaît la clé privée ».", "Non : le serveur lui envoie son nom de domaine et sa clé publique (une CSR). La clé privée ne sort jamais."],
       ["Chiffré = bon interlocuteur.", "Non : un site de hameçonnage peut avoir un vrai certificat, pour son propre nom."]
     ],
-    enplus: "<p><b>En entreprise.</b> Lundi matin, « Votre connexion n'est pas privée », alors que personne n'a touché au serveur et qu'il répond au ping : regarder la date de fin du certificat. Il a expiré. On le renouvelle, puis on automatise le renouvellement avec une alerte avant l'échéance.</p><p><b>Pourquoi l'espion ne remonte pas au secret ?</b> Avec de petits nombres, il les essaie tous. Avec les vrais, il y a trop de possibilités : c'est infaisable en pratique.</p><p><b>Et l'intégrité ?</b> TLS repère aussi un message modifié en route.</p>",
+    enplus: "<p><b>En entreprise.</b> Lundi matin, « Votre connexion n'est pas privée », alors que personne n'a touché au serveur et qu'il répond au ping : regarder la date de fin du certificat. Il a expiré. On le renouvelle, puis on automatise le renouvellement avec une alerte avant l'échéance.</p><p><b>Pourquoi une date de fin ?</b> Un vieux certificat volé, avec sa clé privée, porte toujours un vrai tampon. La date de fin limite le temps où il peut servir ; la révocation l'annule plus tôt. Depuis mars 2026, un certificat public dure 200 jours au plus.</p><p><b>Pourquoi l'espion ne remonte pas au secret ?</b> Avec de petits nombres, il les essaie tous. Avec les vrais, il y a trop de possibilités : c'est infaisable en pratique.</p><p><b>Et l'intégrité ?</b> TLS repère aussi un message modifié en route.</p>",
     questions: [
       ["Un pirate a copié le certificat de la banque. Pourquoi est-il bloqué ?", "Il n'a pas la clé privée : il ne peut pas signer les messages de cette connexion."],
       ["Qui signe, qui vérifie, avec quelle clé ?", "Le serveur signe avec sa clé privée, le navigateur vérifie avec la clé publique du certificat."],
       ["Comment les deux côtés ont-ils la même clé de session ?", "Chacun combine son secret avec le nombre public de l'autre. La clé n'est jamais envoyée."],
+      ["Raconte l'histoire de Marc, puis la même avec les vrais mots.", "Il montre son cadenas et l'étiquette tamponnée, je ferme le cadenas, il le rend ouvert. En vrai : le serveur envoie sa clé publique dans le certificat signé par l'autorité, signe la connexion avec sa clé privée, et le navigateur vérifie avec la clé publique."],
       ["La clé privée du site a été volée. Que fais-tu ?", "Je révoque le certificat et j'en refais un avec une nouvelle paire de clés."]
     ],
     liens: "Fiches liées : {ch:http}, {ch:wireshark}, {ch:serveur-web}. Suite : la cryptographie en détail, phase 4."
@@ -2754,7 +2764,7 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
     tableaux: [
       { titre: "Les critères de find", contexte: "Retrouver un fichier sur un serveur sans savoir où il est.",
         colonnes: ["Morceau", "Ce que ça répond"],
-        lignes: [["/etc ou .", "où chercher (. = ici)"], ["-type f / -type d", "fichier / dossier"], ["-name \"*.conf\"", "quel nom"], ["-size +500M", "plus de 500 Mo"], ["-size 15c", "exactement 15 octets"], ["2> /dev/null", "sans les erreurs"]],
+        lignes: [["/etc ou .", "où chercher (. = ici)"], ["-type f / -type d", "fichier / dossier"], ["-name \"*.conf\"", "quel nom"], ["-size +500M", "plus de 500 Mo"], ["-size 15c", "exactement 15 octets"], ["-user marie", "appartient à marie"], ["-group compta", "appartient au groupe compta"], ["2> /dev/null", "sans les erreurs"]],
         exemple: "find /var -type f -size +500M",
         piege: "Sans lettre, -size compte en blocs de 512 octets. Et le tiret va devant le critère : -type f, pas -type -f." },
       { titre: "Les deux sorties d'une commande", contexte: "À l'écran, résultats et erreurs sont mélangés ; Linux sait les séparer.",
@@ -2767,6 +2777,11 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
         lignes: [["> ou 2>", "un fichier", "rangés (ou jetés, avec /dev/null)"], ["| (le tube)", "une commande", "traités tout de suite"]],
         exemple: "find /etc -type f -name \"*.conf\" 2> /dev/null | wc -l : compter les fichiers .conf (wc -l compte les lignes).",
         piege: "2> | /dev/null est une erreur de syntaxe. Et le tube ne transmet que la sortie 1." },
+      { titre: "Chercher dedans, trier, compter", contexte: "Un journal fait des milliers de lignes : on ne garde que ce qui sert.",
+        colonnes: ["Commande", "Ce qu'elle fait"],
+        lignes: [["grep \"mot\" fichier", "les lignes qui contiennent le mot"], ["sort fichier", "les lignes dans l'ordre"], ["… | uniq -u", "seulement les lignes sans doublon"], ["… | uniq -c", "compte les répétitions"], ["… | head -n 5", "les 5 premières lignes"], ["… | wc -l", "le nombre de lignes"]],
+        exemple: "sort ip.txt | uniq -u : la seule adresse qui n'apparaît qu'une fois.",
+        piege: "uniq ne compare que des lignes voisines : sort d'abord." },
       { titre: "Copier d'une machine à l'autre", contexte: "Déposer ou récupérer un fichier sur un serveur.",
         colonnes: ["Besoin", "Commande"],
         lignes: [["Déposer", "scp devis.txt karim@192.168.1.50:/home/karim/"], ["Récupérer", "scp karim@192.168.1.50:/home/karim/facture.txt ."], ["Télécharger par HTTP", "wget http://192.168.1.50:8000/notice.pdf"]],
@@ -2782,7 +2797,9 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
       ["✏️ 27/12 · find … 2> /dev/null, en oubliant > gros.txt.", "Pour régler les deux sorties, je mets les deux redirections l'une à la suite de l'autre."],
       ["✏️ 27/12 · 2> | /dev/null.", "Après > ou 2>, le fichier de destination ; après |, la commande suivante."],
       ["✏️ 27/12 · scp … karim@192.168.1.50 /home/karim/.", "Un espace coupe l'arrivée en deux. Il faut un : entre la machine et le dossier."],
-      ["✏️ 27/12 · ssh karim@serveur:2220.", "serveur:port, c'est dans une URL. Avec ssh : -p 2220."]
+      ["✏️ 27/12 · ssh karim@serveur:2220.", "serveur:port, c'est dans une URL. Avec ssh : -p 2220."],
+      ["✏️ 30/12 · Chercher dans ./ au lieu de /.", "« Quelque part sur le serveur » = partir de la racine : find /."],
+      ["✏️ 30/12 · Croire le compte quand les erreurs sont cachées.", "Sans sudo : 12 fichiers .log. Avec sudo : 15. Les dossiers interdits manquaient, sans prévenir."]
     ],
     enplus: "<p><b>Authentification et chiffrement.</b> python3 -m http.server partage un dossier sans demander de compte, et en clair. scp demande un compte (<b>authentification</b> : qui entre) et chiffre l'échange (<b>chiffrement</b> : ce qui circule est illisible).</p><p><b>Dans Mr. Robot</b>, l'écran de Tyrell se remplit de lignes « find: … Permission denied » : ce sont des erreurs, donc la sortie 2.</p>",
     questions: [
