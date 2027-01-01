@@ -422,7 +422,12 @@ const FICHES = [
         colonnes: ["", "SMB", "RDP"],
         lignes: [["Port", "445", "3389"], ["Ce qu'on obtient", "des dossiers partagés", "l'écran d'une machine"], ["Ce que voit l'utilisateur", "un lecteur réseau Z:", "le bureau du serveur dans une fenêtre"], ["Attaque célèbre", "WannaCry (2017)", "rançongiciels qui devinent les mots de passe"], ["Règle", "jamais ouvert sur Internet", "jamais ouvert sur Internet : passer par un VPN"]],
         exemple: "La comptable ouvre Z:\\Factures : SMB. Karim, chez lui, relance un logiciel sur le serveur : RDP, à travers le VPN.",
-        piege: "3389, c'est le port de mon E4 (le bureau à distance de Karim remplacé par un VPN)." }
+        piege: "3389, c'est le port de mon E4 (le bureau à distance de Karim remplacé par un VPN)." },
+      { titre: "apt : installer depuis le dépôt", contexte: "Installer Apache sur un serveur Ubuntu, puis le garder à jour (aperçu du 01/01, à comprendre).",
+        colonnes: ["Commande", "Ce qu'elle fait"],
+        lignes: [["sudo apt update", "rafraîchit le catalogue, n'installe rien"], ["sudo apt install apache2", "installe Apache"], ["sudo apt upgrade", "met à jour les logiciels installés"]],
+        exemple: "Ubuntu signe son dépôt avec sa clé privée, ma machine vérifie avec la clé publique : provenance et intégrité.",
+        piege: "Un logiciel pris sur un site inconnu peut être piégé, et ne recevra pas les correctifs de sécurité." }
     ],
     pieges: [
       ["✏️ 20/12 · SMB : « du transfert de fichiers local ».", "Le mot exact est PARTAGE de fichiers : un seul fichier reste sur le serveur, plusieurs personnes l'ouvrent et le modifient sur place (lecteur Z:). Envoyer une copie, c'est autre chose (KDE Connect). SMB = Server Message Block, port 445."],
@@ -1291,6 +1296,8 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
       ["✏️ 30/12 · « Le serveur envoie la clé de session ».", "Jamais envoyée : chacun la calcule de son côté."],
       ["✏️ 30/12 · Vérifier « avec la clé de session ».", "On vérifie avec la clé publique du serveur. La clé de session chiffre la conversation."],
       ["✏️ 30/12 · « L'autorité connaît la clé privée ».", "Non : le serveur lui envoie son nom de domaine et sa clé publique (une CSR). La clé privée ne sort jamais."],
+      ["✏️ 01/01 · « La clé de session, c'est de l'asymétrique ».", "Symétrique : la même clé ferme et ouvre, et c'est rapide. L'asymétrique sert à la poignée de main, pour que rien de secret ne circule."],
+      ["✏️ 01/01 · Raconter Marc sans l'étiquette.", "Un imposteur ouvre très bien son propre cadenas. C'est le certificat signé par l'autorité qui dit à qui est le cadenas."],
       ["Chiffré = bon interlocuteur.", "Non : un site de hameçonnage peut avoir un vrai certificat, pour son propre nom."]
     ],
     enplus: "<p><b>En entreprise.</b> Lundi matin, « Votre connexion n'est pas privée », alors que personne n'a touché au serveur et qu'il répond au ping : regarder la date de fin du certificat. Il a expiré. On le renouvelle, puis on automatise le renouvellement avec une alerte avant l'échéance.</p><p><b>Pourquoi une date de fin ?</b> Un vieux certificat volé, avec sa clé privée, porte toujours un vrai tampon. La date de fin limite le temps où il peut servir ; la révocation l'annule plus tôt. Depuis mars 2026, un certificat public dure 200 jours au plus.</p><p><b>Pourquoi l'espion ne remonte pas au secret ?</b> Avec de petits nombres, il les essaie tous. Avec les vrais, il y a trop de possibilités : c'est infaisable en pratique.</p><p><b>Et l'intégrité ?</b> TLS repère aussi un message modifié en route.</p>",
@@ -2721,7 +2728,10 @@ ls -l bandit.txt              →  -rw-------`,
       ["✏️ 25/12 · mkdir bandit.txt pour créer un fichier.", "mkdir crée toujours un dossier. Un fichier vide : touch."],
       ["✏️ 25/12 · chmod bandit.txt og-rwx.", "Les droits d'abord, la cible ensuite : chmod og-rwx bandit.txt."],
       ["✏️ 25/12 · Oublier la cible (grep, chmod).", "Avant Entrée : quoi ? sur quoi ?"],
-      ["✏️ 25/12 · /home/var/log.", "home et var sont côte à côte sous la racine : /var/log."]
+      ["✏️ 25/12 · /home/var/log.", "home et var sont côte à côte sous la racine : /var/log."],
+      ["✏️ 01/01 · cp config.php.bak /var/www/site/config.php.", "Inversé : la sauvegarde écraserait le vrai fichier. cp ce que j'ai, vers ce que je veux."],
+      ["✏️ 01/01 · cat /etc.", "/etc est un dossier : ls. cat lit le texte d'un fichier."],
+      ["✏️ 01/01 · Laisser un .bak dans le dossier du site.", "Le serveur web l'envoie tel quel : n'importe qui pourrait télécharger la configuration. Je le range ailleurs."]
     ],
     enplus: "<p><b>Caché n'est pas protégé.</b> Un point au début du nom le retire d'un ls normal ; ls -a l'affiche. Ce sont les <b>droits</b> qui protègent.</p><p><b>Lire ou lancer ?</b> Le premier mot de la ligne est ce que Linux lance. ./treasure lance le programme ; cat ./treasure affiche son texte. Un script se lit <b>avant</b> d'être lancé ; un programme compilé est illisible avec cat.</p><p><b>Un port se choisit.</b> 22 et 80 sont des standards (liste de l'IANA), mais un admin peut en prendre un autre : 2222 et 8080 sont des habitudes. Un numéro de port est donc un indice, pas une preuve.</p>",
     questions: [
@@ -2782,6 +2792,11 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
         lignes: [["grep \"mot\" fichier", "les lignes qui contiennent le mot"], ["sort fichier", "les lignes dans l'ordre"], ["… | uniq -u", "seulement les lignes sans doublon"], ["… | uniq -c", "compte les répétitions"], ["… | head -n 5", "les 5 premières lignes"], ["… | wc -l", "le nombre de lignes"]],
         exemple: "sort ip.txt | uniq -u : la seule adresse qui n'apparaît qu'une fois.",
         piege: "uniq ne compare que des lignes voisines : sort d'abord." },
+      { titre: "Un métier = une commande", contexte: "Combien de processus contiennent ssh ? ps aux | grep \"ssh\" | wc -l (01/01).",
+        colonnes: ["Morceau", "Son métier", "Ce qu'il passe au suivant"],
+        lignes: [["ps aux", "lister", "tous les processus, un par ligne"], ["grep \"ssh\"", "garder", "les lignes qui contiennent ssh"], ["wc -l", "compter", "le nombre, à l'écran"]],
+        exemple: "Même forme pour un dossier : ls /etc | grep \"conf\" | wc -l.",
+        piege: "Après chaque |, le premier mot est une commande. Et grep se compte lui-même dans ps aux : lire les lignes." },
       { titre: "Copier d'une machine à l'autre", contexte: "Déposer ou récupérer un fichier sur un serveur.",
         colonnes: ["Besoin", "Commande"],
         lignes: [["Déposer", "scp devis.txt karim@192.168.1.50:/home/karim/"], ["Récupérer", "scp karim@192.168.1.50:/home/karim/facture.txt ."], ["Télécharger par HTTP", "wget http://192.168.1.50:8000/notice.pdf"]],
@@ -2799,7 +2814,10 @@ find /etc -type f -name "*.conf" 2> /dev/null`,
       ["✏️ 27/12 · scp … karim@192.168.1.50 /home/karim/.", "Un espace coupe l'arrivée en deux. Il faut un : entre la machine et le dossier."],
       ["✏️ 27/12 · ssh karim@serveur:2220.", "serveur:port, c'est dans une URL. Avec ssh : -p 2220."],
       ["✏️ 30/12 · Chercher dans ./ au lieu de /.", "« Quelque part sur le serveur » = partir de la racine : find /."],
-      ["✏️ 30/12 · Croire le compte quand les erreurs sont cachées.", "Sans sudo : 12 fichiers .log. Avec sudo : 15. Les dossiers interdits manquaient, sans prévenir."]
+      ["✏️ 30/12 · Croire le compte quand les erreurs sont cachées.", "Sans sudo : 12 fichiers .log. Avec sudo : 15. Les dossiers interdits manquaient, sans prévenir."],
+      ["✏️ 01/01 · ps aux | ssh | wc -l.", "ssh est le mot cherché, pas l'outil : ps aux | grep \"ssh\" | wc -l."],
+      ["✏️ 01/01 · ps aux -name \"*ssh*\".", "-name est une option de find. ps liste, grep garde."],
+      ["✏️ 01/01 · find sans chemin.", "Sans chemin, find et ls regardent dans le dossier où je suis."]
     ],
     enplus: "<p><b>Authentification et chiffrement.</b> python3 -m http.server partage un dossier sans demander de compte, et en clair. scp demande un compte (<b>authentification</b> : qui entre) et chiffre l'échange (<b>chiffrement</b> : ce qui circule est illisible).</p><p><b>Dans Mr. Robot</b>, l'écran de Tyrell se remplit de lignes « find: … Permission denied » : ce sont des erreurs, donc la sortie 2.</p>",
     questions: [
@@ -2848,6 +2866,11 @@ kill 502`,
         lignes: [["Tout lister", "ps aux (lire %CPU, %MEM, le PID, la commande)"], ["Voir en direct", "top"], ["Demander l'arrêt (SIGTERM)", "kill 502"], ["Forcer l'arrêt (SIGKILL)", "kill -9 502"], ["Arrêter un service", "systemctl stop apache2"]],
         exemple: "kill vise un processus par son PID ; systemctl gère un service par son nom.",
         piege: "kill -9 coupe sans sauvegarde : jamais en premier, surtout sur une base de données." },
+      { titre: "cron : quand, puis quoi", contexte: "Personne ne va lancer la sauvegarde à 3 h du matin : cron s'en charge. Les tâches s'écrivent dans la crontab (aperçu du 01/01, à comprendre).",
+        colonnes: ["Quand", "Quoi", "En clair"],
+        lignes: [["@reboot", "/var/opt/processes.sh", "au démarrage de la machine"], ["0 3 * * *", "/home/arnaud/sauvegarde.sh", "tous les jours à 3 h 00"]],
+        exemple: "Une ligne qui commence par # est un commentaire : cron l'ignore.",
+        piege: "Une sauvegarde en @reboot ne tourne jamais si le serveur reste allumé : trois mois de données perdus." },
       { titre: "Terminal ou shell ?", contexte: "Savoir qui fait quoi quand je tape une commande.",
         colonnes: ["", "Terminal", "Shell"],
         lignes: [["C'est", "une fenêtre", "un programme qui tourne dedans"], ["Son rôle", "transmettre ce que je tape, afficher", "comprendre la commande, lancer le programme"], ["Exemples", "Konsole, VS Code, Windows Terminal", "bash, PowerShell"]],
@@ -3196,7 +3219,7 @@ const PAR_COEUR = [
     ]
   },
   {
-    module: "2 · Linux", maj: "27/12/2026",
+    module: "2 · Linux", maj: "01/01/2027",
     themes: [
       { titre: "Se repérer", fiche: "linux-se-reperer", lignes: [
         ["/", "La racine de tout le système"],
@@ -3237,17 +3260,20 @@ const PAR_COEUR = [
         ["2> /dev/null", "Jeter les erreurs"],
         ["> fichier · | commande", "Ranger les résultats · les donner à la commande suivante"],
         ["wc -l", "Compter les lignes reçues"],
+        ["Lister | garder | compter", "ps aux | grep \"ssh\" | wc -l · un métier = une commande"],
         ["-user · -group", "À quel propriétaire · à quel groupe"],
         ["sort | uniq -u", "Trier, puis garder les lignes sans doublon (uniq -c : les compter)"] ] },
       { titre: "Les processus", fiche: "processus", lignes: [
         ["Programme · processus", "Un fichier sur le disque · ce programme en cours, avec un PID"],
         ["Service", "Un processus en fond, souvent lancé au démarrage"],
+        ["cron · crontab", "Lance une commande au moment choisi · le fichier des tâches : quand, puis quoi"],
         ["ps aux · top", "La liste à cet instant · en direct (q pour quitter)"],
         ["kill PID · kill -9 PID", "Arrêt propre (SIGTERM) · arrêt forcé (SIGKILL)"],
         ["kill · systemctl", "Un processus, par son PID · un service, par son nom"],
         ["Terminal · shell", "La fenêtre qui affiche · le programme qui comprend (bash)"] ] },
       { titre: "Gérer les fichiers", fiche: "fichiers-linux", lignes: [
         ["cp · mv", "Copier · déplacer ou renommer : départ, puis arrivée"],
+        ["ls · cat", "Le contenu d'un DOSSIER · le texte d'un FICHIER (sans chemin, ls regarde là où je suis)"],
         ["rm · rm -r", "Supprimer un fichier · un dossier et tout son contenu"],
         ["touch · mkdir", "Créer un FICHIER vide · un DOSSIER"],
         ["ls -a · ls -l", "Tout, même les cachés · le format long (droits, propriétaire)"],
