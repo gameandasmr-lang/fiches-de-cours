@@ -1284,7 +1284,17 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
         colonnes: ["", "Du certificat", "De la connexion"],
         lignes: [["Faite par", "l'autorité de certification", "le serveur, avec sa clé privée"], ["Quand ?", "une fois, à la création", "à chaque connexion"], ["Le pirate la passe ?", "oui, copiée avec", "non"]],
         exemple: "Dans l'histoire : le tampon de la mairie sur l'étiquette, et le cadenas que Marc rend ouvert.",
-        piege: "C'est la signature de la connexion qui le trahit, pas celle du certificat." }
+        piege: "C'est la signature de la connexion qui le trahit, pas celle du certificat." },
+      { titre: "Les deux preuves que le navigateur exige", contexte: "J'ouvre le site de ma banque. Avant d'envoyer mon mot de passe, le navigateur pose deux questions.",
+        colonnes: ["Question", "Preuve", "Vérifiée avec"],
+        lignes: [["Ce certificat est-il vrai ?", "la signature de l'autorité", "la clé publique de l'AUTORITÉ, dans le magasin de certificats"], ["Est-ce bien son propriétaire qui me parle ?", "la signature de la connexion, par le serveur", "la clé publique du SERVEUR, dans le certificat"]],
+        exemple: "Un faux certificat échoue à la première question, une copie du vrai échoue à la seconde.",
+        piege: "Deux clés publiques différentes : celle de l'autorité et celle du serveur." },
+      { titre: "Les fichiers de l'autorité (atelier du 02/01)", contexte: "Dans l'atelier, je joue l'autorité de certification, sur mon PC, avec openssl.",
+        colonnes: ["Fichier", "Contient", "Sert à", "Droits"],
+        lignes: [["autorite.key", "la clé privée", "SIGNER les certificats", "600 : le propriétaire seul"], ["autorite.crt", "le nom, les dates, la clé publique", "VÉRIFIER une signature", "644 : tout le monde peut lire"]],
+        exemple: "Si quelqu'un vole autorite.key, il signe de faux certificats à la place de l'autorité.",
+        piege: "Lire autorite.crt n'est pas dangereux : on peut vérifier avec, pas signer." }
     ],
     pieges: [
       ["✏️ 29/12 · « La clé privée est dans le certificat ».", "Jamais. On y trouve la clé publique, le nom de domaine et la signature de l'autorité de certification."],
@@ -1298,6 +1308,8 @@ cf-cache-status: HIT                  <span class="n">← servi depuis le cache<
       ["✏️ 30/12 · « L'autorité connaît la clé privée ».", "Non : le serveur lui envoie son nom de domaine et sa clé publique (une CSR). La clé privée ne sort jamais."],
       ["✏️ 01/01 · « La clé de session, c'est de l'asymétrique ».", "Symétrique : la même clé ferme et ouvre, et c'est rapide. L'asymétrique sert à la poignée de main, pour que rien de secret ne circule."],
       ["✏️ 01/01 · Raconter Marc sans l'étiquette.", "Un imposteur ouvre très bien son propre cadenas. C'est le certificat signé par l'autorité qui dit à qui est le cadenas."],
+      ["✏️ 02/01 · La clé de l'autorité « dans la mémoire du navigateur ».", "Le mot exact : le magasin de certificats."],
+      ["✏️ 02/01 · « Tout le monde peut lire le certificat de l'autorité, c'est dangereux ».", "Non : il ne contient aucun secret et il est fait pour être lu. Sa clé publique vérifie, elle ne signe pas."],
       ["Chiffré = bon interlocuteur.", "Non : un site de hameçonnage peut avoir un vrai certificat, pour son propre nom."]
     ],
     enplus: "<p><b>En entreprise.</b> Lundi matin, « Votre connexion n'est pas privée », alors que personne n'a touché au serveur et qu'il répond au ping : regarder la date de fin du certificat. Il a expiré. On le renouvelle, puis on automatise le renouvellement avec une alerte avant l'échéance.</p><p><b>Pourquoi une date de fin ?</b> Un vieux certificat volé, avec sa clé privée, porte toujours un vrai tampon. La date de fin limite le temps où il peut servir ; la révocation l'annule plus tôt. Depuis mars 2026, un certificat public dure 200 jours au plus.</p><p><b>Pourquoi l'espion ne remonte pas au secret ?</b> Avec de petits nombres, il les essaie tous. Avec les vrais, il y a trop de possibilités : c'est infaisable en pratique.</p><p><b>Et l'intégrité ?</b> TLS repère aussi un message modifié en route.</p>",
@@ -2598,7 +2610,7 @@ Analyser       Sécurité Windows → Virus et menaces → Analyse personnalisé
     liens: "TryHackMe · Pre Security, module 3 « Operating Systems Basics » → Operating Systems: Introduction et Windows Basics (faites le 27/11). Suite : Windows CLI Basics et Operating System Security (déjà faites), puis le module 3 de la formation (Windows Server, Active Directory)."
   },
   {
-    id: "droits-linux", module: "2 · Linux", niveau: "M", titre: "Les droits : lire rwx et corriger avec chmod",
+    id: "droits-linux", module: "2 · Linux", niveau: "M", titre: "Les droits : rwx, chmod et les chiffres",
     date: "24/12/2026",
     regle: "Trois publics, toujours dans le même ordre : propriétaire, groupe, autres. Trois droits : r, w, x. Linux prend le premier public qui correspond à la personne, et s'arrête là. Sur un dossier, r permet de lister les noms (ls) et x permet d'entrer (cd).",
     probleme: "Le mot de passe sert à vérifier que l'utilisateur est bien celui qu'il dit être : c'est l'authentification. Les droits disent ce qu'il peut faire ensuite : c'est l'autorisation. Tout le monde dans l'entreprise ne doit pas pouvoir lire, modifier ou exécuter la même chose : c'est le moindre privilège. Le stagiaire a un mot de passe valable, mais il ne doit pas lire les salaires.",
@@ -2640,11 +2652,21 @@ ls -l salaire.txt       →  -rw-r-----     (réparé, puis prouvé)`,
         lignes: [["r", "lire son contenu (cat)", "lister les noms de ce qu'il contient (ls)"], ["w", "modifier son contenu", "créer, renommer, supprimer dedans (avec x)"], ["x", "le lancer comme un programme", "entrer dedans (cd)"]],
         exemple: "drwxr----- julie compta : Sofia (groupe compta) a r--. Elle voit les noms, mais n'entre pas. Correction : chmod g+x.",
         piege: "Pour supprimer un fichier, Linux regarde en général les droits du DOSSIER, pas ceux du fichier." },
+      { titre: "Les droits en chiffres : les réglages courants", contexte: "Choisir les droits d'un fichier d'entreprise en donnant le strict nécessaire. r = 4, w = 2, x = 1 ; on additionne dans chaque bloc de trois.",
+        colonnes: ["Fichier", "Chiffres", "Lettres", "Propriétaire", "Groupe", "Autres"],
+        lignes: [["Une clé privée", "600", "rw-------", "lit et modifie", "rien", "rien"], ["Une configuration avec un mot de passe", "640", "rw-r-----", "lit et modifie", "lit", "rien"], ["Une page web publique", "644", "rw-r--r--", "lit et modifie", "lit", "lit"], ["Un script réservé à une équipe", "750", "rwxr-x---", "lit, modifie, lance", "lit, lance", "rien"], ["Un programme utilisable par tous", "755", "rwxr-xr-x", "lit, modifie, lance", "lit, lance", "lit, lance"]],
+        exemple: "rwxr-x--- → rwx | r-x | --- → 7 | 5 | 0 → chmod 750 script.sh",
+        piege: "Les chiffres REMPLACENT tous les droits ; g+x en ajoute un seul. Et jamais 777 : ça supprime la protection." },
       { titre: "Chercher et enregistrer : grep, find, > et >>", contexte: "Salle Linux Fundamentals partie 1. Pour garder une trace d'un journal sans perdre ses notes.",
         colonnes: ["Outil", "Ce qu'il fait"],
         lignes: [["grep \"texte\" fichier", "affiche les lignes entières qui contiennent le texte"], ["find -name nom", "cherche un fichier par son nom"], [">", "envoie la sortie dans un fichier, en effaçant l'ancien contenu"], [">>", "envoie la sortie dans un fichier, à la suite"], ["&&", "lance la 2e commande seulement si la 1re a réussi"]],
         exemple: "grep \"erreur\" /var/log/access.log >> preuves.txt",
-        piege: "echo n'est pas obligatoire : > et >> prennent la sortie de n'importe quelle commande." }
+        piege: "echo n'est pas obligatoire : > et >> prennent la sortie de n'importe quelle commande." },
+      { titre: "Relier deux commandes : | ou && ?", contexte: "Deux signes qu'on voit souvent sur une même ligne, avec deux effets différents.",
+        colonnes: ["Signe", "Ce qu'il fait", "Exemple"],
+        lignes: [["|", "donne la sortie de la première à la seconde", "ls /etc | grep \"ssh\" | wc -l"], ["&&", "lance la seconde si la première a réussi, sans rien lui donner", "sudo apt update && sudo apt upgrade"]],
+        exemple: "mkdir -p ~/atelier-tls && cd ~/atelier-tls : crée le dossier, puis entre dedans.",
+        piege: "mkdir -p crée aussi les dossiers parents qui manquent, et ne se plaint pas si le dossier existe déjà." }
     ],
     pieges: [
       ["✏️ 23/12 · « Pour cd, il faut r. »", "cd n'a pas besoin de r, mais de x : entrer = x, lister = r."],
@@ -2653,15 +2675,20 @@ ls -l salaire.txt       →  -rw-r-----     (réparé, puis prouvé)`,
       ["✏️ 24/12 · /Direction pour un dossier placé là où je suis.", "Le / du début veut dire « à la racine ». Sinon : juste Direction."],
       ["✏️ 24/12 · Lancer grep, puis echo \"résultat\" >> preuves.txt.", "Ça n'enregistre que la phrase. Une seule commande : grep … >> preuves.txt."],
       ["✏️ 25/12 · « L'autorisation, c'est le mot de passe. »", "Le mot de passe, c'est l'authentification. L'autorisation, c'est les droits qu'on a une fois authentifié."],
-      ["✏️ 25/12 · « x permet d'ouvrir le dossier. »", "Trop flou : x = entrer (cd), r = voir la liste (ls)."]
+      ["✏️ 25/12 · « x permet d'ouvrir le dossier. »", "Trop flou : x = entrer (cd), r = voir la liste (ls)."],
+      ["✏️ 02/01 · « Lire et modifier, c'est 5. »", "4 + 2 = 6. Le 5, c'est lire et lancer (4 + 1)."],
+      ["✏️ 02/01 · 700 pour une clé privée.", "Une clé ne se lance pas : pas de x, donc 600."],
+      ["✏️ 02/01 · « En 644, je peux lancer mon script. »", "6 ne contient pas x. « Permission non accordée » sur un script : d'abord ls -l."],
+      ["✏️ 02/01 · Mélanger lettres et chiffres.", "chmod 600 salaires.csv, ou chmod u=rw salaires.csv. Le propriétaire est u, pas p."]
     ],
     enplus: "<p><b>Comment le noyau reconnaît-il quelqu'un ?</b> Par des numéros. Chaque compte a un <b>UID</b>, chaque groupe un <b>GID</b> ; à la connexion, ils sont attachés à la session, comme un badge. Le fichier porte aussi l'UID de son propriétaire et le GID de son groupe : le noyau compare. root a toujours l'UID 0.</p><p><b>Deux façons de corriger.</b> Changer les droits (<b>chmod</b>), ou ajouter la personne au groupe si elle doit en faire partie (Marc, dans l'animation). Jamais rwx pour tout le monde : ça « répare », mais ça ouvre à tous.</p>",
     questions: [
       ["Un collègue voit un dossier avec ls, mais cd lui répond « Permission non accordée ». Que lui manque-t-il ?", "Le droit x sur ce dossier, dans le bloc de son public (propriétaire, groupe ou autres)."],
       ["-rw-r----- julie compta : que peut faire le stagiaire, qui n'est pas dans compta ?", "Rien : il est dans les autres, son bloc est ---."],
-      ["Quelle différence entre authentification et autorisation ?", "Authentification : prouver qui l'on est (mot de passe). Autorisation : ce qu'on a le droit de faire ensuite (rwx)."]
+      ["Quelle différence entre authentification et autorisation ?", "Authentification : prouver qui l'on est (mot de passe). Autorisation : ce qu'on a le droit de faire ensuite (rwx)."],
+      ["Un script appartient à julie, groupe compta. L'équipe doit pouvoir le lancer, les autres n'ont rien à y faire. Quels droits, en chiffres ?", "750 : julie lit, modifie et lance (7), le groupe lit et lance (5), les autres rien (0)."]
     ],
-    liens: "TryHackMe · Linux Fundamentals partie 1 (24/12). Fiche liée : {ch:linux-se-reperer}. Suite : les droits en chiffres (755), chown, root et sudo."
+    liens: "TryHackMe · Linux Fundamentals partie 1 (24/12). Fiche liée : {ch:linux-se-reperer}. Droits en chiffres ajoutés le 02/01/2027. Suite : chown, root et sudo."
   },
   {
     id: "fichiers-linux", module: "2 · Linux", niveau: "M", titre: "Gérer les fichiers : cp, mv, rm et les chemins",
@@ -2930,7 +2957,9 @@ const PAR_COEUR = [
         ["Clé de session", "Chiffre et déchiffre ; calculée des deux côtés, jamais envoyée"],
         ["Dans le certificat", "Nom de domaine, clé publique, date de fin, signature de l'autorité de certification"],
         ["Qui signe quoi ?", "L'autorité signe le CERTIFICAT · le serveur signe la CONNEXION"],
-        ["CSR", "La demande de certificat : nom de domaine et clé publique, jamais la clé privée"] ] },
+        ["CSR", "La demande de certificat : nom de domaine et clé publique, jamais la clé privée"],
+        ["Vérifier un certificat", "Avec la clé publique de l'AUTORITÉ, prise dans le magasin de certificats"],
+        ["Autosigné", "Signé par sa propre clé : normal pour une autorité racine, suspect pour un site"] ] },
       { titre: "Je tape https://picard.fr : l'ordre des 6 étapes", fiche: "http", lignes: [
         ["1 · DHCP", "IP, masque, passerelle, serveur DNS"],
         ["2 · ARP", "la MAC de la passerelle"],
@@ -3249,6 +3278,9 @@ const PAR_COEUR = [
         ["Créer ou supprimer dans un dossier", "Il faut w et x sur le DOSSIER"],
         ["chmod", "Qui + signe (+ - =) + droit + CIBLE : chmod g+x Comptabilite"],
         ["Lire un fichier", "x sur son dossier ET r sur le fichier"],
+        ["r · w · x en chiffres", "4 · 2 · 1, à additionner par bloc de trois"],
+        ["600 · 640 · 644", "Clé privée · configuration avec mot de passe · page web"],
+        ["750 · 755", "Script d'une équipe · programme pour tous"],
         ["Authentification / autorisation", "Prouver qui l'on est / ce qu'on a le droit de faire"] ] },
       { titre: "Chercher et enregistrer", fiche: "droits-linux", lignes: [
         ["grep · find", "Un texte DANS un fichier · un fichier par son NOM"],
@@ -3556,7 +3588,7 @@ const phaseDe = f => PHASES.find(p => p.fiches.includes(f.id)) || PHASES.find(p 
 // Quand une leçon devient une fiche : la retirer d'ici et ajouter l'id de la fiche à la fin de sa phase dans PHASES.
 // Un id n'est donné qu'à une leçon déjà citée par un renvoi {ch:…} ; la fiche écrite reprendra cet id.
 const A_VENIR = [
-  { module: "2 · Linux", phase: 2, titre: "Les droits, suite : les chiffres (755), chown, root et sudo", niveau: "M" },
+  { module: "2 · Linux", phase: 2, titre: "Les droits, suite : chown, root et sudo", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Utilisateurs et groupes", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Chercher dans les fichiers et les journaux : grep, tail -f", niveau: "M" },
   { module: "2 · Linux", phase: 2, titre: "Les services : systemctl", niveau: "M" },
